@@ -80,7 +80,7 @@ Record the actual invocation outcome separately from successful publication usin
 ## Operating frame
 
 Use Copilot-native tools in VS Code. `agent` is the delegation alias; native `task` invokes only
-`bicep-validate-subagent` and the optional `rubber-duck` in their bounded phases.
+`iac-validate-subagent` and the optional `rubber-duck` in their bounded phases.
 Supply ordered Inputs, Activities and Outputs with paths, scope, evidence and failure shape per the
 [execution contract](skill `apex-workflow-engine/references/execution-subagent.md`).
 Consume actual worker results, not declarations of readiness. Use `read_agent` for a returned
@@ -192,7 +192,7 @@ and preserve `phase_1.6_compacted`.
 ## Phase 4: Validation
 
 Run final `bicep build` and `bicep lint`; retain compiled ARM provenance needed for inspection.
-Invoke `bicep-validate-subagent` for combined lint/review. Preserve its
+Invoke `iac-validate-subagent` for combined lint/review. Preserve its
 `BICEP VALIDATION RESULT`, lint PASS/FAIL and APPROVED/NEEDS_REVISION/FAILED verdict.
 Require actual PASS + APPROVED, not a leading prompt requesting approval.
 Run scoped `validate:iac-security-baseline` and the
@@ -251,7 +251,7 @@ Use recall checkpoints for Step 5, preserving `phase_2_scaffold`, `phase_3_modul
 Only after all required checks/reviews pass, run `complete-step` and the completed checkpoint,
 update `00-handoff.md` with paths/results/unresolved findings, and return `STEP_COMPLETE`.
 Direct use presents the separate next-step human gate; delegated use returns pending forms to parent.
-Completion does not authorize `07b-Bicep Deploy`. Never auto-deploy.
+Completion does not authorize `07-Deploy`. Never auto-deploy.
 
 ## Stop rules
 

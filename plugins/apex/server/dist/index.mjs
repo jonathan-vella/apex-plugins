@@ -43233,8 +43233,9 @@ function resolveContainedPath(workspaceRoot, targetPath, options = {}) {
       "MISSING_WORKSPACE_ROOT"
     );
   }
+  const lexicalRoot = path.resolve(workspaceRoot);
   const candidate = path.isAbsolute(targetPath) ? path.resolve(targetPath) : path.resolve(realRoot, targetPath);
-  if (!isWithinRoot(realRoot, candidate, caseInsensitive)) {
+  if (!isWithinRoot(realRoot, candidate, caseInsensitive) && !isWithinRoot(lexicalRoot, candidate, caseInsensitive)) {
     throw new WorkspaceContainmentError(
       `Path escapes workspace root: ${targetPath}`,
       "PATH_ESCAPES_WORKSPACE"
@@ -51880,7 +51881,7 @@ function readCachedJson(filePath) {
 function createApexMcpServer() {
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.3"
+    version: "0.1.4"
   });
   server.registerTool(
     "apex_session",

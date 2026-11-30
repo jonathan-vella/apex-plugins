@@ -83,7 +83,7 @@ Record the actual invocation outcome separately from successful publication usin
 ## Operating frame
 
 Use Copilot-native tools in VS Code. The `agent` alias permits native `task` calls only to
-`terraform-validate-subagent` and optional `rubber-duck`, at their designated phases.
+`iac-validate-subagent` and optional `rubber-duck`, at their designated phases.
 Pass Inputs, Activities and Outputs with exact paths, scope, current evidence and failure shape per the
 [execution contract](skill `apex-workflow-engine/references/execution-subagent.md`).
 Consume actual results. `read_agent` follows a returned running handle; `write_agent` is only for
@@ -196,7 +196,7 @@ Checkpoint `phase_1.5_governance`; preserve `phase_1.6_compacted` when summarizi
 
 Before the read-only worker, resolve owned lockfile changes through backend-disabled init.
 Reinitialize after provider, lockfile or module changes; `.terraform/` existence is not evidence.
-Run final `terraform fmt -check` and `terraform validate`, then `terraform-validate-subagent`.
+Run final `terraform fmt -check` and `terraform validate`, then `iac-validate-subagent`.
 Preserve `TERRAFORM VALIDATION RESULT`, lint PASS/FAIL and APPROVED/NEEDS_REVISION/FAILED;
 require actual PASS + APPROVED, not a leading approval prompt. Worker returns lint/review, not plan evidence.
 Run scoped `validate:iac-security-baseline` and the
@@ -259,7 +259,7 @@ resume from current evidence, not numeric phase order.
 Only after required checks/reviews pass, run recall `complete-step` and completed checkpoint,
 update `00-handoff.md` with actual paths/results/findings, and return `STEP_COMPLETE`.
 Direct use presents the separate next-step gate; delegated use returns pending forms to parent.
-Completion never authorizes `07t-Terraform Deploy` or automatic apply.
+Completion never authorizes `07-Deploy` or automatic apply.
 
 ## Stop rules
 
