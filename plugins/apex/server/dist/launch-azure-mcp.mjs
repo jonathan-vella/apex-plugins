@@ -1,4 +1,4 @@
-// src/launch-azure-mcp.ts
+// tools/mcp-servers/apex-mcp/src/launch-azure-mcp.ts
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

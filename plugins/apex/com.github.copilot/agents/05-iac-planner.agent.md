@@ -304,5 +304,5 @@ After completion, apply the gate reference's explicit README/handoff H2 and belo
 Keep canonical sections, exact frozen plan/contract hashes, selected reviews, actual validation outcomes,
 open finding IDs, checkpoint and pending decisions. A failed handoff check is repaired in the handoff only.
 Return `STEP_COMPLETE` only for completed approved scope; pending forms use `USER_INPUT_REQUIRED`.
-Direct use names `06b-Bicep CodeGen` or `06t-Terraform CodeGen` for explicit selection by IaC track;
+Direct use names `06-CodeGen` or `06-CodeGen` for explicit selection by IaC track;
 delegated execution returns to the interactive parent. Completion is not permission to start CodeGen.
