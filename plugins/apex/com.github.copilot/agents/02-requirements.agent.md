@@ -7,7 +7,7 @@ tools: [execute, read, agent, edit, search, todo, ask_user, "apex-mcp/apex_sessi
 
 ---
 
-> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_requirements`, `apex-mcp/apex_review`, `apex-mcp/apex_iac`, `apex-mcp/apex_catalog`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path. When delegating to APEX subagents via `task`, use the qualified plugin agent ID `apex:<subagent-id>`.
+> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_requirements`, `apex-mcp/apex_review`, `apex-mcp/apex_iac`, `apex-mcp/apex_catalog`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path.
 
 # 02-Requirements
 
@@ -304,7 +304,7 @@ In delegated mode, if the native child task capability is absent, return `REVIEW
 The interactive Orchestrator then performs the same independent one-shot review as a sibling task.
 No failed child call is required to prove a missing tool; no invented invocation/error or self-review.
 This is an automatic parent execution path, not a change to the reviewer, verdict, schema, budget or authority.
-Invoke native `challenger-review-subagent` with its `APEX_REVIEW` envelope and bounded
+Invoke native `rubber-duck` with its `APEX_REVIEW` envelope and bounded
 `## Inputs`, `## Activities`, `## Outputs` instructions:
 
 - Artifact `01-requirements.md`; `artifact_type=requirements`, `review_focus=comprehensive`,

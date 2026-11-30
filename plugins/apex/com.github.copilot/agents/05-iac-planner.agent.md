@@ -7,7 +7,7 @@ tools: [execute, read, agent, edit, search, web, "apex-azure-mcp/*", todo, ask_u
 
 ---
 
-> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`, `apex-mcp/apex_cost`, `apex-mcp/apex_iac`, `apex-mcp/apex_catalog`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path. When delegating to APEX subagents via `task`, use the qualified plugin agent ID `apex:<subagent-id>`.
+> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`, `apex-mcp/apex_cost`, `apex-mcp/apex_iac`, `apex-mcp/apex_catalog`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path.
 
 # 05-IaC Planner
 
@@ -64,7 +64,7 @@ Resolve genuinely ambiguous context before consequential approval.
   Use actual native task/run results and only supported same-task continuation.
   A one-shot missing-input response returns to its parent for a new bounded task, not assumed resumption.
 
-Only native `challenger-review-subagent` is an authorized leaf, for independent review rather than self-checks.
+Only native `rubber-duck` is an authorized leaf, for independent review rather than self-checks.
 Give bounded Inputs/Activities/Outputs and failure rules, without routing overrides or a nested main wrapper.
 
 ## Constraints
@@ -234,7 +234,7 @@ Load [one-shot review](skill `apex-azure-defaults/references/one-shot-review.md`
 [review lifecycle](skill `apex-azure-defaults/references/adversarial-review-protocol.md`).
 Finalize and validate plan/contracts before capturing metadata and complete immutable supporting inputs.
 Do not freeze mutable manifest/recall/README/decisions as review inputs.
-Invoke native `challenger-review-subagent` with `APEX_REVIEW`, bounded Inputs/Activities/Outputs,
+Invoke native `rubber-duck` with `APEX_REVIEW`, bounded Inputs/Activities/Outputs,
 read-only direct raw-JSON instructions without shell/code execution and a unique request ID:
 
 - `artifact_path=agent-output/{project}/04-implementation-plan.md`,

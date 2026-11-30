@@ -7,7 +7,7 @@ tools: [execute, read, agent, edit, ask_user, "apex-mcp/apex_session", "apex-mcp
 
 ---
 
-> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path. When delegating to APEX subagents via `task`, use the qualified plugin agent ID `apex:<subagent-id>`.
+> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path.
 
 # 10-Challenger
 
@@ -16,7 +16,7 @@ tools: [execute, read, agent, edit, ask_user, "apex-mcp/apex_session", "apex-mcp
 Coordinate an explicitly requested manual adversarial review in VS Code Copilot.
 The allowlisted independent leaf owns findings; this interactive parent owns presentation,
 finding decisions and separately authorized accepted edits.
-Automatic workflow owners use the same `challenger-review-subagent` leaf directly,
+Automatic workflow owners use the same `rubber-duck` leaf directly,
 not this interactive wrapper as a fallback.
 
 ## Goal
@@ -104,8 +104,8 @@ Exhausted accounting requires the owner's recovery decision, not a new path, ses
    for severity, cache, decisions and invocation budget. Default to one comprehensive pass.
    Deep/multi-pass is explicit opt-in, not automatic complexity escalation.
 4. Load [shared structured review](skill `apex-azure-defaults/references/one-shot-review.md`).
-   Capture metadata with `--reviewer challenger-review-subagent` and immutable supporting inputs before dispatch.
-   Call native synchronous `task` for `challenger-review-subagent` using its `APEX_REVIEW` envelope,
+   Capture metadata with `--reviewer rubber-duck` and immutable supporting inputs before dispatch.
+   Call native synchronous `task` for `rubber-duck` using its `APEX_REVIEW` envelope,
    unique request ID, step/depth, exact artifact/project/type, lens/pass, prior findings, captured metadata,
    `output_path` and overwrite policy. Omit routing overrides. The leaf returns JSON without any writes.
    Record the actual attributed result through `record-review.mjs` and require strict `--verify-cache`.

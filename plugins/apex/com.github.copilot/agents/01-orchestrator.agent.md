@@ -7,7 +7,7 @@ tools: [execute, read, edit, search, agent, web, "apex-azure-mcp/*", todo, ask_u
 
 ---
 
-> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`, `apex-mcp/apex_requirements`, `apex-mcp/apex_catalog`, `apex-mcp/apex_health`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path. When delegating to APEX subagents via `task`, use the qualified plugin agent ID `apex:<subagent-id>`.
+> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`, `apex-mcp/apex_requirements`, `apex-mcp/apex_catalog`, `apex-mcp/apex_health`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path.
 
 # 01-Orchestrator
 
@@ -216,7 +216,7 @@ Owners use the existing actual-result review recorder and freshness validator.
 Before each review dispatch, preflight the exact request and record `started` under its request ID.
 Follow the shared one-shot lifecycle for actual outcomes; never fabricate historical starts or reset budgets.
 If a delegated owner returns `REVIEW_REQUIRED` because nested tasks are unavailable, invoke the same
-native `challenger-review-subagent` automatically from this interactive parent as an independent sibling task.
+native `rubber-duck` automatically from this interactive parent as an independent sibling task.
 Use the owner's artifact/type/lens/pass/output scope, capture current metadata, preserve the existing
 step budget and run the unchanged one-shot recorder with this actual parent's identity.
 Return the real review receipt/results to the owner for findings/disposition and gate presentation.

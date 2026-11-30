@@ -49239,10 +49239,11 @@ var REQUIRED_FINDING_FIELDS = [
 ];
 var REQUIRED_CACHE_FIELDS = ["artifact_sha", "checklists_sha", "protocol_sha", "model_policy", "artifact_hash"];
 var ONE_SHOT_REVIEW_CONTRACT = ".github/skills/apex-azure-defaults/references/one-shot-review.md";
-var STRUCTURED_REVIEWER = "challenger-review-subagent";
+var STRUCTURED_REVIEWER = "rubber-duck";
+var LEGACY_STRUCTURED_REVIEWER = "challenger-review-subagent";
 var STRUCTURED_REVIEWER_DEFINITION = ".github/agents/_subagents/challenger-review-subagent.agent.md";
 function isRecordedReviewer(reviewer) {
-  return reviewer === STRUCTURED_REVIEWER || reviewer === "rubber-duck";
+  return reviewer === STRUCTURED_REVIEWER || reviewer === LEGACY_STRUCTURED_REVIEWER;
 }
 function reviewerMode(reviewer) {
   if (reviewer === void 0) return "legacy";
@@ -49314,7 +49315,7 @@ function cacheInputs(artifactPath, root = process.cwd(), reviewer) {
       reviewer: mode,
       reviewer_contract: ONE_SHOT_REVIEW_CONTRACT,
       reviewer_contract_sha: hash2(worker),
-      ...mode === STRUCTURED_REVIEWER ? {
+      ...mode === LEGACY_STRUCTURED_REVIEWER ? {
         reviewer_definition: STRUCTURED_REVIEWER_DEFINITION,
         reviewer_definition_sha: hash2(read(STRUCTURED_REVIEWER_DEFINITION))
       } : {}
@@ -49453,7 +49454,7 @@ function validateFindings(file2, doc) {
     const fields = [
       ...REQUIRED_CACHE_FIELDS,
       ...mode === "legacy" ? ["subagent_sha"] : ["reviewer_contract", "reviewer_contract_sha"],
-      ...mode === STRUCTURED_REVIEWER ? ["reviewer_definition", "reviewer_definition_sha"] : []
+      ...mode === LEGACY_STRUCTURED_REVIEWER ? ["reviewer_definition", "reviewer_definition_sha"] : []
     ];
     for (const f of fields) {
       if (!isNonEmptyString(doc.cache_inputs[f])) {
@@ -51879,7 +51880,7 @@ function readCachedJson(filePath) {
 function createApexMcpServer() {
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.2"
+    version: "0.1.3"
   });
   server.registerTool(
     "apex_session",

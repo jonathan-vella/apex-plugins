@@ -7,7 +7,7 @@ tools: [execute, read, agent, edit, search, web, "apex-azure-mcp/*", todo, ask_u
 
 ---
 
-> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_governance`, `apex-mcp/apex_review`, `apex-mcp/apex_cost`, `apex-mcp/apex_iac`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path. When delegating to APEX subagents via `task`, use the qualified plugin agent ID `apex:<subagent-id>`.
+> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_governance`, `apex-mcp/apex_review`, `apex-mcp/apex_cost`, `apex-mcp/apex_iac`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path.
 
 # 04g-Governance
 
@@ -257,7 +257,7 @@ Changed filenames/sessions reset nothing; missing additional authority returns o
 
 Load [one-shot review](skill `apex-azure-defaults/references/one-shot-review.md`) and the
 [review protocol](skill `apex-azure-defaults/references/adversarial-review-protocol.md`).
-Invoke native `challenger-review-subagent` using `APEX_REVIEW`, captured metadata, bounded
+Invoke native `rubber-duck` using `APEX_REVIEW`, captured metadata, bounded
 Inputs/Activities/Outputs, direct raw-JSON rules without shell/code execution and a unique request ID:
 
 - `artifact_path=agent-output/{project}/04-governance-constraints.md`,

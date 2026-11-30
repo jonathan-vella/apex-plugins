@@ -7,7 +7,7 @@ tools: [execute, read, agent, edit, search, web, todo, ask_user, "apex-mcp/apex_
 
 ---
 
-> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`, `apex-mcp/apex_iac`, `apex-mcp/apex_catalog`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path. When delegating to APEX subagents via `task`, use the qualified plugin agent ID `apex:<subagent-id>`.
+> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`, `apex-mcp/apex_iac`, `apex-mcp/apex_catalog`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path.
 
 # 04-Design
 
@@ -68,7 +68,7 @@ Resolve genuinely ambiguous context before consequential decisions.
   task results, and same-task continuation only when supported. A one-shot missing-input
   response returns to the parent for a new bounded task, not assumed resumability.
 
-Only `challenger-review-subagent` is an authorized leaf, solely for enabled ADR review.
+Only `rubber-duck` is an authorized leaf, solely for enabled ADR review.
 Do not dispatch another main agent, outsource diagram self-checks or widen the allowlist.
 
 ## Constraints
@@ -171,7 +171,7 @@ template and verified Architect pricing. Never invent dollar figures or silently
 
 Run only when ADRs were produced and `decisions.review_depth=deep` or review was explicitly requested.
 Review findings are informational at Step 3, not permission to alter architecture.
-For each ADR, use native `challenger-review-subagent` with
+For each ADR, use native `rubber-duck` with
 [one-shot review](skill `apex-azure-defaults/references/one-shot-review.md`):
 
 - Exact ADR path, `artifact_type=design-adr`, `review_focus=comprehensive`, `pass_number=1`,

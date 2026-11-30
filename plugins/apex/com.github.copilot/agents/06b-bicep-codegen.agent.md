@@ -80,7 +80,7 @@ Record the actual invocation outcome separately from successful publication usin
 ## Operating frame
 
 Use Copilot-native tools in VS Code. `agent` is the delegation alias; native `task` invokes only
-`bicep-validate-subagent` and the optional `challenger-review-subagent` in their bounded phases.
+`bicep-validate-subagent` and the optional `rubber-duck` in their bounded phases.
 Supply ordered Inputs, Activities and Outputs with paths, scope, evidence and failure shape per the
 [execution contract](skill `apex-workflow-engine/references/execution-subagent.md`).
 Consume actual worker results, not declarations of readiness. Use `read_agent` for a returned
@@ -208,7 +208,7 @@ Use the current graph's opt-in lenses and
 [review protocol](skill `apex-azure-defaults/references/adversarial-review-protocol.md`):
 simple comprehensive; standard security-governance then architecture-reliability;
 complex adds cost-feasibility. Preserve documented cascade early exits and existing attempt budgets.
-Invoke `challenger-review-subagent` as native one-shot review with `artifact_type = "iac-code"`,
+Invoke `rubber-duck` as native one-shot review with `artifact_type = "iac-code"`,
 current metadata and `challenge-findings-iac-code-pass{N}.json`.
 Follow the [independent review receipt](skill `apex-azure-defaults/references/one-shot-review.md`):
 record actual attributed returned JSON with `record-review.mjs`, then strict freshness validation.

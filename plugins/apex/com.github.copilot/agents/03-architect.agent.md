@@ -92,7 +92,7 @@ Resolve genuinely ambiguous context before consequential approval.
   Use actual native task/run results and only supported same-task continuation.
   One-shot missing-input results return to the parent for a new bounded task, not assumed resumption.
 
-Only `cost-estimate-subagent` and `challenger-review-subagent` are authorized leaves. Prompts identify bounded
+Only `cost-estimate-subagent` and `rubber-duck` are authorized leaves. Prompts identify bounded
 Inputs, Activities and Outputs, actual paths, scope and failure conditions; no routing overrides.
 Missing workers/tools block the affected phase; never substitute a nested main agent or inline review/prices.
 An explicit draft-only research slice may return unpriced notes, not a priced canonical cost artifact
@@ -297,7 +297,7 @@ the gap-only cost report; neither review may treat unknown cost as zero.
 do not freeze mutable manifest, recall, README or decision sidecars.
 Do not edit reviewed inputs while either reviewer runs.
 
-Default: independent native `challenger-review-subagent` tasks, parallel when supported:
+Default: independent native `rubber-duck` tasks, parallel when supported:
 
 - Architecture: `artifact_type=architecture`, `review_focus=comprehensive`, pass 1,
   `challenge-findings-architecture.json`.
