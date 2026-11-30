@@ -49278,9 +49278,31 @@ function findingId(finding) {
   }
   return createHash5("sha256").update([finding.category, finding.claim, finding.artifact_section].join("|")).digest("hex").slice(0, 8);
 }
+function resolvePluginAsset(relative, root) {
+  const pluginRoot = (process.env.APEX_PLUGIN_ROOT || process.env.PLUGIN_ROOT || "").trim();
+  const candidates = [];
+  if (pluginRoot) {
+    const pRoot = path11.resolve(pluginRoot);
+    if (relative.startsWith(".github/skills/")) {
+      candidates.push(path11.resolve(pRoot, relative.slice(".github/".length)));
+    } else if (relative.startsWith(".github/agents/_subagents/")) {
+      candidates.push(path11.resolve(pRoot, "com.github.copilot/agents", path11.basename(relative)));
+    } else if (relative.startsWith("tools/scripts/")) {
+      candidates.push(path11.resolve(pRoot, "server/scripts", relative.slice("tools/scripts/".length)));
+    } else if (relative.startsWith("tools/schemas/")) {
+      candidates.push(path11.resolve(pRoot, "server/schemas", relative.slice("tools/schemas/".length)));
+    }
+    candidates.push(path11.resolve(pRoot, relative));
+  }
+  candidates.push(path11.resolve(root, relative));
+  for (const candidate of candidates) {
+    if (fs12.existsSync(candidate)) return candidate;
+  }
+  return candidates[0];
+}
 function cacheInputs(artifactPath, root = process.cwd(), reviewer) {
   const mode = reviewerMode(reviewer);
-  const read = (relative) => fs12.readFileSync(path11.resolve(root, relative));
+  const read = (relative) => fs12.readFileSync(resolvePluginAsset(relative, root));
   const hash2 = (bytes) => createHash5("sha256").update(bytes).digest("hex");
   let artifact = isPrivatePolicyReference(artifactPath) ? resolvePrivatePolicyReference(root, artifactPath) : path11.resolve(root, artifactPath);
   if (!fs12.existsSync(artifact)) {
@@ -51879,9 +51901,12 @@ function readCachedJson(filePath) {
   return catalogCache.get(filePath);
 }
 function createApexMcpServer() {
+  if (!process.env.APEX_PLUGIN_ROOT) {
+    process.env.APEX_PLUGIN_ROOT = getPluginRoot();
+  }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.5"
+    version: "0.1.6"
   });
   server.registerTool(
     "apex_session",
@@ -51916,18 +51941,31 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_review",
     {
-      description: "Preflight review requests, validate challenger findings sidecars and decision sidecars in-process against an explicit workspace.",
+      description: "Compute review cache_inputs metadata, preflight review requests, and validate challenger findings sidecars and decision sidecars in-process against an explicit workspace.",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target workspace."),
-        action: external_exports.enum(["preflight", "validate", "validate_decisions"]),
+        action: external_exports.enum(["metadata", "preflight", "validate", "validate_decisions"]),
         targetPath: external_exports.string().optional().describe("Workspace-relative or contained absolute file path."),
+        supportingInputs: external_exports.array(external_exports.string()).optional().describe("Optional supporting input paths to hash for action='metadata'."),
+        reviewer: external_exports.string().optional().describe("Reviewer identity for action='metadata' (defaults to 'rubber-duck')."),
         payload: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Inline JSON payload for preflight or validate."),
         verifyCurrent: external_exports.boolean().optional().describe("Enable strict cache/freshness verification.")
       }),
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true }
     },
-    async ({ workspace, action, targetPath, payload, verifyCurrent = false }) => {
+    async ({ workspace, action, targetPath, supportingInputs = [], reviewer, payload, verifyCurrent = false }) => {
       const realRoot = assertWorkspaceRoot(workspace);
+      if (action === "metadata") {
+        if (!targetPath) return jsonResult({ ok: false, error: "targetPath is required for metadata" }, true);
+        const contained = assertWorkspacePath(realRoot, targetPath);
+        const rev = reviewer || STRUCTURED_REVIEWER;
+        const cache_inputs = cacheInputs(contained.relativePosix, realRoot, rev);
+        const supporting_inputs = supportingInputs.map((p) => {
+          const sup = assertWorkspacePath(realRoot, p);
+          return { path: sup.relativePosix, sha256: cacheInputs(sup.relativePosix, realRoot, rev).artifact_sha };
+        });
+        return jsonResult({ ok: true, cache_inputs, ...supporting_inputs.length > 0 ? { supporting_inputs } : {} });
+      }
       if (action === "preflight") {
         const input2 = payload ?? (targetPath ? JSON.parse(fs22.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
         if (!input2) return jsonResult({ ok: false, error: "payload or targetPath is required for preflight" }, true);

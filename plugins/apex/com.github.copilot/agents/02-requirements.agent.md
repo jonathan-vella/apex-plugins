@@ -3,7 +3,7 @@ name: 02-Requirements
 description: Researches and captures Azure platform engineering project requirements
 user-invocable: true
 disable-model-invocation: false
-tools: [execute, read, agent, edit, search, todo, ask_user, "apex-mcp/apex_session", "apex-mcp/apex_requirements", "apex-mcp/apex_review", "apex-mcp/apex_iac", "apex-mcp/apex_catalog"]
+tools: [execute, read, agent, edit, search, todo, ask_user, "apex-mcp/*"]
 
 ---
 

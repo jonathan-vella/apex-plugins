@@ -3,7 +3,7 @@ name: 04g-Governance
 description: "Azure governance discovery agent. Queries Azure Policy assignments via REST API (incl. management-group-inherited policies), classifies effects, produces governance constraint artifacts, and runs adversarial review. Step 3.5: after Architecture, before IaC Planning."
 user-invocable: true
 disable-model-invocation: false
-tools: [execute, read, agent, edit, search, web, "apex-azure-mcp/*", todo, ask_user, "apex-mcp/apex_session", "apex-mcp/apex_governance", "apex-mcp/apex_review", "apex-mcp/apex_cost", "apex-mcp/apex_iac"]
+tools: [execute, read, agent, edit, search, web, "apex-azure-mcp/*", todo, ask_user, "apex-mcp/*"]
 
 ---
 

@@ -3,7 +3,7 @@ name: 05-IaC Planner
 description: "Expert Azure IaC planner that creates comprehensive machine-readable implementation plans. Consults Microsoft documentation, evaluates Azure Verified Modules (Bicep or Terraform), designs full infrastructure solutions with architecture diagrams. Routes by decisions.iac_tool."
 user-invocable: true
 disable-model-invocation: false
-tools: [execute, read, agent, edit, search, web, "apex-azure-mcp/*", todo, ask_user, "apex-mcp/apex_session", "apex-mcp/apex_review", "apex-mcp/apex_cost", "apex-mcp/apex_iac", "apex-mcp/apex_catalog"]
+tools: [execute, read, agent, edit, search, web, "apex-azure-mcp/*", todo, ask_user, "apex-mcp/*"]
 
 ---
 

@@ -3,7 +3,7 @@ name: cost-estimate-subagent
 description: Azure cost estimation subagent. Uses Azure MCP pricing (pricing_get) retail data only, then returns a structured cost breakdown through a file-based contract.
 user-invocable: false
 disable-model-invocation: false
-tools: [execute, read, edit, search, "apex-azure-mcp/*", "apex-mcp/apex_cost", "apex-mcp/apex_catalog"]
+tools: [execute, read, edit, search, "apex-azure-mcp/*", "apex-mcp/*"]
 
 ---
 

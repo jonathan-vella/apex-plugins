@@ -3,7 +3,7 @@ name: 09-Diagnose
 description: "Interactive scoped Azure diagnostics in VS Code Copilot. Confirm the target, inspect health/logs, explain evidence and propose separately approved remediation. No implicit changes or broad resource scans."
 user-invocable: true
 disable-model-invocation: true
-tools: [execute, read, edit, search, "apex-azure-mcp/*", todo, ask_user, "apex-mcp/apex_session", "apex-mcp/apex_health"]
+tools: [execute, read, edit, search, "apex-azure-mcp/*", todo, ask_user, "apex-mcp/*"]
 
 ---
 

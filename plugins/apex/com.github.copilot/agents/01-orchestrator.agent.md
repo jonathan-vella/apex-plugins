@@ -3,7 +3,7 @@ name: 01-Orchestrator
 description: "Coordinate approved Azure platform work in VS Code Copilot. Recover project state, collect material decisions, delegate bounded specialist tasks and preserve reviews, governance and consequential approvals."
 user-invocable: true
 disable-model-invocation: true
-tools: [execute, read, edit, search, agent, web, "apex-azure-mcp/*", todo, ask_user, "apex-mcp/apex_session", "apex-mcp/apex_review", "apex-mcp/apex_requirements", "apex-mcp/apex_catalog", "apex-mcp/apex_health"]
+tools: [execute, read, edit, search, agent, web, "apex-azure-mcp/*", todo, ask_user, "apex-mcp/*"]
 
 ---
 
