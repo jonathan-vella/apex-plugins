@@ -7,7 +7,7 @@ tools: [execute, read, agent, edit, ask_user, "apex-mcp/apex_session", "apex-mcp
 
 ---
 
-> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path. When delegating to APEX subagents via `task`, use the qualified plugin agent ID `apex-core:<subagent-id>`.
+> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path. When delegating to APEX subagents via `task`, use the qualified plugin agent ID `apex:<subagent-id>`.
 
 # 10-Challenger
 

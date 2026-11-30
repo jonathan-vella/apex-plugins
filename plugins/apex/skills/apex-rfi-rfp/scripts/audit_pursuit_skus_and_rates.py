@@ -51,7 +51,7 @@ except ImportError:
 RETAIL_PRICES_ENDPOINT = "https://prices.azure.com/api/retail/prices"
 RETAIL_API_VERSION = "2023-01-01-preview"
 UNVERIFIED_REGIONAL_GA_STATUS = "UNVERIFIED_REQUIRES_QUOTA_OR_DOCS_CHECK"
-DEFAULT_DEPRECATIONS_FILE = Path(os.environ.get("APEX_DATA_DIR", str(Path(__file__).resolve().parents[2] / "server" / "data"))) / "azure-deprecations.json"
+DEFAULT_DEPRECATIONS_FILE = Path(os.environ.get("APEX_DATA_DIR", str(Path(__file__).resolve().parents[3] / "server" / "data"))) / "azure-deprecations.json"
 
 _SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 _EVIDENCE_SHA_KEYS: tuple[str, ...] = (

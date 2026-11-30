@@ -7,7 +7,7 @@ tools: [execute, read, agent, edit, search, todo, ask_user, "apex-mcp/apex_sessi
 
 ---
 
-> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_requirements`, `apex-mcp/apex_review`, `apex-mcp/apex_iac`, `apex-mcp/apex_catalog`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path. When delegating to APEX subagents via `task`, use the qualified plugin agent ID `apex-core:<subagent-id>`.
+> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_requirements`, `apex-mcp/apex_review`, `apex-mcp/apex_iac`, `apex-mcp/apex_catalog`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path. When delegating to APEX subagents via `task`, use the qualified plugin agent ID `apex:<subagent-id>`.
 
 # 02-Requirements
 

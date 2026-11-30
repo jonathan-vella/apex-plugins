@@ -51878,7 +51878,7 @@ function readCachedJson(filePath) {
 function createApexMcpServer() {
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.0"
+    version: "0.1.1"
   });
   server.registerTool(
     "apex_session",
