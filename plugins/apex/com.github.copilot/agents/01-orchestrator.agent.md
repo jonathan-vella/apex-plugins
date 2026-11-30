@@ -7,7 +7,7 @@ tools: [execute, read, edit, search, agent, web, "apex-azure-mcp/*", todo, ask_u
 
 ---
 
-> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`, `apex-mcp/apex_requirements`, `apex-mcp/apex_catalog`, `apex-mcp/apex_health`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path.
+> **Plugin runtime:** Prefer `apex-mcp` tools (`apex-mcp/apex_session`, `apex-mcp/apex_review`, `apex-mcp/apex_requirements`, `apex-mcp/apex_catalog`, `apex-mcp/apex_health`) over bare `apex-recall` or `tools/scripts/` shell commands, passing the absolute `workspace` path. When dispatching `rubber-duck`, require raw JSON with `overall_assessment` in `["APPROVED","NEEDS_REVISION","BLOCKED"]` and finding `severity` in `["must_fix","should_fix","suggestion"]`.
 
 # 01-Orchestrator
 
