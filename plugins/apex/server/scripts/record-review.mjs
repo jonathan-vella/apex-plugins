@@ -3321,7 +3321,7 @@ function runValidator(args = process.argv.slice(2), { workspaceRoot = process.cw
   r.summary();
   return r.errors > 0 ? 1 : 0;
 }
-if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path3.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path3.basename(process.argv[1]) === "validate-challenger-findings.mjs" && path3.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   process.exit(runValidator());
 }
 
@@ -4221,7 +4221,7 @@ function runRecorder(argv = process.argv.slice(2)) {
     return 1;
   }
 }
-if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path4.resolve(process.argv[1]) === fileURLToPath2(import.meta.url)) {
+if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path4.basename(process.argv[1]) === "record-review.mjs" && path4.resolve(process.argv[1]) === fileURLToPath2(import.meta.url)) {
   process.exitCode = runRecorder();
 }
 export {

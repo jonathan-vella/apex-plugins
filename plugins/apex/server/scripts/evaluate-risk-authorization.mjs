@@ -8645,7 +8645,7 @@ function main(argv = process.argv.slice(2)) {
   result.reporter.summary();
   result.reporter.exitOnError("IaC handoff validation passed");
 }
-if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path4.resolve(process.argv[1]) === fileURLToPath2(import.meta.url)) {
+if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path4.basename(process.argv[1]) === "validate-iac-handoff.mjs" && path4.resolve(process.argv[1]) === fileURLToPath2(import.meta.url)) {
   try {
     main();
   } catch (error) {
@@ -9043,7 +9043,7 @@ function main2() {
     return 2;
   }
 }
-if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path5.resolve(process.argv[1]) === fileURLToPath3(import.meta.url)) process.exitCode = main2();
+if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path5.basename(process.argv[1]) === "evaluate-risk-authorization.mjs" && path5.resolve(process.argv[1]) === fileURLToPath3(import.meta.url)) process.exitCode = main2();
 export {
   evaluateAuthorization,
   main2 as main,

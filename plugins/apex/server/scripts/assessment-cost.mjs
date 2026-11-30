@@ -9317,7 +9317,7 @@ async function main(args = process.argv.slice(2)) {
     return 1;
   }
 }
-if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path4.resolve(process.argv[1]) === fileURLToPath3(import.meta.url)) process.exit(await main());
+if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path4.basename(process.argv[1]) === "fetch-retail-price-evidence.mjs" && path4.resolve(process.argv[1]) === fileURLToPath3(import.meta.url)) process.exit(await main());
 
 // tools/scripts/render-sku-manifest-md.mjs
 import fs5 from "node:fs";
@@ -9766,7 +9766,7 @@ function main2(argv = process.argv.slice(2)) {
     return 1;
   }
 }
-var isCli = !globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path5.resolve(process.argv[1]) === fileURLToPath4(import.meta.url);
+var isCli = !globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path5.basename(process.argv[1]) === "render-sku-manifest-md.mjs" && path5.resolve(process.argv[1]) === fileURLToPath4(import.meta.url);
 if (isCli) {
   process.exit(main2());
 }
@@ -11973,7 +11973,7 @@ async function main3(argv = process.argv.slice(2)) {
     return 1;
   }
 }
-if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path6.resolve(process.argv[1]) === fileURLToPath5(import.meta.url)) {
+if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path6.basename(process.argv[1]) === "cost-estimate.mjs" && path6.resolve(process.argv[1]) === fileURLToPath5(import.meta.url)) {
   process.exit(await main3());
 }
 
@@ -12864,7 +12864,7 @@ function runAssessmentCostCli(args = process.argv.slice(2)) {
     return 1;
   }
 }
-var invokedAsScript = !globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && fs7.existsSync(process.argv[1]) && fs7.realpathSync(process.argv[1]) === fileURLToPath6(import.meta.url);
+var invokedAsScript = !globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path7.basename(process.argv[1]) === "assessment-cost.mjs" && fs7.existsSync(process.argv[1]) && fs7.realpathSync(process.argv[1]) === fileURLToPath6(import.meta.url);
 if (invokedAsScript) process.exit(runAssessmentCostCli());
 export {
   allowedPaginationPath,
