@@ -138,7 +138,8 @@ function launchAzureMcp() {
     process.exit(code ?? 0);
   });
 }
-var isEntrypoint = process.argv[1] !== void 0 && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+var isBundledIntoServer = Boolean(globalThis.__APEX_MCP_BUNDLED__);
+var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isEntrypoint) {
   launchAzureMcp();
 }

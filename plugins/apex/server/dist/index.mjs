@@ -51429,7 +51429,8 @@ function launchAzureMcp() {
     process.exit(code ?? 0);
   });
 }
-var isEntrypoint = process.argv[1] !== void 0 && path19.resolve(process.argv[1]) === fileURLToPath12(import.meta.url);
+var isBundledIntoServer = Boolean(true);
+var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path19.resolve(process.argv[1]) === fileURLToPath12(import.meta.url);
 if (isEntrypoint) {
   launchAzureMcp();
 }
@@ -51878,7 +51879,7 @@ function readCachedJson(filePath) {
 function createApexMcpServer() {
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.1"
+    version: "0.1.2"
   });
   server.registerTool(
     "apex_session",
