@@ -3734,7 +3734,7 @@ function extractReview(events, workerId, parentId, { root = process.cwd() } = {}
       turns.push(active);
     } else if (["assistant.message", "assistant.turn_end"].includes(event.type)) {
       requireEvidence(
-        active && data.turnId === active.start.data.turnId && data.parentToolCallId === call && (event.type === "assistant.message" ? data.interactionId === user.data?.interactionId : data.interactionId === void 0 || data.interactionId === user.data?.interactionId),
+        active && data.turnId === active.start.data.turnId && (event.type === "assistant.message" ? data.parentToolCallId === void 0 || data.parentToolCallId === call : data.parentToolCallId === call) && (event.type === "assistant.message" ? data.interactionId === user.data?.interactionId : data.interactionId === void 0 || data.interactionId === user.data?.interactionId),
         "Worker interaction lacks exact linked identity or final response"
       );
       if (event.type === "assistant.message") active.responses.push(event);
