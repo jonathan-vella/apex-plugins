@@ -452,7 +452,7 @@ Use `tools/scripts/fetch-retail-price-evidence.mjs` from the workspace root. It 
 to `prices.azure.com/api/retail/prices`, rejects redirects and query-changing/off-host pagination, and accepts
 only explicit Consumption queries. It sends no Azure credentials. Do not substitute arbitrary URLs or ad hoc curl.
 The helper allows at most four pages per query, 15 seconds per page, with no direct-API retries. All HTTP requests,
-including failed attempts and pagination, count toward the worker's shared ceiling of 20 MCP plus direct requests.
+including failed attempts and pagination, count toward the worker's shared ceiling of 20 MCP plus direct requests (or 60 when the preflight-bound request explicitly declares `budget_tier: "portfolio"`).
 If the result set is incomplete or invalid, no evidence-ready file is written and the affected line remains FAILED.
 
 Before fetching, create a request JSON with editing tools under `{dirname(output_path)}/pricing-evidence/` (or `{output_path}.retail-evidence/`):

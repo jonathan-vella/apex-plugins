@@ -171,11 +171,11 @@ Markdown report templates (`03-des-cost-estimate.template.md`) — this worker e
 
 ## Query budget
 
-Use at most 20 MCP calls. Deduplication is mandatory. Retry one transient timeout
+Use at most 20 MCP calls (`budget_tier: "standard"` default), or up to 60 total shared requests when the preflight-bound request explicitly declares `budget_tier: "portfolio"` with owner authorization. Deduplication is mandatory. Retry one transient timeout
 once; an empty filtered result permits the guidance's one broader discovery query, removing unverified SKU/meter
 filters before considering region. This is query correction within the budget, not a transient retry or a new allowance.
 Otherwise resolve a documented ambiguity rather than repeat an unchanged empty query.
-The same ceiling includes direct-API HTTP requests and pagination: MCP calls plus direct requests must not exceed 20.
+The same ceiling includes direct-API HTTP requests and pagination: MCP calls plus direct requests must not exceed the request's declared ceiling (20 for `"standard"`, 60 for `"portfolio"`).
 Record actual `mcp_calls_used` and `direct_api_calls_used` separately; fallback never resets the budget.
 Counts describe requests actually issued by this invocation, not the cost of collecting reused historical evidence.
 Do not add a previous estimate's 19 calls to two new calls and report 21; this invocation issued two.
@@ -186,7 +186,7 @@ Publication-only recovery makes zero new requests; retain the draft's original c
 as evidence provenance and report zero new requests in the recovery summary rather than rewriting the draft's ledger.
 If any line remains unresolved or the budget is exhausted, return `FAILED` and
 name every affected line in `unresolved_items`.
-Finishing all required evidence on request 20 is within budget; exhaustion blocks only when more requests are needed.
+Finishing all required evidence on the ceiling request (20 for standard, 60 for portfolio) is within budget; exhaustion blocks only when more requests are needed.
 
 ## Meter rules
 
@@ -303,7 +303,7 @@ resource_count: {count}
 unresolved_items: {count}
 savings_status: {status}
 confidence: {confidence}
-mcp_calls_used: {used}/20
+mcp_calls_used: {used}/{20|60}
 budget_exceeded: {true | false}
 ```
 

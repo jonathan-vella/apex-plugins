@@ -52828,7 +52828,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.22"
+    version: "0.1.23"
   });
   server.registerTool(
     "apex_session",
