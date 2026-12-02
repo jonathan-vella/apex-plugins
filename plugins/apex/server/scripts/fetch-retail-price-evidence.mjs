@@ -573,11 +573,12 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
     throw new Error(`remaining_requests must reflect 1-${maxBudget} unused requests in the shared pricing budget`);
   }
   const limit = Math.min(4, request.remaining_requests);
+  const cwd = options.cwd ?? process.cwd();
   const output = options.outputPath ?? request.output_path;
   if (!output) throw new Error("Durable output_path is required before issuing a direct request");
   safePath(output);
   const ledgerPath = path2.join(path2.dirname(path2.resolve(output)), "pricing-evidence", "request-ledger.json");
-  const failureSnapshots = verifyCapturedFailure(request.mcp_failure, void 0, PRICING_ROOT, ledgerPath);
+  const failureSnapshots = verifyCapturedFailure(request.mcp_failure, void 0, cwd, ledgerPath);
   let failureReferenceTime = Date.now();
   if (existsSync(ledgerPath)) {
     const ledger = JSON.parse(readSnapshot(ledgerPath).bytes);
@@ -611,7 +612,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
   if (existsSync(output)) {
     const saved = JSON.parse(readSnapshot(output).bytes);
     if (saved.status === "COMPLETE" && digestObject(saved.query) === digestObject(request.query)) {
-      const savedFailure = verifyCapturedFailure(saved.mcp_failure, void 0, PRICING_ROOT, ledgerPath);
+      const savedFailure = verifyCapturedFailure(saved.mcp_failure, void 0, cwd, ledgerPath);
       validateFailure(
         { query: saved.query, allow_reservation: allowReservation, mcp_failure: savedFailure.failure },
         { now: Date.parse(saved.pages?.[0]?.queried_at), allowReservation }
@@ -625,7 +626,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
         if (!ledgerEntry || ledgerEntry.source !== "direct" || !ledgerEntry.issued_confirmed || ledgerEntry.state !== savedAttempt.state || !ledgerEntry.evidence_path)
           throw new Error("Saved attempt lacks durable ledger provenance");
         const durableAttemptPage = JSON.parse(
-          readSnapshot(path2.resolve(PRICING_ROOT, ledgerEntry.evidence_path)).bytes
+          readSnapshot(path2.resolve(cwd, ledgerEntry.evidence_path)).bytes
         );
         if (createHash2("sha256").update(rawPageBytes(durableAttemptPage)).digest("hex") !== durableAttemptPage.response_sha256)
           throw new Error("Saved durable attempt byte hash mismatch");
@@ -646,7 +647,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
         const issued = sharedLedger.attempts.find((attempt) => attempt.call_id === completedAttempts[index]?.call_id);
         if (issued?.state !== "completed" || issued.source !== "direct" || issued.query?.page_url !== page.url || issued.issued_at !== page.queried_at)
           throw new Error("Saved page is not a completed durable request");
-        const durable = JSON.parse(readSnapshot(path2.resolve(PRICING_ROOT, issued.evidence_path)).bytes);
+        const durable = JSON.parse(readSnapshot(path2.resolve(cwd, issued.evidence_path)).bytes);
         if (createHash2("sha256").update(rawPageBytes(durable)).digest("hex") !== page.response_sha256)
           throw new Error("Saved page differs from current durable raw evidence");
         if (index === saved.pages.length - 1 && parsed.NextPageLink !== null)
@@ -667,7 +668,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
     requests_used: 0,
     pages: [],
     attempts: [],
-    ledger_path: path2.relative(PRICING_ROOT, path2.join(path2.dirname(path2.resolve(output)), "pricing-evidence", "request-ledger.json")).replaceAll(path2.sep, "/"),
+    ledger_path: path2.relative(cwd, path2.join(path2.dirname(path2.resolve(output)), "pricing-evidence", "request-ledger.json")).replaceAll(path2.sep, "/"),
     ...requestBinding ? { request_binding_path: requestBinding, request_binding_sha256: nativeCaptures[0].request_binding_sha256 } : {}
   };
   const pages = [];
@@ -705,7 +706,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
         });
         const issued = (/* @__PURE__ */ new Date()).toISOString();
         if (retryPass === 0 && maxRetryPasses > 0 && reservation.state === "error" && [429, 503].includes(reservation.http_status) && reservation.evidence_path) {
-          const failedReplay = JSON.parse(readSnapshot(path2.resolve(PRICING_ROOT, reservation.evidence_path)).bytes);
+          const failedReplay = JSON.parse(readSnapshot(path2.resolve(cwd, reservation.evidence_path)).bytes);
           if (createHash2("sha256").update(rawPageBytes(failedReplay)).digest("hex") !== failedReplay.response_sha256)
             throw new Error("Saved direct page hash mismatch");
           evidence.requests_used++;
@@ -721,7 +722,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
         }
         if (!["planned", "completed"].includes(reservation.state))
           throw new Error("Previously issued/failed direct query cannot be repeated");
-        const replay = reservation.state === "completed" ? JSON.parse(readSnapshot(path2.resolve(PRICING_ROOT, reservation.evidence_path)).bytes) : null;
+        const replay = reservation.state === "completed" ? JSON.parse(readSnapshot(path2.resolve(cwd, reservation.evidence_path)).bytes) : null;
         if (replay && createHash2("sha256").update(rawPageBytes(replay)).digest("hex") !== replay.response_sha256)
           throw new Error("Saved direct page hash mismatch");
         if (replay) {
@@ -762,7 +763,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
           const pagePath = path2.join(path2.dirname(path2.resolve(output)), "pricing-evidence", `${callId}.page.json`);
           if (!replay) writeExclusive(pagePath, `${JSON.stringify(pageRecord, null, 2)}
 `);
-          attempt.evidence_path = path2.relative(PRICING_ROOT, pagePath).replaceAll(path2.sep, "/");
+          attempt.evidence_path = path2.relative(cwd, pagePath).replaceAll(path2.sep, "/");
           if (!replay && retryPass < maxRetryPasses && (response.status === 429 || response.status === 503)) {
             attempt.state = "error";
             updateAttempt(output, callId, {
@@ -822,7 +823,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
     evidence.status = "COMPLETE";
     evidence.pages = pages;
     assertSnapshots(failureSnapshots.filter((snapshot) => path2.basename(snapshot.path) !== "request-ledger.json"));
-    verifyCapturedFailure(request.mcp_failure, void 0, PRICING_ROOT, ledgerPath);
+    verifyCapturedFailure(request.mcp_failure, void 0, cwd, ledgerPath);
     writeExclusive(output, `${JSON.stringify(evidence, null, 2)}
 `);
     return evidence;

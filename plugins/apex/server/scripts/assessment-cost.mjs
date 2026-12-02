@@ -8298,6 +8298,7 @@ import { parseArgs } from "node:util";
 
 // tools/scripts/_lib/pricing-evidence.mjs
 import fs4 from "node:fs";
+import os2 from "node:os";
 import path3 from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
@@ -8671,17 +8672,127 @@ function normalizeMeter(row) {
   }
   return base;
 }
+function discoverEventFiles(eventsDir) {
+  const resolved = path3.resolve(eventsDir || path3.join(os2.homedir(), ".copilot", "session-state"));
+  if (!fs4.existsSync(resolved)) throw new Error(`Events directory does not exist: ${resolved}`);
+  const stat = fs4.statSync(resolved);
+  if (stat.isFile()) return [{ file: resolved, mtimeMs: stat.mtimeMs }];
+  const found = [];
+  const direct = path3.join(resolved, "events.jsonl");
+  if (fs4.existsSync(direct) && fs4.statSync(direct).isFile()) {
+    found.push({ file: direct, mtimeMs: fs4.statSync(direct).mtimeMs });
+  }
+  for (const entry of fs4.readdirSync(resolved, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const candidate = path3.join(resolved, entry.name, "events.jsonl");
+    if (fs4.existsSync(candidate)) {
+      const s = fs4.statSync(candidate);
+      if (s.isFile()) found.push({ file: candidate, mtimeMs: s.mtimeMs });
+    }
+  }
+  return found.sort((a, b) => b.mtimeMs - a.mtimeMs);
+}
+function matchesPricingQuery(content, toolArgs, query) {
+  if (!query || typeof query !== "object") return true;
+  const params = toolArgs?.parameters ?? toolArgs ?? {};
+  const filterStr = typeof params.filter === "string" ? params.filter : "";
+  if (query.currencyCode && params.currency && String(params.currency).toUpperCase() !== String(query.currencyCode).toUpperCase())
+    return false;
+  if (query.priceType && params["price-type"] && String(params["price-type"]).toLowerCase() !== String(query.priceType).toLowerCase())
+    return false;
+  if (query.serviceName && filterStr && !filterStr.toLowerCase().includes(String(query.serviceName).toLowerCase()))
+    return false;
+  if (query.armRegionName && filterStr && !filterStr.toLowerCase().includes(String(query.armRegionName).toLowerCase()))
+    return false;
+  try {
+    const parsed = JSON.parse(content);
+    const rows = parsed?.results?.prices ?? parsed?.prices ?? parsed?.Items;
+    if (Array.isArray(rows) && rows.length > 0) {
+      const first = rows[0];
+      if (query.serviceName && first.serviceName && first.serviceName !== query.serviceName) return false;
+      if (query.armRegionName && (first.armRegionName ?? first.region) && (first.armRegionName ?? first.region) !== query.armRegionName)
+        return false;
+      if (query.currencyCode && first.currencyCode && first.currencyCode !== query.currencyCode) return false;
+    }
+  } catch {
+  }
+  return true;
+}
+function extractPricingResponseFromEvents({ eventsDir, nativeCallId = null, query = null, issuedAt = null } = {}) {
+  const files = discoverEventFiles(eventsDir);
+  if (!files.length) throw new Error("No events.jsonl files found under events directory");
+  const minTs = issuedAt && Number.isFinite(Date.parse(issuedAt)) ? Date.parse(issuedAt) - 5e3 : -Infinity;
+  let best = null;
+  for (const { file } of files) {
+    const raw = fs4.readFileSync(file, "utf8");
+    const callMeta = /* @__PURE__ */ new Map();
+    for (const line of raw.split(/\r?\n/)) {
+      if (!line) continue;
+      if (!line.includes("tool.execution_complete") && !line.includes("pricing")) continue;
+      let ev;
+      try {
+        ev = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      if (ev.type === "hook.start" && ev.data?.input?.toolCallId) {
+        callMeta.set(ev.data.input.toolCallId, {
+          toolName: ev.data.input.toolName ?? "",
+          toolArgs: ev.data.input.toolArgs ?? null
+        });
+      } else if (ev.type === "tool.execution_start" && ev.data?.toolCallId) {
+        callMeta.set(ev.data.toolCallId, {
+          toolName: ev.data.toolName ?? "",
+          toolArgs: ev.data.arguments ?? ev.data.toolArgs ?? null
+        });
+      } else if (ev.type === "tool.execution_complete" && ev.data?.toolCallId) {
+        const callId = ev.data.toolCallId;
+        const content = ev.data?.result?.content;
+        if (typeof content !== "string" || !content.length) continue;
+        if (nativeCallId) {
+          if (callId === nativeCallId) {
+            return { native_call_id: callId, content, event_file: file, timestamp: ev.timestamp ?? ev.occurredAt ?? null };
+          }
+          continue;
+        }
+        const meta = callMeta.get(callId);
+        const isPricingTool = Boolean(meta?.toolName && /pricing/i.test(meta.toolName));
+        if (!isPricingTool) continue;
+        const evTs = Date.parse(ev.timestamp ?? ev.occurredAt ?? "");
+        if (Number.isFinite(evTs) && evTs < minTs) continue;
+        if (!matchesPricingQuery(content, meta?.toolArgs, query)) continue;
+        if (!best || Number.isFinite(evTs) && evTs >= best.ts) {
+          best = {
+            native_call_id: callId,
+            content,
+            event_file: file,
+            timestamp: ev.timestamp ?? ev.occurredAt ?? null,
+            ts: Number.isFinite(evTs) ? evTs : 0
+          };
+        }
+      }
+    }
+    if (best) return best;
+  }
+  throw new Error(
+    nativeCallId ? `No tool.execution_complete event found for native call ID '${nativeCallId}'` : "No matching pricing tool.execution_complete event found in events directory"
+  );
+}
 function captureMcpResponse({
   output,
   query,
   call_id,
   native_call_id = call_id,
   response_path,
+  response_bytes = null,
   cwd = process.cwd()
 }) {
   if (typeof native_call_id !== "string" || !native_call_id.trim())
     throw new Error("Actual native call identity is required");
-  const snapshot = readSnapshot(response_path);
+  const snapshot = response_bytes !== null ? (() => {
+    const bytes = Buffer.isBuffer(response_bytes) ? response_bytes : Buffer.from(String(response_bytes), "utf8");
+    return { path: null, bytes, sha256: sha256(bytes) };
+  })() : readSnapshot(response_path);
   const directory = evidenceDirectory(output);
   const filename = path3.join(directory, `${snapshot.sha256}.raw`);
   const attempt = withLedger(output, (ledger) => {
@@ -8764,6 +8875,35 @@ function captureMcpResponse({
     http_status
   });
   return evidence;
+}
+function captureMcpResponseFromEvents({
+  output,
+  query,
+  call_id,
+  events_dir = null,
+  native_call_id = null,
+  cwd = process.cwd()
+}) {
+  const attempt = withLedger(output, (ledger) => {
+    const entry = ledger.attempts.find((item) => item.call_id === call_id);
+    if (!entry || entry.source !== "mcp" || entry.query_hash !== digestObject(query) || !entry.issued_at)
+      throw new Error("Matching issued native query reservation required");
+    return structuredClone(entry);
+  });
+  const extracted = extractPricingResponseFromEvents({
+    eventsDir: events_dir,
+    nativeCallId: native_call_id,
+    query,
+    issuedAt: attempt.issued_at
+  });
+  return captureMcpResponse({
+    output,
+    query,
+    call_id,
+    native_call_id: extracted.native_call_id,
+    response_bytes: Buffer.from(extracted.content, "utf8"),
+    cwd
+  });
 }
 function verifyCapturedFailure(failure, readEvidenceFile, cwd = process.cwd(), expectedLedgerPath) {
   const snapshots = [];
@@ -9026,11 +9166,12 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
     throw new Error(`remaining_requests must reflect 1-${maxBudget} unused requests in the shared pricing budget`);
   }
   const limit = Math.min(4, request.remaining_requests);
+  const cwd = options.cwd ?? process.cwd();
   const output = options.outputPath ?? request.output_path;
   if (!output) throw new Error("Durable output_path is required before issuing a direct request");
   safePath(output);
   const ledgerPath = path4.join(path4.dirname(path4.resolve(output)), "pricing-evidence", "request-ledger.json");
-  const failureSnapshots = verifyCapturedFailure(request.mcp_failure, void 0, PRICING_ROOT, ledgerPath);
+  const failureSnapshots = verifyCapturedFailure(request.mcp_failure, void 0, cwd, ledgerPath);
   let failureReferenceTime = Date.now();
   if (existsSync(ledgerPath)) {
     const ledger = JSON.parse(readSnapshot(ledgerPath).bytes);
@@ -9064,7 +9205,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
   if (existsSync(output)) {
     const saved = JSON.parse(readSnapshot(output).bytes);
     if (saved.status === "COMPLETE" && digestObject(saved.query) === digestObject(request.query)) {
-      const savedFailure = verifyCapturedFailure(saved.mcp_failure, void 0, PRICING_ROOT, ledgerPath);
+      const savedFailure = verifyCapturedFailure(saved.mcp_failure, void 0, cwd, ledgerPath);
       validateFailure(
         { query: saved.query, allow_reservation: allowReservation, mcp_failure: savedFailure.failure },
         { now: Date.parse(saved.pages?.[0]?.queried_at), allowReservation }
@@ -9078,7 +9219,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
         if (!ledgerEntry || ledgerEntry.source !== "direct" || !ledgerEntry.issued_confirmed || ledgerEntry.state !== savedAttempt.state || !ledgerEntry.evidence_path)
           throw new Error("Saved attempt lacks durable ledger provenance");
         const durableAttemptPage = JSON.parse(
-          readSnapshot(path4.resolve(PRICING_ROOT, ledgerEntry.evidence_path)).bytes
+          readSnapshot(path4.resolve(cwd, ledgerEntry.evidence_path)).bytes
         );
         if (createHash2("sha256").update(rawPageBytes(durableAttemptPage)).digest("hex") !== durableAttemptPage.response_sha256)
           throw new Error("Saved durable attempt byte hash mismatch");
@@ -9099,7 +9240,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
         const issued = sharedLedger.attempts.find((attempt) => attempt.call_id === completedAttempts[index]?.call_id);
         if (issued?.state !== "completed" || issued.source !== "direct" || issued.query?.page_url !== page.url || issued.issued_at !== page.queried_at)
           throw new Error("Saved page is not a completed durable request");
-        const durable = JSON.parse(readSnapshot(path4.resolve(PRICING_ROOT, issued.evidence_path)).bytes);
+        const durable = JSON.parse(readSnapshot(path4.resolve(cwd, issued.evidence_path)).bytes);
         if (createHash2("sha256").update(rawPageBytes(durable)).digest("hex") !== page.response_sha256)
           throw new Error("Saved page differs from current durable raw evidence");
         if (index === saved.pages.length - 1 && parsed.NextPageLink !== null)
@@ -9120,7 +9261,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
     requests_used: 0,
     pages: [],
     attempts: [],
-    ledger_path: path4.relative(PRICING_ROOT, path4.join(path4.dirname(path4.resolve(output)), "pricing-evidence", "request-ledger.json")).replaceAll(path4.sep, "/"),
+    ledger_path: path4.relative(cwd, path4.join(path4.dirname(path4.resolve(output)), "pricing-evidence", "request-ledger.json")).replaceAll(path4.sep, "/"),
     ...requestBinding ? { request_binding_path: requestBinding, request_binding_sha256: nativeCaptures[0].request_binding_sha256 } : {}
   };
   const pages = [];
@@ -9158,7 +9299,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
         });
         const issued = (/* @__PURE__ */ new Date()).toISOString();
         if (retryPass === 0 && maxRetryPasses > 0 && reservation.state === "error" && [429, 503].includes(reservation.http_status) && reservation.evidence_path) {
-          const failedReplay = JSON.parse(readSnapshot(path4.resolve(PRICING_ROOT, reservation.evidence_path)).bytes);
+          const failedReplay = JSON.parse(readSnapshot(path4.resolve(cwd, reservation.evidence_path)).bytes);
           if (createHash2("sha256").update(rawPageBytes(failedReplay)).digest("hex") !== failedReplay.response_sha256)
             throw new Error("Saved direct page hash mismatch");
           evidence.requests_used++;
@@ -9174,7 +9315,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
         }
         if (!["planned", "completed"].includes(reservation.state))
           throw new Error("Previously issued/failed direct query cannot be repeated");
-        const replay = reservation.state === "completed" ? JSON.parse(readSnapshot(path4.resolve(PRICING_ROOT, reservation.evidence_path)).bytes) : null;
+        const replay = reservation.state === "completed" ? JSON.parse(readSnapshot(path4.resolve(cwd, reservation.evidence_path)).bytes) : null;
         if (replay && createHash2("sha256").update(rawPageBytes(replay)).digest("hex") !== replay.response_sha256)
           throw new Error("Saved direct page hash mismatch");
         if (replay) {
@@ -9215,7 +9356,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
           const pagePath = path4.join(path4.dirname(path4.resolve(output)), "pricing-evidence", `${callId}.page.json`);
           if (!replay) writeExclusive(pagePath, `${JSON.stringify(pageRecord, null, 2)}
 `);
-          attempt.evidence_path = path4.relative(PRICING_ROOT, pagePath).replaceAll(path4.sep, "/");
+          attempt.evidence_path = path4.relative(cwd, pagePath).replaceAll(path4.sep, "/");
           if (!replay && retryPass < maxRetryPasses && (response.status === 429 || response.status === 503)) {
             attempt.state = "error";
             updateAttempt(output, callId, {
@@ -9275,7 +9416,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
     evidence.status = "COMPLETE";
     evidence.pages = pages;
     assertSnapshots(failureSnapshots.filter((snapshot) => path4.basename(snapshot.path) !== "request-ledger.json"));
-    verifyCapturedFailure(request.mcp_failure, void 0, PRICING_ROOT, ledgerPath);
+    verifyCapturedFailure(request.mcp_failure, void 0, cwd, ledgerPath);
     writeExclusive(output, `${JSON.stringify(evidence, null, 2)}
 `);
     return evidence;
@@ -11868,6 +12009,7 @@ async function main3(argv = process.argv.slice(2)) {
         response: { type: "string" },
         "call-id": { type: "string" },
         "native-call-id": { type: "string" },
+        "events-dir": { type: "string" },
         "original-request": { type: "string" },
         "retry-of": { type: "string" },
         overwrite: { type: "boolean" },
@@ -11878,7 +12020,7 @@ async function main3(argv = process.argv.slice(2)) {
     const mode = subcommand ?? (values.preflight ? "preflight" : values.publish ? "publish" : values.validate ? "validate" : "help");
     if (values.help || mode === "help") {
       console.log(
-        "Usage:\n  node tools/scripts/cost-estimate.mjs preflight --request REQUEST.json\n  node tools/scripts/cost-estimate.mjs publish --draft DRAFT.json.tmp --output OUTPUT.json --request ORIGINAL_REQUEST.json [--manifest sku-manifest.json] [--render-markdown]\n  node tools/scripts/cost-estimate.mjs validate --input OUTPUT.json --request ORIGINAL_REQUEST.json\n  node tools/scripts/cost-estimate.mjs validate --input HISTORICAL.json --legacy-audit\n  node tools/scripts/cost-estimate.mjs validate-quote --input QUOTE.json --request ORIGINAL_REQUEST.json\n  node tools/scripts/cost-estimate.mjs scenarios --input ESTIMATE.json --request SCENARIOS.json --original-request ORIGINAL_REQUEST.json\n  node tools/scripts/cost-estimate.mjs reserve-query|issue-query|capture-response --request REQUEST.json --query QUERY.json --output OUTPUT.json --call-id RESERVATION_ID [--response ACTUAL_RESPONSE_FILE --native-call-id ACTUAL_NATIVE_ID] [--retry-of PRIOR_ID]"
+        "Usage:\n  node tools/scripts/cost-estimate.mjs preflight --request REQUEST.json\n  node tools/scripts/cost-estimate.mjs publish --draft DRAFT.json.tmp --output OUTPUT.json --request ORIGINAL_REQUEST.json [--manifest sku-manifest.json] [--render-markdown]\n  node tools/scripts/cost-estimate.mjs validate --input OUTPUT.json --request ORIGINAL_REQUEST.json\n  node tools/scripts/cost-estimate.mjs validate --input HISTORICAL.json --legacy-audit\n  node tools/scripts/cost-estimate.mjs validate-quote --input QUOTE.json --request ORIGINAL_REQUEST.json\n  node tools/scripts/cost-estimate.mjs scenarios --input ESTIMATE.json --request SCENARIOS.json --original-request ORIGINAL_REQUEST.json\n  node tools/scripts/cost-estimate.mjs reserve-query|issue-query|capture-response --request REQUEST.json --query QUERY.json --output OUTPUT.json --call-id RESERVATION_ID [--response ACTUAL_RESPONSE_FILE --native-call-id ACTUAL_NATIVE_ID | --events-dir EVENTS_DIR [--native-call-id ACTUAL_NATIVE_ID]] [--retry-of PRIOR_ID]"
       );
       return 0;
     }
@@ -11921,8 +12063,17 @@ async function main3(argv = process.argv.slice(2)) {
       if (mode === "reserve-query") result = reservation;
       else if (mode === "issue-query")
         result = updateAttempt(output, call_id, { state: "issued", issued_at: (/* @__PURE__ */ new Date()).toISOString() });
-      else {
-        if (!values.response) throw new Error("capture-response requires --response actual-response-file");
+      else if (values["events-dir"]) {
+        result = captureMcpResponseFromEvents({
+          output,
+          query,
+          call_id,
+          events_dir: values["events-dir"],
+          native_call_id: values["native-call-id"] ?? null,
+          cwd: process.cwd()
+        });
+      } else {
+        if (!values.response) throw new Error("capture-response requires --response actual-response-file or --events-dir events-dir");
         if (!values["native-call-id"])
           throw new Error("capture-response requires --native-call-id from the actual native invocation");
         result = captureMcpResponse({

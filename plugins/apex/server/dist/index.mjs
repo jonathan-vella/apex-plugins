@@ -43374,7 +43374,7 @@ function resolveWorkflowGraphFile() {
 // tools/mcp-servers/apex-mcp/src/server.ts
 import { spawnSync as spawnSync5 } from "node:child_process";
 import fs22 from "node:fs";
-import os4 from "node:os";
+import os5 from "node:os";
 import path21 from "node:path";
 
 // tools/mcp-servers/apex-mcp/node_modules/@modelcontextprotocol/server/dist/index.mjs
@@ -43901,6 +43901,7 @@ function resolveProjectFile(projectDir, relOrName) {
 
 // tools/scripts/_lib/pricing-evidence.mjs
 import fs6 from "node:fs";
+import os3 from "node:os";
 import path5 from "node:path";
 import { createHash as createHash2, randomUUID } from "node:crypto";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
@@ -44000,6 +44001,11 @@ function writeExclusive(target, bytes) {
     fs6.unlinkSync(staging);
   }
 }
+function evidenceDirectory(output2) {
+  const directory = safePath(path5.join(path5.dirname(path5.resolve(output2)), "pricing-evidence"));
+  fs6.mkdirSync(directory, { recursive: true });
+  return directory;
+}
 function acquirePricingLock(target) {
   const filename = safePath(target);
   let fd;
@@ -44069,6 +44075,50 @@ function releasePricingLock(lock) {
   } finally {
     fs6.closeSync(lock.fd);
   }
+}
+function withLedger(output2, operation) {
+  const directory = evidenceDirectory(output2);
+  const filename = path5.join(directory, "request-ledger.json");
+  const lock = `${filename}.lock`;
+  const ownership = acquirePricingLock(lock);
+  try {
+    const ledger = fs6.existsSync(filename) ? JSON.parse(readSnapshot(filename).bytes) : { schema_version: "pricing-request-ledger-v1", attempts: [] };
+    if (ledger.schema_version !== "pricing-request-ledger-v1" || !Array.isArray(ledger.attempts))
+      throw new Error("Invalid pricing request ledger");
+    const result = operation(ledger, directory);
+    const staging = `${filename}.${randomUUID()}.pending`;
+    const fd = fs6.openSync(staging, "wx", 384);
+    try {
+      fs6.writeFileSync(fd, `${JSON.stringify(ledger, null, 2)}
+`);
+      fs6.fsyncSync(fd);
+    } catch (error62) {
+      try {
+        fs6.closeSync(fd);
+      } catch {
+      }
+      try {
+        fs6.unlinkSync(staging);
+      } catch {
+      }
+      throw error62;
+    }
+    fs6.closeSync(fd);
+    fs6.renameSync(staging, filename);
+    syncDirectory(directory);
+    return result;
+  } finally {
+    releasePricingLock(ownership);
+  }
+}
+function updateAttempt(output2, callId, changes) {
+  return withLedger(output2, (ledger) => {
+    const attempt = ledger.attempts.find((entry) => entry.call_id === callId);
+    if (!attempt) throw new Error("Query must be reserved before issue/capture");
+    if (changes.state === "issued" && attempt.state !== "planned") throw new Error("Query already issued");
+    Object.assign(attempt, changes);
+    return structuredClone(attempt);
+  });
 }
 function decodePricingResponse(bytes) {
   const buffer = Buffer.from(bytes);
@@ -44160,6 +44210,239 @@ function normalizeMeter(row) {
     base.reservationTerm = row.reservationTerm.trim();
   }
   return base;
+}
+function discoverEventFiles(eventsDir) {
+  const resolved = path5.resolve(eventsDir || path5.join(os3.homedir(), ".copilot", "session-state"));
+  if (!fs6.existsSync(resolved)) throw new Error(`Events directory does not exist: ${resolved}`);
+  const stat = fs6.statSync(resolved);
+  if (stat.isFile()) return [{ file: resolved, mtimeMs: stat.mtimeMs }];
+  const found = [];
+  const direct = path5.join(resolved, "events.jsonl");
+  if (fs6.existsSync(direct) && fs6.statSync(direct).isFile()) {
+    found.push({ file: direct, mtimeMs: fs6.statSync(direct).mtimeMs });
+  }
+  for (const entry of fs6.readdirSync(resolved, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const candidate = path5.join(resolved, entry.name, "events.jsonl");
+    if (fs6.existsSync(candidate)) {
+      const s = fs6.statSync(candidate);
+      if (s.isFile()) found.push({ file: candidate, mtimeMs: s.mtimeMs });
+    }
+  }
+  return found.sort((a, b) => b.mtimeMs - a.mtimeMs);
+}
+function matchesPricingQuery(content, toolArgs, query) {
+  if (!query || typeof query !== "object") return true;
+  const params = toolArgs?.parameters ?? toolArgs ?? {};
+  const filterStr = typeof params.filter === "string" ? params.filter : "";
+  if (query.currencyCode && params.currency && String(params.currency).toUpperCase() !== String(query.currencyCode).toUpperCase())
+    return false;
+  if (query.priceType && params["price-type"] && String(params["price-type"]).toLowerCase() !== String(query.priceType).toLowerCase())
+    return false;
+  if (query.serviceName && filterStr && !filterStr.toLowerCase().includes(String(query.serviceName).toLowerCase()))
+    return false;
+  if (query.armRegionName && filterStr && !filterStr.toLowerCase().includes(String(query.armRegionName).toLowerCase()))
+    return false;
+  try {
+    const parsed = JSON.parse(content);
+    const rows = parsed?.results?.prices ?? parsed?.prices ?? parsed?.Items;
+    if (Array.isArray(rows) && rows.length > 0) {
+      const first = rows[0];
+      if (query.serviceName && first.serviceName && first.serviceName !== query.serviceName) return false;
+      if (query.armRegionName && (first.armRegionName ?? first.region) && (first.armRegionName ?? first.region) !== query.armRegionName)
+        return false;
+      if (query.currencyCode && first.currencyCode && first.currencyCode !== query.currencyCode) return false;
+    }
+  } catch {
+  }
+  return true;
+}
+function extractPricingResponseFromEvents({ eventsDir, nativeCallId = null, query = null, issuedAt = null } = {}) {
+  const files = discoverEventFiles(eventsDir);
+  if (!files.length) throw new Error("No events.jsonl files found under events directory");
+  const minTs = issuedAt && Number.isFinite(Date.parse(issuedAt)) ? Date.parse(issuedAt) - 5e3 : -Infinity;
+  let best = null;
+  for (const { file: file2 } of files) {
+    const raw = fs6.readFileSync(file2, "utf8");
+    const callMeta = /* @__PURE__ */ new Map();
+    for (const line of raw.split(/\r?\n/)) {
+      if (!line) continue;
+      if (!line.includes("tool.execution_complete") && !line.includes("pricing")) continue;
+      let ev;
+      try {
+        ev = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      if (ev.type === "hook.start" && ev.data?.input?.toolCallId) {
+        callMeta.set(ev.data.input.toolCallId, {
+          toolName: ev.data.input.toolName ?? "",
+          toolArgs: ev.data.input.toolArgs ?? null
+        });
+      } else if (ev.type === "tool.execution_start" && ev.data?.toolCallId) {
+        callMeta.set(ev.data.toolCallId, {
+          toolName: ev.data.toolName ?? "",
+          toolArgs: ev.data.arguments ?? ev.data.toolArgs ?? null
+        });
+      } else if (ev.type === "tool.execution_complete" && ev.data?.toolCallId) {
+        const callId = ev.data.toolCallId;
+        const content = ev.data?.result?.content;
+        if (typeof content !== "string" || !content.length) continue;
+        if (nativeCallId) {
+          if (callId === nativeCallId) {
+            return { native_call_id: callId, content, event_file: file2, timestamp: ev.timestamp ?? ev.occurredAt ?? null };
+          }
+          continue;
+        }
+        const meta3 = callMeta.get(callId);
+        const isPricingTool = Boolean(meta3?.toolName && /pricing/i.test(meta3.toolName));
+        if (!isPricingTool) continue;
+        const evTs = Date.parse(ev.timestamp ?? ev.occurredAt ?? "");
+        if (Number.isFinite(evTs) && evTs < minTs) continue;
+        if (!matchesPricingQuery(content, meta3?.toolArgs, query)) continue;
+        if (!best || Number.isFinite(evTs) && evTs >= best.ts) {
+          best = {
+            native_call_id: callId,
+            content,
+            event_file: file2,
+            timestamp: ev.timestamp ?? ev.occurredAt ?? null,
+            ts: Number.isFinite(evTs) ? evTs : 0
+          };
+        }
+      }
+    }
+    if (best) return best;
+  }
+  throw new Error(
+    nativeCallId ? `No tool.execution_complete event found for native call ID '${nativeCallId}'` : "No matching pricing tool.execution_complete event found in events directory"
+  );
+}
+function captureMcpResponse({
+  output: output2,
+  query,
+  call_id,
+  native_call_id = call_id,
+  response_path,
+  response_bytes = null,
+  cwd = process.cwd()
+}) {
+  if (typeof native_call_id !== "string" || !native_call_id.trim())
+    throw new Error("Actual native call identity is required");
+  const snapshot2 = response_bytes !== null ? (() => {
+    const bytes = Buffer.isBuffer(response_bytes) ? response_bytes : Buffer.from(String(response_bytes), "utf8");
+    return { path: null, bytes, sha256: sha256(bytes) };
+  })() : readSnapshot(response_path);
+  const directory = evidenceDirectory(output2);
+  const filename = path5.join(directory, `${snapshot2.sha256}.raw`);
+  const attempt = withLedger(output2, (ledger) => {
+    const entry = ledger.attempts.find((item) => item.call_id === call_id);
+    if (!entry || entry.source !== "mcp" || entry.query_hash !== digestObject(query) || !entry.issued_at)
+      throw new Error("Matching issued native query reservation required");
+    if (ledger.attempts.some((item) => item.call_id !== call_id && item.native_call_id === native_call_id))
+      throw new Error("Native tool call is already captured under another reservation");
+    return structuredClone(entry);
+  });
+  if (attempt.request_binding_path && readSnapshot(attempt.request_binding_path, void 0, cwd).sha256 !== attempt.request_binding_sha256)
+    throw new Error("Immutable preflight request binding changed before capture");
+  if (attempt.evidence_path) {
+    const saved = JSON.parse(readSnapshot(attempt.evidence_path, void 0, cwd).bytes);
+    if (saved.response_sha256 !== snapshot2.sha256 || saved.native_call_id !== native_call_id)
+      throw new Error("Native call identity cannot capture different bytes");
+    return saved;
+  }
+  if (fs6.existsSync(filename)) {
+    if (readSnapshot(filename).sha256 !== snapshot2.sha256) throw new Error("Existing evidence hash conflict");
+  } else writeExclusive(filename, snapshot2.bytes);
+  let rows = [];
+  let status = "FAILED";
+  let failure2 = null;
+  try {
+    rows = decodePricingResponse(snapshot2.bytes);
+    status = rows.length ? "COMPLETE" : "EMPTY";
+  } catch {
+    failure2 = "INVALID_OR_ERROR_RESPONSE";
+  }
+  const evidencePath = path5.join(directory, `${digestObject({ call_id, query })}.json`);
+  const portablePath = (filename2) => path5.relative(cwd, filename2).replaceAll(path5.sep, "/");
+  const evidence = {
+    schema_version: "pricing-response-evidence-v1",
+    status,
+    source: "mcp",
+    provenance: "caller-supplied-native-call",
+    call_id,
+    native_call_id,
+    ...attempt.request_binding_path ? {
+      request_binding_path: attempt.request_binding_path,
+      request_binding_sha256: attempt.request_binding_sha256
+    } : {},
+    query,
+    query_hash: digestObject(query),
+    queried_at: attempt.issued_at,
+    captured_at: (/* @__PURE__ */ new Date()).toISOString(),
+    evidence_path: portablePath(evidencePath),
+    raw_path: portablePath(filename),
+    response_sha256: snapshot2.sha256,
+    normalized_rows: rows,
+    meter_rows: rows.flatMap((row) => {
+      try {
+        const meter = normalizeMeter(row);
+        return [{ row_sha256: digestObject(meter), meter }];
+      } catch {
+        return [];
+      }
+    }),
+    failure: failure2
+  };
+  if (fs6.existsSync(evidencePath)) {
+    const saved = JSON.parse(readSnapshot(evidencePath).bytes);
+    if (saved.response_sha256 !== evidence.response_sha256 || saved.query_hash !== evidence.query_hash || saved.call_id !== call_id || saved.native_call_id !== native_call_id)
+      throw new Error("Existing capture must be preserved");
+    evidence.captured_at = saved.captured_at;
+  } else writeExclusive(evidencePath, `${JSON.stringify(evidence, null, 2)}
+`);
+  let http_status;
+  try {
+    http_status = capturedPricingEnvelope(snapshot2.bytes).status;
+  } catch {
+  }
+  updateAttempt(output2, call_id, {
+    state: status === "FAILED" ? "error" : "completed",
+    issued_confirmed: true,
+    native_call_id,
+    evidence_path: portablePath(evidencePath),
+    response_sha256: snapshot2.sha256,
+    http_status
+  });
+  return evidence;
+}
+function captureMcpResponseFromEvents({
+  output: output2,
+  query,
+  call_id,
+  events_dir = null,
+  native_call_id = null,
+  cwd = process.cwd()
+}) {
+  const attempt = withLedger(output2, (ledger) => {
+    const entry = ledger.attempts.find((item) => item.call_id === call_id);
+    if (!entry || entry.source !== "mcp" || entry.query_hash !== digestObject(query) || !entry.issued_at)
+      throw new Error("Matching issued native query reservation required");
+    return structuredClone(entry);
+  });
+  const extracted = extractPricingResponseFromEvents({
+    eventsDir: events_dir,
+    nativeCallId: native_call_id,
+    query,
+    issuedAt: attempt.issued_at
+  });
+  return captureMcpResponse({
+    output: output2,
+    query,
+    call_id,
+    native_call_id: extracted.native_call_id,
+    response_bytes: Buffer.from(extracted.content, "utf8"),
+    cwd
+  });
 }
 function verifyCapturedFailure(failure2, readEvidenceFile, cwd = process.cwd(), expectedLedgerPath) {
   const snapshots = [];
@@ -46915,7 +47198,7 @@ if (false) {
 // tools/scripts/format-bicep-tree.mjs
 import { spawnSync as spawnSync2 } from "node:child_process";
 import fs10 from "node:fs";
-import os3 from "node:os";
+import os4 from "node:os";
 import path9 from "node:path";
 function listBicepFiles(dir, out = []) {
   for (const entry of fs10.readdirSync(dir, { withFileTypes: true })) {
@@ -46967,7 +47250,7 @@ function formatBicepTree({ projectDir, workspaceRoot = null, check: check2 = fal
     };
   }
   if (check2) {
-    const tmpRoot = fs10.mkdtempSync(path9.join(os3.tmpdir(), "apex-bicep-fmt-"));
+    const tmpRoot = fs10.mkdtempSync(path9.join(os4.tmpdir(), "apex-bicep-fmt-"));
     try {
       const snapshotDir = path9.join(tmpRoot, "snapshot");
       fs10.cpSync(absDir, snapshotDir, { recursive: true });
@@ -52389,7 +52672,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.12"
+    version: "0.1.13"
   });
   server.registerTool(
     "apex_session",
@@ -52496,13 +52779,25 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_cost",
     {
-      description: "Preflight cost requests, publish/validate cost estimates, render sku-manifest.md, or derive SKU allowlist projections in-process.",
+      description: "Preflight cost requests, capture native pricing responses (from a response file or Copilot session events.jsonl), publish/validate cost estimates, render sku-manifest.md, or derive SKU allowlist projections in-process.",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target workspace."),
-        action: external_exports.enum(["preflight", "publish", "validate_estimate", "render_sku_manifest", "derive_sku_allowlist"]),
+        action: external_exports.enum([
+          "preflight",
+          "capture_response",
+          "publish",
+          "validate_estimate",
+          "render_sku_manifest",
+          "derive_sku_allowlist"
+        ]),
         project: external_exports.string().optional(),
         targetPath: external_exports.string().optional(),
         requestPath: external_exports.string().optional(),
+        queryPath: external_exports.string().optional(),
+        callId: external_exports.string().optional(),
+        nativeCallId: external_exports.string().optional(),
+        responsePath: external_exports.string().optional(),
+        eventsDir: external_exports.string().optional(),
         draftPath: external_exports.string().optional(),
         outputPath: external_exports.string().optional(),
         manifestPath: external_exports.string().optional(),
@@ -52517,6 +52812,11 @@ function createApexMcpServer() {
       project,
       targetPath,
       requestPath,
+      queryPath,
+      callId,
+      nativeCallId,
+      responsePath,
+      eventsDir,
       draftPath,
       outputPath: outputPath2,
       manifestPath,
@@ -52532,6 +52832,29 @@ function createApexMcpServer() {
         const raw = JSON.parse(fs22.readFileSync(contained2.realPath, "utf8"));
         const result2 = validateCostRequest(raw, { cwd: realRoot });
         return jsonResult(result2, !result2.ok);
+      }
+      if (action === "capture_response") {
+        if (!queryPath || !outputPath2 || !callId) {
+          return jsonResult({ ok: false, error: "queryPath, outputPath, and callId are required for capture_response" }, true);
+        }
+        const query = JSON.parse(fs22.readFileSync(assertWorkspacePath(realRoot, queryPath).realPath, "utf8"));
+        const outAbs = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath;
+        const evidence = responsePath ? captureMcpResponse({
+          output: outAbs,
+          query,
+          call_id: callId,
+          native_call_id: nativeCallId ?? callId,
+          response_path: assertWorkspacePath(realRoot, responsePath).realPath,
+          cwd: realRoot
+        }) : captureMcpResponseFromEvents({
+          output: outAbs,
+          query,
+          call_id: callId,
+          events_dir: eventsDir ?? path21.join(os5.homedir(), ".copilot", "session-state"),
+          native_call_id: nativeCallId ?? null,
+          cwd: realRoot
+        });
+        return jsonResult({ ok: evidence.status !== "FAILED", evidence }, evidence.status === "FAILED");
       }
       if (action === "publish") {
         if (!draftPath || !outputPath2 || !requestPath) {
@@ -52730,7 +53053,7 @@ function createApexMcpServer() {
           ...workspace ? { workspace: assertWorkspaceRoot(workspace), worktreeCache: worktreeCachePath(workspace, pluginData) } : {}
         },
         ...checkAz ? { azCli: probeAzCli() } : {},
-        host: { osRelease: os4.release() }
+        host: { osRelease: os5.release() }
       };
       return jsonResult(payload, false);
     }
