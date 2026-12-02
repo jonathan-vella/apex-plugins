@@ -11167,7 +11167,7 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
           throw new Error("Component native service/SKU/billing region/currency/type/unit mismatch");
         if (component.product_name !== first.productName || component.meter_id !== first.meterId || component.effective_start_date !== first.effectiveStartDate)
           throw new Error("Component native product/meter/effective date mismatch");
-        if (first.armRegionName && first.armRegionName !== "Global" && first.armRegionName !== input.region)
+        if (first.armRegionName && first.armRegionName !== "Global" && first.armRegionName !== (input.billing_region ?? input.region))
           throw new Error("Billing region does not apply to deployment region");
         if (first.tierMinimumUnits === null) {
           if (selected.length !== 1 || component.tier_bands || component.tier_metadata_status !== "not-applicable-fixed-hourly" || component.retail_price !== first.retailPrice)

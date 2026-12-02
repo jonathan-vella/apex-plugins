@@ -46374,7 +46374,7 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
           throw new Error("Component native service/SKU/billing region/currency/type/unit mismatch");
         if (component.product_name !== first.productName || component.meter_id !== first.meterId || component.effective_start_date !== first.effectiveStartDate)
           throw new Error("Component native product/meter/effective date mismatch");
-        if (first.armRegionName && first.armRegionName !== "Global" && first.armRegionName !== input2.region)
+        if (first.armRegionName && first.armRegionName !== "Global" && first.armRegionName !== (input2.billing_region ?? input2.region))
           throw new Error("Billing region does not apply to deployment region");
         if (first.tierMinimumUnits === null) {
           if (selected.length !== 1 || component.tier_bands || component.tier_metadata_status !== "not-applicable-fixed-hourly" || component.retail_price !== first.retailPrice)
@@ -52744,7 +52744,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.17"
+    version: "0.1.18"
   });
   server.registerTool(
     "apex_session",
