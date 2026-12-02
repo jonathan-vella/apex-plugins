@@ -8428,8 +8428,13 @@ function writeExclusive(target, bytes) {
     fs4.unlinkSync(staging);
   }
 }
+function evidenceDirectoryPath(output) {
+  const parent = path3.dirname(path3.resolve(output));
+  const target = path3.basename(parent) === "pricing-evidence" ? parent : path3.join(parent, "pricing-evidence");
+  return safePath(target);
+}
 function evidenceDirectory(output) {
-  const directory = safePath(path3.join(path3.dirname(path3.resolve(output)), "pricing-evidence"));
+  const directory = evidenceDirectoryPath(output);
   fs4.mkdirSync(directory, { recursive: true });
   return directory;
 }
@@ -9200,7 +9205,8 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
   const output = options.outputPath ?? request.output_path;
   if (!output) throw new Error("Durable output_path is required before issuing a direct request");
   safePath(output);
-  const ledgerPath = path4.join(path4.dirname(path4.resolve(output)), "pricing-evidence", "request-ledger.json");
+  const evidenceDir = evidenceDirectoryPath(output);
+  const ledgerPath = path4.join(evidenceDir, "request-ledger.json");
   const failureSnapshots = verifyCapturedFailure(request.mcp_failure, void 0, cwd, ledgerPath);
   let failureReferenceTime = Date.now();
   if (existsSync(ledgerPath)) {
@@ -9291,7 +9297,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
     requests_used: 0,
     pages: [],
     attempts: [],
-    ledger_path: path4.relative(cwd, path4.join(path4.dirname(path4.resolve(output)), "pricing-evidence", "request-ledger.json")).replaceAll(path4.sep, "/"),
+    ledger_path: path4.relative(cwd, path4.join(evidenceDir, "request-ledger.json")).replaceAll(path4.sep, "/"),
     ...requestBinding ? { request_binding_path: requestBinding, request_binding_sha256: nativeCaptures[0].request_binding_sha256 } : {}
   };
   const pages = [];
@@ -9383,7 +9389,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
             raw_response_base64: rawBytes.toString("base64")
           };
           evidence.pages.push(pageRecord);
-          const pagePath = path4.join(path4.dirname(path4.resolve(output)), "pricing-evidence", `${callId}.page.json`);
+          const pagePath = path4.join(evidenceDir, `${callId}.page.json`);
           if (!replay) writeExclusive(pagePath, `${JSON.stringify(pageRecord, null, 2)}
 `);
           attempt.evidence_path = path4.relative(cwd, pagePath).replaceAll(path4.sep, "/");

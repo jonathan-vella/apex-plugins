@@ -44001,8 +44001,13 @@ function writeExclusive(target, bytes) {
     fs6.unlinkSync(staging);
   }
 }
+function evidenceDirectoryPath(output2) {
+  const parent = path5.dirname(path5.resolve(output2));
+  const target = path5.basename(parent) === "pricing-evidence" ? parent : path5.join(parent, "pricing-evidence");
+  return safePath(target);
+}
 function evidenceDirectory(output2) {
-  const directory = safePath(path5.join(path5.dirname(path5.resolve(output2)), "pricing-evidence"));
+  const directory = evidenceDirectoryPath(output2);
   fs6.mkdirSync(directory, { recursive: true });
   return directory;
 }
@@ -52672,7 +52677,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.14"
+    version: "0.1.15"
   });
   server.registerTool(
     "apex_session",
