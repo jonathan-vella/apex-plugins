@@ -45875,6 +45875,57 @@ function pricingRequestSnapshot(normalized) {
     ].filter((key) => normalized[key] !== void 0).map((key) => [key, structuredClone(normalized[key])])
   );
 }
+function bindCostRequest(rawRequest, { requestPath, cwd = process.cwd() } = {}) {
+  if (!requestPath) throw new Error("Original requestPath is required for immutable preflight binding");
+  const source = readSnapshot(resolveWorkspacePath(requestPath, cwd));
+  if (stableJson(JSON.parse(source.bytes)) !== stableJson(rawRequest))
+    throw new Error("Preflight input differs from the original request file");
+  const normalized = normalizeCostRequest(rawRequest, { cwd });
+  const request_snapshot = pricingRequestSnapshot(normalized);
+  const sourceFiles = normalized.manifest_path ? [readSnapshot(normalized.manifest_path)] : [];
+  if (digestObject(pricingRequestSnapshot(normalizeCostRequest(rawRequest, { cwd }))) !== digestObject(request_snapshot))
+    throw new Error("Manifest changed during request binding");
+  assertSnapshots([source, ...sourceFiles]);
+  const portable = (filename2) => path7.relative(cwd, filename2).replaceAll(path7.sep, "/");
+  const binding = {
+    schema_version: "pricing-request-binding-v1",
+    request_path: portable(source.path),
+    request_source_sha256: source.sha256,
+    request_source_base64: source.bytes.toString("base64"),
+    request_sha256: digestObject(request_snapshot),
+    request_snapshot,
+    source_files: sourceFiles.map((snapshot2) => ({
+      path: portable(snapshot2.path),
+      sha256: snapshot2.sha256,
+      original_base64: snapshot2.bytes.toString("base64")
+    }))
+  };
+  const filename = path7.join(
+    evidenceDirectory(normalized.output_path),
+    `request-${source.sha256}-${binding.request_sha256}.json`
+  );
+  const bytes = `${JSON.stringify(binding, null, 2)}
+`;
+  let bindingDigest = sha256(bytes);
+  if (fs8.existsSync(filename)) {
+    const existing = readSnapshot(filename);
+    if (existing.sha256 !== bindingDigest) {
+      const saved = JSON.parse(existing.bytes);
+      const { request_source_base64: _savedBytes, ...savedCore } = saved;
+      const { request_source_base64: _newBytes, ...newCore } = binding;
+      if (stableJson(savedCore) !== stableJson(newCore) || saved.request_source_base64 !== void 0 && sha256(Buffer.from(saved.request_source_base64, "base64")) !== source.sha256)
+        throw new Error("Existing request binding must be preserved");
+      bindingDigest = existing.sha256;
+    }
+  } else writeExclusive(filename, bytes);
+  withLedger(normalized.output_path, () => void 0);
+  return {
+    request_binding_path: portable(filename),
+    request_binding_sha256: bindingDigest,
+    request_snapshot,
+    request_sha256: binding.request_sha256
+  };
+}
 function validateOriginalRequest(estimate, catalogs, options, errors) {
   if (!options.requestPath) {
     errors.push("Independent original requestPath is required for authoritative validation");
@@ -52677,7 +52728,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.15"
+    version: "0.1.16"
   });
   server.registerTool(
     "apex_session",
@@ -52836,7 +52887,8 @@ function createApexMcpServer() {
         const contained2 = assertWorkspacePath(realRoot, reqTarget);
         const raw = JSON.parse(fs22.readFileSync(contained2.realPath, "utf8"));
         const result2 = validateCostRequest(raw, { cwd: realRoot });
-        return jsonResult(result2, !result2.ok);
+        const binding = result2.ok ? bindCostRequest(raw, { requestPath: contained2.realPath, cwd: realRoot }) : null;
+        return jsonResult(binding ? { ...result2, ...binding } : result2, !result2.ok);
       }
       if (action === "capture_response") {
         if (!queryPath || !outputPath2 || !callId) {
@@ -52901,7 +52953,10 @@ function createApexMcpServer() {
       if (!targetPath) return jsonResult({ ok: false, error: "targetPath is required for validate_estimate" }, true);
       const contained = assertWorkspacePath(realRoot, targetPath);
       const estimate = JSON.parse(fs22.readFileSync(contained.realPath, "utf8"));
-      const result = validateEstimate(estimate, { cwd: realRoot });
+      const result = validateEstimate(estimate, {
+        cwd: realRoot,
+        ...requestPath ? { requestPath: assertWorkspacePath(realRoot, requestPath).realPath } : {}
+      });
       return jsonResult(result, !result.ok);
     }
   );
