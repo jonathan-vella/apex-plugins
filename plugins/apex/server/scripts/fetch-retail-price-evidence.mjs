@@ -221,6 +221,17 @@ function withLedger(output, operation) {
     releasePricingLock(ownership);
   }
 }
+function isFailedOffloadNoticeAttempt(attempt, cwd) {
+  if (!attempt?.evidence_path || attempt.state !== "error") return false;
+  try {
+    const saved = JSON.parse(readSnapshot(attempt.evidence_path, void 0, cwd).bytes);
+    if (saved.status !== "FAILED" || saved.failure !== "INVALID_OR_ERROR_RESPONSE" || !saved.raw_path) return false;
+    const savedRaw = readSnapshot(saved.raw_path, void 0, cwd).bytes.toString("utf8");
+    return Boolean(parseOffloadPath(savedRaw));
+  } catch {
+    return false;
+  }
+}
 function reserveQuery({
   output,
   query,
@@ -259,7 +270,8 @@ function reserveQuery({
     const prior = ledger.attempts.filter((attempt2) => attempt2.query_hash === query_hash && attempt2.source === source);
     if (prior.length) {
       const previous = prior.at(-1);
-      if (!retry_of || previous.call_id !== retry_of || prior.length !== 1 || previous.state !== "error" || ![408, 429, 500, 502, 503, 504].includes(previous.http_status))
+      const retryableError = previous.state === "error" && ([408, 429, 500, 502, 503, 504].includes(previous.http_status) || isFailedOffloadNoticeAttempt(previous, cwd));
+      if (!retry_of || previous.call_id !== retry_of || prior.length !== 1 || !retryableError)
         throw new Error("Unchanged query already reserved; replay evidence or resolve its existing reservation");
     }
     if (ledger.attempts.length + ledger.external_requests_used >= maxBudget)
@@ -316,6 +328,12 @@ function capturedPricingEnvelope(bytes) {
     throw new Error("Unsupported native pricing failure envelope");
   }
   throw new Error("Native pricing envelope nesting exceeds limit");
+}
+var OFFLOAD_NOTICE_RE = /^Output too large to read at once \([^)]+\)\. Saved to:\s*([^\r\n]+)/;
+function parseOffloadPath(text) {
+  if (typeof text !== "string") return null;
+  const match = OFFLOAD_NOTICE_RE.exec(text);
+  return match ? match[1].trim() : null;
 }
 function verifyCapturedFailure(failure, readEvidenceFile, cwd = process.cwd(), expectedLedgerPath) {
   const snapshots = [];
