@@ -43919,6 +43919,14 @@ function rawPageBytes(page) {
     throw new Error("Raw page byte encoding mismatch");
   return bytes;
 }
+function syncDirectory(directory) {
+  const fd = fs6.openSync(directory, "r");
+  try {
+    fs6.fsyncSync(fd);
+  } finally {
+    fs6.closeSync(fd);
+  }
+}
 function safePath(target) {
   const resolved = path5.resolve(target);
   let current = path5.parse(resolved).root;
@@ -43966,6 +43974,80 @@ function assertSnapshots(snapshots) {
   for (const snapshot2 of snapshots) {
     if (readSnapshot(snapshot2.reference ?? snapshot2.path, snapshot2.reader, snapshot2.cwd).sha256 !== snapshot2.sha256)
       throw new Error("Pricing source changed during validation");
+  }
+}
+function writeExclusive(target, bytes) {
+  const filename = safePath(target);
+  fs6.mkdirSync(path5.dirname(filename), { recursive: true });
+  const staging = `${filename}.${randomUUID()}.pending`;
+  const fd = fs6.openSync(staging, "wx", 384);
+  try {
+    fs6.writeFileSync(fd, bytes);
+    fs6.fsyncSync(fd);
+    fs6.closeSync(fd);
+    fs6.linkSync(staging, filename);
+    syncDirectory(path5.dirname(filename));
+  } catch (error62) {
+    try {
+      fs6.closeSync(fd);
+    } catch {
+    }
+    throw error62;
+  } finally {
+    fs6.unlinkSync(staging);
+  }
+}
+function acquirePricingLock(target) {
+  const filename = safePath(target);
+  let fd;
+  try {
+    fd = fs6.openSync(filename, "wx", 384);
+  } catch (error62) {
+    if (error62.code !== "EEXIST") throw error62;
+    const snapshot2 = readSnapshot(filename);
+    let owner2;
+    try {
+      owner2 = JSON.parse(snapshot2.bytes);
+    } catch (cause) {
+      throw new Error("Unrecognized pricing lock; preserve it for owner recovery", { cause });
+    }
+    if (owner2.schema_version !== "pricing-lock-v1" || !Number.isInteger(owner2.pid) || owner2.pid <= 0 || !owner2.token)
+      throw new Error("Invalid pricing lock owner; existing file preserved", { cause: error62 });
+    try {
+      process.kill(owner2.pid, 0);
+      throw new Error("Pricing operation already has a live owner", { cause: error62 });
+    } catch (probe) {
+      if (probe.code !== "ESRCH") throw probe;
+    }
+    const recoveryPath = `${filename}.recover`;
+    const recovery = fs6.openSync(recoveryPath, "wx", 384);
+    try {
+      if (readSnapshot(filename).sha256 !== snapshot2.sha256)
+        throw new Error("Pricing lock ownership changed", { cause: error62 });
+      fs6.unlinkSync(filename);
+      fd = fs6.openSync(filename, "wx", 384);
+    } finally {
+      fs6.closeSync(recovery);
+      fs6.unlinkSync(recoveryPath);
+    }
+  }
+  const owner = {
+    schema_version: "pricing-lock-v1",
+    pid: process.pid,
+    token: randomUUID(),
+    created_at: (/* @__PURE__ */ new Date()).toISOString()
+  };
+  fs6.writeFileSync(fd, JSON.stringify(owner));
+  fs6.fsyncSync(fd);
+  return { fd, filename, token: owner.token };
+}
+function releasePricingLock(lock) {
+  try {
+    const owner = JSON.parse(readSnapshot(lock.filename).bytes);
+    if (owner.schema_version === "pricing-lock-v1" && owner.token === lock.token && owner.pid === process.pid)
+      fs6.unlinkSync(lock.filename);
+  } finally {
+    fs6.closeSync(lock.fd);
   }
 }
 function decodePricingResponse(bytes) {
@@ -44920,6 +45002,16 @@ function resolveWorkspacePath(targetPath, cwd = process.cwd()) {
   }
   return resolvePricingWorkspacePath(targetPath, cwd);
 }
+function assertNotSymlink(filePath, label) {
+  try {
+    const stat = fs8.lstatSync(filePath);
+    if (stat.isSymbolicLink()) {
+      throw new Error(`${label} must not be a symbolic link: ${filePath}`);
+    }
+  } catch (error62) {
+    if (error62.code !== "ENOENT") throw error62;
+  }
+}
 function mergeSparseService(baseService, envOverride = {}, stampOverride = {}) {
   const mergedCapacity = {
     ...baseService.capacity ?? {},
@@ -45260,6 +45352,50 @@ function normalizeCostRequest(rawRequest, options = {}) {
     lines,
     recovery: rawRequest.recovery ?? null,
     ...assessmentPricingContext(rawRequest, mode, lines)
+  };
+}
+function validateCostRequest(rawRequest, options = {}) {
+  const unresolved = [];
+  let normalized;
+  try {
+    normalized = normalizeCostRequest(rawRequest, options);
+  } catch (error62) {
+    return { ok: false, normalized: null, unresolved_items: [error62.message] };
+  }
+  safePath(normalized.output_path);
+  safePath(normalized.draft_path);
+  if (normalized.manifest_path) safePath(normalized.manifest_path);
+  if (fs8.existsSync(normalized.output_path) && !normalized.overwrite && !normalized.recovery) {
+    unresolved.push(`output_path already exists and overwrite is false: ${normalized.output_path}`);
+  }
+  if (fs8.existsSync(normalized.draft_path) && !normalized.recovery?.draft_path) {
+    unresolved.push(
+      `Stale temporary draft already exists (preserve or clear before running): ${normalized.draft_path}`
+    );
+  }
+  const maxReqs = maxRequestsFor(normalized);
+  if (!Number.isInteger(normalized.remaining_requests) || normalized.remaining_requests < 1 || normalized.remaining_requests > maxReqs) {
+    unresolved.push(`remaining_requests must be an integer between 1 and ${maxReqs}`);
+  } else if (normalized.estimated_query_groups > normalized.remaining_requests) {
+    unresolved.push(
+      `Estimated distinct query groups (${normalized.estimated_query_groups}) exceed remaining request budget (${normalized.remaining_requests})`
+    );
+  }
+  for (const line of normalized.lines) {
+    if (!line.service_name || !line.sku || !line.region) {
+      unresolved.push(`${line.name}: service_name, sku, and region are required`);
+    }
+    if (!Number.isFinite(line.quantity) || line.quantity <= 0) {
+      unresolved.push(`${line.name}: quantity must be a positive number`);
+    }
+    if (line.subscription !== null && line.subscription !== void 0 && (typeof line.subscription !== "string" || !line.subscription.trim()))
+      unresolved.push(`${line.name}: subscription must be a non-empty logical name or null`);
+    unresolved.push(...validateBillableDimensions(line, normalized.purpose));
+  }
+  return {
+    ok: unresolved.length === 0,
+    normalized,
+    unresolved_items: unresolved
   };
 }
 function computeTieredCharge(totalUnits, tierBands) {
@@ -45984,6 +46120,41 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
   if ([...catalogs.values()].some(({ evidence }) => evidence.schema_version === "retail-price-evidence-v1") && typeof estimate.data_source === "string" && !estimate.data_source.includes("direct fallback"))
     errors.push("Direct pricing evidence must identify direct fallback in data_source");
 }
+function validateRateQuote(quote, options = {}) {
+  const errors = [];
+  const snapshots = options.snapshots ?? [];
+  if (!quote || typeof quote !== "object" || Array.isArray(quote))
+    return { ok: false, errors: ["Rate quote must be an object"] };
+  if (quote?.schema_version !== "retail-rate-quote-v1" || quote.purpose !== "rate-quote" || !["COMPLETE", "FAILED"].includes(quote.status))
+    errors.push("Invalid rate-quote contract");
+  if (["monthly_total", "yearly_total", "manifest_writeback"].some((key) => Object.hasOwn(quote ?? {}, key)))
+    errors.push("Rate quote cannot carry monthly totals or manifest writeback");
+  if (!Array.isArray(quote?.resources) || !Array.isArray(quote?.unresolved_items))
+    errors.push("Quote resources/unresolved_items required");
+  if (quote?.resources?.some((resource) => Object.hasOwn(resource, "monthly_cost")))
+    errors.push("Rate quote resources cannot contain monthly costs");
+  if (![quote?.mcp_calls_used, quote?.direct_api_calls_used ?? 0].every(
+    (count) => Number.isInteger(count) && count >= 0
+  ) || (quote?.mcp_calls_used ?? 0) + (quote?.direct_api_calls_used ?? 0) > maxRequestsFor(quote))
+    errors.push("Invalid rate-quote shared request accounting");
+  if (!/^[A-Z]{3}$/.test(quote.currency ?? "") || !ALLOWED_DATA_SOURCES.has(quote.data_source))
+    errors.push("Quote currency and explicit supported data_source are required");
+  if (quote?.status === "COMPLETE") {
+    if (quote.unresolved_items?.length) errors.push("COMPLETE quote has unresolved inputs");
+    currentTimestamp(quote.queried_at, options, "queried_at", errors);
+    try {
+      validateLinkedPricing(quote, { cwd: process.cwd(), ...options, snapshots }, errors, true);
+    } catch (error62) {
+      errors.push(`Invalid linked quote evidence: ${error62.message}`);
+    }
+  } else if (!quote?.unresolved_items?.length) errors.push("FAILED quote must identify unresolved items");
+  try {
+    assertSnapshots(snapshots);
+  } catch (error62) {
+    errors.push(error62.message);
+  }
+  return { ok: !errors.length, errors };
+}
 function validateEvidenceReferences(estimate, cwd) {
   const errors = [];
   const entries = estimate.retail_api_evidence;
@@ -46265,6 +46436,298 @@ function validateEstimate(estimate, options = {}) {
     }
   }
   return { ok: errors.length === 0, errors, warnings };
+}
+function matchManifestServiceId(resource, serviceIds) {
+  if (resource.source_kind === "supplemental") return null;
+  if (resource.manifest_service_id && serviceIds.has(resource.manifest_service_id)) {
+    return resource.manifest_service_id;
+  }
+  const name = String(resource.name ?? "");
+  if (serviceIds.has(name)) return name;
+  for (const id of serviceIds) {
+    if (name.startsWith(`${id} (`) || name.startsWith(`${id}-`)) {
+      return id;
+    }
+  }
+  return null;
+}
+function buildCompactSummary(estimate, outputPath2) {
+  const relPath = outputPath2.startsWith(`${ROOT}${path7.sep}`) ? path7.relative(ROOT, outputPath2).replaceAll("\\", "/") : outputPath2;
+  if (estimate.purpose === "rate-quote")
+    return [
+      `RATE QUOTE ${estimate.status}`,
+      `file_path: ${relPath}`,
+      `status: ${estimate.status}`,
+      `currency: ${estimate.currency}`,
+      `resource_count: ${estimate.resources.length}`,
+      `unresolved_items: ${estimate.unresolved_items.length}`
+    ].join("\n");
+  const lines = [
+    `COST ESTIMATE ${estimate.status}`,
+    `file_path: ${relPath}`,
+    `status: ${estimate.status}`,
+    `region: ${estimate.region}`,
+    `currency: ${estimate.currency}`,
+    `monthly_total: ${estimate.monthly_total}`,
+    `yearly_total: ${estimate.yearly_total}`,
+    `resource_count: ${estimate.resources.length}`,
+    `unresolved_items: ${estimate.unresolved_items.length}`,
+    `savings_status: ${estimate.savings_status}`,
+    `confidence: ${estimate.confidence}`,
+    `mcp_calls_used: ${estimate.mcp_calls_used}/${maxRequestsFor(estimate)}`,
+    `budget_exceeded: ${Boolean(estimate.budget_exceeded)}`
+  ];
+  return lines.join("\n");
+}
+function publishEstimate(options = {}) {
+  const resolvedOptions = { ...options };
+  if (options.manifestPath) {
+    let manifestPath = resolveWorkspacePath(options.manifestPath, options.cwd);
+    if (!fs8.existsSync(manifestPath)) {
+      const pdir = projectDirFromPath(manifestPath);
+      if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path7.basename(manifestPath));
+    }
+    resolvedOptions.manifestPath = manifestPath;
+  }
+  const targets = [resolvedOptions.outputPath, ...resolvedOptions.manifestPath ? [resolvedOptions.manifestPath] : []].map((target) => resolveWorkspacePath(target, options.cwd)).sort();
+  const locks = [];
+  try {
+    for (const target of targets) {
+      safePath(target);
+      fs8.mkdirSync(path7.dirname(target), { recursive: true });
+      const lock = `${target}.pricing-lock`;
+      locks.push(acquirePricingLock(lock));
+    }
+    return publishLocked(resolvedOptions);
+  } finally {
+    for (const lock of locks.reverse()) releasePricingLock(lock);
+  }
+}
+function recoverPublication(outputPath2, draftPath, manifestPath, options) {
+  const cwd = options.cwd ?? process.cwd();
+  const journalPath = `${outputPath2}.publication.json`;
+  if (!fs8.existsSync(journalPath)) return null;
+  const journal = JSON.parse(readSnapshot(journalPath).bytes);
+  const allowed = new Set(manifestPath ? [manifestPath, path7.join(path7.dirname(manifestPath), "sku-manifest.md")] : []);
+  if (journal.schema_version !== "pricing-publication-v1" || journal.output_path !== outputPath2 || !Array.isArray(journal.entries) || journal.entries.some((item) => !allowed.has(item.target)))
+    throw new Error("Publication recovery scope differs; preserve the existing journal");
+  if (fs8.existsSync(draftPath) && readSnapshot(draftPath).sha256 !== journal.draft_sha256)
+    throw new Error("Publication recovery requires the unchanged original draft");
+  if (fs8.existsSync(outputPath2)) {
+    const snapshot2 = readSnapshot(outputPath2);
+    if (snapshot2.sha256 !== journal.output_sha256 || journal.entries.some((item) => readSnapshot(item.target).sha256 !== item.staged_sha256))
+      throw new Error("Interrupted publication conflicts with current files; preserve journal");
+    const estimate = JSON.parse(snapshot2.bytes);
+    const validation = validateEstimate(estimate, { ...options, cwd, legacyAudit: false });
+    if (!validation.ok) throw new Error(`Interrupted publication evidence is invalid: ${validation.errors.join("; ")}`);
+    fs8.unlinkSync(journalPath);
+    return { estimate, summary: buildCompactSummary(estimate, outputPath2) };
+  }
+  for (const item of journal.entries) {
+    const current = fs8.existsSync(item.target) ? readSnapshot(item.target) : null;
+    if (current?.sha256 === item.original_sha256 || !current && !item.original_sha256) continue;
+    if (current?.sha256 !== item.staged_sha256)
+      throw new Error("Interrupted publication target changed externally; preserve journal");
+    if (item.original_sha256) {
+      const bytes = Buffer.from(item.original_base64, "base64");
+      if (sha256(bytes) !== item.original_sha256) throw new Error("Publication recovery backup hash mismatch");
+      const rollback = `${item.target}.${randomUUID2()}.rollback`;
+      writeExclusive(rollback, bytes);
+      fs8.renameSync(rollback, item.target);
+    } else fs8.unlinkSync(item.target);
+  }
+  fs8.unlinkSync(journalPath);
+  return null;
+}
+function publishLocked(options) {
+  const cwd = options.cwd ?? process.cwd();
+  const draftPath = resolveWorkspacePath(options.draftPath, cwd);
+  const outputPath2 = resolveWorkspacePath(options.outputPath, cwd);
+  let manifestPath = options.manifestPath ? resolveWorkspacePath(options.manifestPath, cwd) : null;
+  if (manifestPath && !fs8.existsSync(manifestPath)) {
+    const pdir = projectDirFromPath(manifestPath);
+    if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path7.basename(manifestPath));
+  }
+  const recovered = recoverPublication(outputPath2, draftPath, manifestPath, options);
+  if (recovered) return recovered;
+  assertNotSymlink(draftPath, "draftPath");
+  assertNotSymlink(outputPath2, "outputPath");
+  if (manifestPath) assertNotSymlink(manifestPath, "manifestPath");
+  if (!fs8.existsSync(draftPath)) {
+    throw new Error(`Draft file does not exist: ${draftPath}`);
+  }
+  if (fs8.existsSync(outputPath2)) {
+    const err = new Error(
+      `refuse_on_exists: ${outputPath2} already exists; preserve evidence and select a new publication path`
+    );
+    err.code = "REFUSE_ON_EXISTS";
+    throw err;
+  }
+  const draftSnapshot = readSnapshot(draftPath);
+  const estimate = JSON.parse(draftSnapshot.bytes);
+  const snapshots = [draftSnapshot];
+  if (estimate.purpose === "rate-quote") {
+    if (manifestPath) throw new Error("Rate quote cannot write a manifest");
+    const validation2 = validateRateQuote(estimate, { ...options, cwd, snapshots });
+    if (!validation2.ok) throw new Error(`Rate quote validation failed: ${validation2.errors.join("; ")}`);
+    assertSnapshots(snapshots);
+    writeExclusive(outputPath2, `${JSON.stringify(estimate, null, 2)}
+`);
+    if (readSnapshot(draftPath).sha256 === draftSnapshot.sha256) fs8.unlinkSync(draftPath);
+    return { estimate, summary: buildCompactSummary(estimate, outputPath2) };
+  }
+  for (const res of estimate.resources ?? []) {
+    if (Array.isArray(res.components) || res.unit_of_measure || res.tier_bands) {
+      res.calculation_basis = structuredClone(res);
+      res.monthly_cost = calculateLineCost(res);
+      delete res.components;
+      delete res.unit_of_measure;
+      delete res.tier_bands;
+    } else if (res.monthly_cost !== null && res.monthly_cost !== void 0) {
+      res.monthly_cost = round6(res.monthly_cost);
+    }
+  }
+  const isCandidateMode = estimate.request_snapshot?.mode === "candidate_sets";
+  if (isCandidateMode) {
+    estimate.monthly_total = 0;
+    estimate.yearly_total = 0;
+  } else if (estimate.status === "COMPLETE") {
+    const sum = round6(estimate.resources.reduce((acc, r2) => acc + Number(r2.monthly_cost ?? 0), 0));
+    estimate.monthly_total = sum;
+    estimate.yearly_total = round6(sum * 12);
+  } else {
+    estimate.monthly_total = null;
+    estimate.yearly_total = null;
+  }
+  let manifest = null;
+  let manifestSnapshot = null;
+  if (manifestPath && estimate.status === "COMPLETE") {
+    if (estimate.currency !== "USD") throw new Error("USD manifest writeback requires USD evidence");
+    manifestSnapshot = readSnapshot(manifestPath);
+    snapshots.push(manifestSnapshot);
+    manifest = JSON.parse(manifestSnapshot.bytes);
+    const serviceIds = new Set((manifest.services ?? []).map((s) => s.id));
+    const totalsByService = /* @__PURE__ */ new Map();
+    for (const res of estimate.resources ?? []) {
+      const matchedId = matchManifestServiceId(res, serviceIds);
+      if (!matchedId) continue;
+      totalsByService.set(matchedId, round6((totalsByService.get(matchedId) ?? 0) + Number(res.monthly_cost)));
+    }
+    estimate.manifest_writeback = [...totalsByService.entries()].map(([id, cost]) => ({
+      id,
+      cost_estimate_monthly_usd: cost,
+      cost_estimated_at: estimate.queried_at
+    }));
+  }
+  const validation = validateEstimate(estimate, { ...options, cwd, snapshots, legacyAudit: false });
+  if (!validation.ok) {
+    throw new Error(`Estimate validation failed: ${validation.errors.join("; ")}`);
+  }
+  const staged = [];
+  const committed = [];
+  const journalPath = `${outputPath2}.publication.json`;
+  let ownsJournal = false;
+  let outputCommitted = false;
+  const stage = (target, bytes, original = null) => {
+    const filename = `${target}.${randomUUID2()}.pending`;
+    writeExclusive(filename, bytes);
+    const item = { target, filename, bytes, original };
+    staged.push(item);
+    return item;
+  };
+  try {
+    if (manifest && Array.isArray(estimate.manifest_writeback) && options.manifestWriteback !== false) {
+      const writebackMap = new Map(estimate.manifest_writeback.map((w) => [w.id, w]));
+      for (const service of manifest.services ?? []) {
+        const wb = writebackMap.get(service.id);
+        if (wb) {
+          service.cost_estimate_monthly_usd = wb.cost_estimate_monthly_usd;
+          service.cost_estimated_at = wb.cost_estimated_at;
+        }
+      }
+      const manifestStage = stage(manifestPath, `${JSON.stringify(manifest, null, 2)}
+`, manifestSnapshot);
+      if (options.renderMarkdown === true) {
+        const manifestMdPath = path7.join(path7.dirname(manifestPath), "sku-manifest.md");
+        {
+          safePath(manifestMdPath);
+          const originalMd = fs8.existsSync(manifestMdPath) ? readSnapshot(manifestMdPath) : null;
+          if (originalMd) snapshots.push(originalMd);
+          const markdownStage = `${manifestMdPath}.${randomUUID2()}.pending`;
+          try {
+            const renderedText = renderManifest(manifest);
+            selfValidate(manifest, renderedText);
+            fs8.writeFileSync(markdownStage, renderedText, "utf8");
+          } catch (err) {
+            if (fs8.existsSync(markdownStage)) fs8.unlinkSync(markdownStage);
+            throw new Error(`Manifest Markdown render failed; publication not committed (${err.message})`);
+          }
+          staged.push({
+            target: manifestMdPath,
+            filename: markdownStage,
+            bytes: readSnapshot(markdownStage).bytes,
+            original: originalMd
+          });
+        }
+      }
+    }
+    assertSnapshots(snapshots);
+    const outputBytes = `${JSON.stringify(estimate, null, 2)}
+`;
+    writeExclusive(
+      journalPath,
+      `${JSON.stringify(
+        {
+          schema_version: "pricing-publication-v1",
+          output_path: outputPath2,
+          output_sha256: sha256(outputBytes),
+          draft_sha256: draftSnapshot.sha256,
+          entries: staged.map((item) => ({
+            target: item.target,
+            staged_sha256: sha256(item.bytes),
+            original_sha256: item.original?.sha256 ?? null,
+            original_base64: item.original?.bytes.toString("base64") ?? null
+          }))
+        },
+        null,
+        2
+      )}
+`
+    );
+    ownsJournal = true;
+    for (const item of staged) {
+      if (item.original) {
+        assertSnapshots([item.original]);
+        fs8.renameSync(item.filename, item.target);
+      } else {
+        fs8.linkSync(item.filename, item.target);
+        fs8.unlinkSync(item.filename);
+      }
+      committed.push(item);
+    }
+    assertSnapshots(snapshots.filter((snapshot2) => !committed.some((item) => item.target === snapshot2.path)));
+    writeExclusive(outputPath2, outputBytes);
+    outputCommitted = true;
+    if (readSnapshot(draftPath).sha256 === draftSnapshot.sha256) fs8.unlinkSync(draftPath);
+    fs8.unlinkSync(journalPath);
+    ownsJournal = false;
+  } catch (error62) {
+    if (outputCommitted) throw error62;
+    for (const item of committed.reverse()) {
+      if (readSnapshot(item.target).sha256 !== sha256(item.bytes)) continue;
+      if (item.original) {
+        const rollback = `${item.target}.${randomUUID2()}.rollback`;
+        writeExclusive(rollback, item.original.bytes);
+        fs8.renameSync(rollback, item.target);
+      } else fs8.unlinkSync(item.target);
+    }
+    if (ownsJournal && !fs8.existsSync(outputPath2)) fs8.unlinkSync(journalPath);
+    throw error62;
+  } finally {
+    for (const item of staged) if (fs8.existsSync(item.filename)) fs8.unlinkSync(item.filename);
+  }
+  const summary = buildCompactSummary(estimate, outputPath2);
+  return { estimate, summary };
 }
 if (false) {
   process.exit(await main());
@@ -51906,7 +52369,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.9"
+    version: "0.1.10"
   });
   server.registerTool(
     "apex_session",
@@ -52013,17 +52476,58 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_cost",
     {
-      description: "Validate cost estimates, render sku-manifest.md, or derive SKU allowlist projections in-process.",
+      description: "Preflight cost requests, publish/validate cost estimates, render sku-manifest.md, or derive SKU allowlist projections in-process.",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target workspace."),
-        action: external_exports.enum(["validate_estimate", "render_sku_manifest", "derive_sku_allowlist"]),
+        action: external_exports.enum(["preflight", "publish", "validate_estimate", "render_sku_manifest", "derive_sku_allowlist"]),
         project: external_exports.string().optional(),
         targetPath: external_exports.string().optional(),
+        requestPath: external_exports.string().optional(),
+        draftPath: external_exports.string().optional(),
+        outputPath: external_exports.string().optional(),
+        manifestPath: external_exports.string().optional(),
+        overwrite: external_exports.boolean().optional(),
+        renderMarkdown: external_exports.boolean().optional(),
         checkOnly: external_exports.boolean().optional()
       })
     },
-    async ({ workspace, action, project, targetPath, checkOnly = false }) => {
+    async ({
+      workspace,
+      action,
+      project,
+      targetPath,
+      requestPath,
+      draftPath,
+      outputPath: outputPath2,
+      manifestPath,
+      overwrite = false,
+      renderMarkdown = false,
+      checkOnly = false
+    }) => {
       const realRoot = assertWorkspaceRoot(workspace);
+      if (action === "preflight") {
+        const reqTarget = requestPath || targetPath;
+        if (!reqTarget) return jsonResult({ ok: false, error: "requestPath or targetPath is required for preflight" }, true);
+        const contained2 = assertWorkspacePath(realRoot, reqTarget);
+        const raw = JSON.parse(fs22.readFileSync(contained2.realPath, "utf8"));
+        const result2 = validateCostRequest(raw, { cwd: realRoot });
+        return jsonResult(result2, !result2.ok);
+      }
+      if (action === "publish") {
+        if (!draftPath || !outputPath2 || !requestPath) {
+          return jsonResult({ ok: false, error: "draftPath, outputPath, and requestPath are required for publish" }, true);
+        }
+        const res = publishEstimate({
+          draftPath: assertWorkspacePath(realRoot, draftPath).realPath,
+          outputPath: assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath,
+          requestPath: assertWorkspacePath(realRoot, requestPath).realPath,
+          ...manifestPath ? { manifestPath: assertWorkspacePath(realRoot, manifestPath).realPath } : {},
+          overwrite,
+          renderMarkdown,
+          cwd: realRoot
+        });
+        return jsonResult({ ok: true, result: res });
+      }
       if (action === "render_sku_manifest") {
         const res = renderSkuManifestFile({
           project: project ?? null,
@@ -52080,7 +52584,7 @@ function createApexMcpServer() {
     async ({ workspace, action, project, artifact, patterns: patterns2 = [], projectDir, check: check2 = false, skipTreeHash = false, readiness = false, stage = "deploy" }) => {
       const realRoot = assertWorkspaceRoot(workspace);
       if (action === "check_h2_order") {
-        const res2 = checkH2Order({ project: project ?? null, artifact: artifact ?? null, root: realRoot });
+        const res2 = !project && artifact ? checkH2Order({ filePath: assertWorkspacePath(realRoot, artifact).realPath, root: realRoot }) : checkH2Order({ project: project ?? null, artifact: artifact ?? null, root: realRoot });
         return jsonResult(res2, res2.exitCode !== 0);
       }
       if (action === "format_bicep") {
