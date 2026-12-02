@@ -43920,6 +43920,23 @@ function rawPageBytes(page) {
     throw new Error("Raw page byte encoding mismatch");
   return bytes;
 }
+var SLEEP_BUF = new Int32Array(new SharedArrayBuffer(4));
+function renameSyncAtomic(src, dst, maxAttempts = 8) {
+  let lastErr;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      fs6.renameSync(src, dst);
+      return;
+    } catch (error62) {
+      lastErr = error62;
+      if (process.platform !== "win32" || !["EPERM", "EACCES", "EBUSY"].includes(error62?.code)) {
+        throw error62;
+      }
+      Atomics.wait(SLEEP_BUF, 0, 0, Math.min(200, 15 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+}
 function syncDirectory(directory) {
   if (process.platform === "win32") return;
   const fd = fs6.openSync(directory, "r");
@@ -44109,7 +44126,15 @@ function withLedger(output2, operation) {
       throw error62;
     }
     fs6.closeSync(fd);
-    fs6.renameSync(staging, filename);
+    try {
+      renameSyncAtomic(staging, filename);
+    } catch (error62) {
+      try {
+        fs6.unlinkSync(staging);
+      } catch {
+      }
+      throw error62;
+    }
     syncDirectory(directory);
     return result;
   } finally {
@@ -44455,7 +44480,7 @@ function captureMcpResponse({
       const staging = `${evidencePath}.${randomUUID()}.pending`;
       writeExclusive(staging, `${JSON.stringify(evidence, null, 2)}
 `);
-      fs6.renameSync(staging, evidencePath);
+      renameSyncAtomic(staging, evidencePath);
       syncDirectory(path5.dirname(evidencePath));
     } else if (saved.response_sha256 !== evidence.response_sha256 || saved.query_hash !== evidence.query_hash || saved.call_id !== call_id || saved.native_call_id !== native_call_id) {
       throw new Error("Existing capture must be preserved");
@@ -46967,7 +46992,7 @@ function recoverPublication(outputPath2, draftPath, manifestPath, options) {
       if (sha256(bytes) !== item.original_sha256) throw new Error("Publication recovery backup hash mismatch");
       const rollback = `${item.target}.${randomUUID2()}.rollback`;
       writeExclusive(rollback, bytes);
-      fs8.renameSync(rollback, item.target);
+      renameSyncAtomic(rollback, item.target);
     } else fs8.unlinkSync(item.target);
   }
   fs8.unlinkSync(journalPath);
@@ -47132,7 +47157,7 @@ function publishLocked(options) {
     for (const item of staged) {
       if (item.original) {
         assertSnapshots([item.original]);
-        fs8.renameSync(item.filename, item.target);
+        renameSyncAtomic(item.filename, item.target);
       } else {
         fs8.linkSync(item.filename, item.target);
         fs8.unlinkSync(item.filename);
@@ -47152,7 +47177,7 @@ function publishLocked(options) {
       if (item.original) {
         const rollback = `${item.target}.${randomUUID2()}.rollback`;
         writeExclusive(rollback, item.original.bytes);
-        fs8.renameSync(rollback, item.target);
+        renameSyncAtomic(rollback, item.target);
       } else fs8.unlinkSync(item.target);
     }
     if (ownsJournal && !fs8.existsSync(outputPath2)) fs8.unlinkSync(journalPath);
@@ -52803,7 +52828,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.21"
+    version: "0.1.22"
   });
   server.registerTool(
     "apex_session",

@@ -25,6 +25,23 @@ function rawPageBytes(page) {
     throw new Error("Raw page byte encoding mismatch");
   return bytes;
 }
+var SLEEP_BUF = new Int32Array(new SharedArrayBuffer(4));
+function renameSyncAtomic(src, dst, maxAttempts = 8) {
+  let lastErr;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      fs.renameSync(src, dst);
+      return;
+    } catch (error) {
+      lastErr = error;
+      if (process.platform !== "win32" || !["EPERM", "EACCES", "EBUSY"].includes(error?.code)) {
+        throw error;
+      }
+      Atomics.wait(SLEEP_BUF, 0, 0, Math.min(200, 15 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+}
 function syncDirectory(directory) {
   if (process.platform === "win32") return;
   const fd = fs.openSync(directory, "r");
@@ -214,7 +231,15 @@ function withLedger(output, operation) {
       throw error;
     }
     fs.closeSync(fd);
-    fs.renameSync(staging, filename);
+    try {
+      renameSyncAtomic(staging, filename);
+    } catch (error) {
+      try {
+        fs.unlinkSync(staging);
+      } catch {
+      }
+      throw error;
+    }
     syncDirectory(directory);
     return result;
   } finally {
@@ -856,6 +881,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
     evidence.failure = {
       code: "RETAIL_EVIDENCE_FAILED",
       stage,
+      ...cause?.code ? { os_error_code: String(cause.code) } : {},
       diagnostic: "Direct pricing request failed; inspect preserved evidence locally"
     };
     evidence.ledger_counts = withLedger(output, (ledger) => {

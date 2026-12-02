@@ -184,6 +184,23 @@ function rawPageBytes(page) {
     throw new Error("Raw page byte encoding mismatch");
   return bytes;
 }
+var SLEEP_BUF = new Int32Array(new SharedArrayBuffer(4));
+function renameSyncAtomic(src, dst, maxAttempts = 8) {
+  let lastErr;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      fs3.renameSync(src, dst);
+      return;
+    } catch (error) {
+      lastErr = error;
+      if (process.platform !== "win32" || !["EPERM", "EACCES", "EBUSY"].includes(error?.code)) {
+        throw error;
+      }
+      Atomics.wait(SLEEP_BUF, 0, 0, Math.min(200, 15 * (attempt + 1)));
+    }
+  }
+  throw lastErr;
+}
 function syncDirectory(directory) {
   if (process.platform === "win32") return;
   const fd = fs3.openSync(directory, "r");
@@ -373,7 +390,15 @@ function withLedger(output, operation) {
       throw error;
     }
     fs3.closeSync(fd);
-    fs3.renameSync(staging, filename);
+    try {
+      renameSyncAtomic(staging, filename);
+    } catch (error) {
+      try {
+        fs3.unlinkSync(staging);
+      } catch {
+      }
+      throw error;
+    }
     syncDirectory(directory);
     return result;
   } finally {
@@ -795,7 +820,7 @@ function captureMcpResponse({
       const staging = `${evidencePath}.${randomUUID()}.pending`;
       writeExclusive(staging, `${JSON.stringify(evidence, null, 2)}
 `);
-      fs3.renameSync(staging, evidencePath);
+      renameSyncAtomic(staging, evidencePath);
       syncDirectory(path2.dirname(evidencePath));
     } else if (saved.response_sha256 !== evidence.response_sha256 || saved.query_hash !== evidence.query_hash || saved.call_id !== call_id || saved.native_call_id !== native_call_id) {
       throw new Error("Existing capture must be preserved");
@@ -1369,6 +1394,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
     evidence.failure = {
       code: "RETAIL_EVIDENCE_FAILED",
       stage,
+      ...cause?.code ? { os_error_code: String(cause.code) } : {},
       diagnostic: "Direct pricing request failed; inspect preserved evidence locally"
     };
     evidence.ledger_counts = withLedger(output, (ledger) => {
@@ -3681,7 +3707,7 @@ function recoverPublication(outputPath, draftPath, manifestPath, options) {
       if (sha256(bytes) !== item.original_sha256) throw new Error("Publication recovery backup hash mismatch");
       const rollback = `${item.target}.${randomUUID2()}.rollback`;
       writeExclusive(rollback, bytes);
-      fs5.renameSync(rollback, item.target);
+      renameSyncAtomic(rollback, item.target);
     } else fs5.unlinkSync(item.target);
   }
   fs5.unlinkSync(journalPath);
@@ -3846,7 +3872,7 @@ function publishLocked(options) {
     for (const item of staged) {
       if (item.original) {
         assertSnapshots([item.original]);
-        fs5.renameSync(item.filename, item.target);
+        renameSyncAtomic(item.filename, item.target);
       } else {
         fs5.linkSync(item.filename, item.target);
         fs5.unlinkSync(item.filename);
@@ -3866,7 +3892,7 @@ function publishLocked(options) {
       if (item.original) {
         const rollback = `${item.target}.${randomUUID2()}.rollback`;
         writeExclusive(rollback, item.original.bytes);
-        fs5.renameSync(rollback, item.target);
+        renameSyncAtomic(rollback, item.target);
       } else fs5.unlinkSync(item.target);
     }
     if (ownsJournal && !fs5.existsSync(outputPath)) fs5.unlinkSync(journalPath);
