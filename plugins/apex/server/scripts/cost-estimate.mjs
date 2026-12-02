@@ -382,7 +382,7 @@ function reserveQuery({
   retry_of = null,
   remaining_requests = 20,
   request_binding_path,
-  cwd = PRICING_ROOT
+  cwd = process.cwd()
 }) {
   if (!call_id || typeof call_id !== "string" || !["mcp", "direct"].includes(source))
     throw new Error("Native call identity and supported source are required");
@@ -544,7 +544,7 @@ function captureMcpResponse({
   call_id,
   native_call_id = call_id,
   response_path,
-  cwd = PRICING_ROOT
+  cwd = process.cwd()
 }) {
   if (typeof native_call_id !== "string" || !native_call_id.trim())
     throw new Error("Actual native call identity is required");
@@ -632,7 +632,7 @@ function captureMcpResponse({
   });
   return evidence;
 }
-function verifyCapturedFailure(failure, readEvidenceFile, cwd = PRICING_ROOT, expectedLedgerPath) {
+function verifyCapturedFailure(failure, readEvidenceFile, cwd = process.cwd(), expectedLedgerPath) {
   const snapshots = [];
   const derivedAttempts = [];
   let latestQueriedAt = -Infinity;
@@ -1219,7 +1219,7 @@ if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path3.basename(proces
 import fs4 from "node:fs";
 import path4 from "node:path";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
-var ROOT2 = path4.resolve(path4.dirname(fileURLToPath3(import.meta.url)), "../..");
+var ROOT = path4.resolve(path4.dirname(fileURLToPath3(import.meta.url)), "../..");
 function parseArgs2(argv) {
   const args = { project: null, in: null, out: null, root: null };
   for (let i = 0; i < argv.length; i++) {
@@ -1649,7 +1649,7 @@ function main2(argv = process.argv.slice(2)) {
       project: args.project,
       inPath: args.in,
       outPath: args.out,
-      root: args.root || ROOT2
+      root: args.root || ROOT
     });
     if (!result.written) {
       console.log(`[render-sku-manifest-md] ${result.relativeOutPath} already up-to-date`);
@@ -3365,8 +3365,8 @@ function matchManifestServiceId(resource, serviceIds) {
   }
   return null;
 }
-function buildCompactSummary(estimate, outputPath) {
-  const relPath = outputPath.startsWith(`${ROOT}${path5.sep}`) ? path5.relative(ROOT, outputPath).replaceAll("\\", "/") : outputPath;
+function buildCompactSummary(estimate, outputPath, cwd = process.cwd()) {
+  const relPath = outputPath.startsWith(`${cwd}${path5.sep}`) ? path5.relative(cwd, outputPath).replaceAll("\\", "/") : outputPath;
   if (estimate.purpose === "rate-quote")
     return [
       `RATE QUOTE ${estimate.status}`,
@@ -3435,7 +3435,7 @@ function recoverPublication(outputPath, draftPath, manifestPath, options) {
     const validation = validateEstimate(estimate, { ...options, cwd, legacyAudit: false });
     if (!validation.ok) throw new Error(`Interrupted publication evidence is invalid: ${validation.errors.join("; ")}`);
     fs5.unlinkSync(journalPath);
-    return { estimate, summary: buildCompactSummary(estimate, outputPath) };
+    return { estimate, summary: buildCompactSummary(estimate, outputPath, cwd) };
   }
   for (const item of journal.entries) {
     const current = fs5.existsSync(item.target) ? readSnapshot(item.target) : null;
@@ -3488,7 +3488,7 @@ function publishLocked(options) {
     writeExclusive(outputPath, `${JSON.stringify(estimate, null, 2)}
 `);
     if (readSnapshot(draftPath).sha256 === draftSnapshot.sha256) fs5.unlinkSync(draftPath);
-    return { estimate, summary: buildCompactSummary(estimate, outputPath) };
+    return { estimate, summary: buildCompactSummary(estimate, outputPath, cwd) };
   }
   for (const res of estimate.resources ?? []) {
     if (Array.isArray(res.components) || res.unit_of_measure || res.tier_bands) {
@@ -3640,7 +3640,7 @@ function publishLocked(options) {
   } finally {
     for (const item of staged) if (fs5.existsSync(item.filename)) fs5.unlinkSync(item.filename);
   }
-  const summary = buildCompactSummary(estimate, outputPath);
+  const summary = buildCompactSummary(estimate, outputPath, cwd);
   return { estimate, summary };
 }
 function calculateScenarios(estimate, scenarios, options = {}) {

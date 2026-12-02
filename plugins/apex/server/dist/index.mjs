@@ -44161,7 +44161,7 @@ function normalizeMeter(row) {
   }
   return base;
 }
-function verifyCapturedFailure(failure2, readEvidenceFile, cwd = PRICING_ROOT, expectedLedgerPath) {
+function verifyCapturedFailure(failure2, readEvidenceFile, cwd = process.cwd(), expectedLedgerPath) {
   const snapshots = [];
   const derivedAttempts = [];
   let latestQueriedAt = -Infinity;
@@ -44418,7 +44418,7 @@ if (false) process.exit(await main());
 import fs7 from "node:fs";
 import path6 from "node:path";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
-var ROOT2 = path6.resolve(path6.dirname(fileURLToPath4(import.meta.url)), "../..");
+var ROOT = path6.resolve(path6.dirname(fileURLToPath4(import.meta.url)), "../..");
 function parseArgs(argv) {
   const args = { project: null, in: null, out: null, root: null };
   for (let i = 0; i < argv.length; i++) {
@@ -44848,7 +44848,7 @@ function main(argv = process.argv.slice(2)) {
       project: args.project,
       inPath: args.in,
       outPath: args.out,
-      root: args.root || ROOT2
+      root: args.root || ROOT
     });
     if (!result.written) {
       console.log(`[render-sku-manifest-md] ${result.relativeOutPath} already up-to-date`);
@@ -46471,8 +46471,8 @@ function matchManifestServiceId(resource, serviceIds) {
   }
   return null;
 }
-function buildCompactSummary(estimate, outputPath2) {
-  const relPath = outputPath2.startsWith(`${ROOT}${path7.sep}`) ? path7.relative(ROOT, outputPath2).replaceAll("\\", "/") : outputPath2;
+function buildCompactSummary(estimate, outputPath2, cwd = process.cwd()) {
+  const relPath = outputPath2.startsWith(`${cwd}${path7.sep}`) ? path7.relative(cwd, outputPath2).replaceAll("\\", "/") : outputPath2;
   if (estimate.purpose === "rate-quote")
     return [
       `RATE QUOTE ${estimate.status}`,
@@ -46541,7 +46541,7 @@ function recoverPublication(outputPath2, draftPath, manifestPath, options) {
     const validation = validateEstimate(estimate, { ...options, cwd, legacyAudit: false });
     if (!validation.ok) throw new Error(`Interrupted publication evidence is invalid: ${validation.errors.join("; ")}`);
     fs8.unlinkSync(journalPath);
-    return { estimate, summary: buildCompactSummary(estimate, outputPath2) };
+    return { estimate, summary: buildCompactSummary(estimate, outputPath2, cwd) };
   }
   for (const item of journal.entries) {
     const current = fs8.existsSync(item.target) ? readSnapshot(item.target) : null;
@@ -46594,7 +46594,7 @@ function publishLocked(options) {
     writeExclusive(outputPath2, `${JSON.stringify(estimate, null, 2)}
 `);
     if (readSnapshot(draftPath).sha256 === draftSnapshot.sha256) fs8.unlinkSync(draftPath);
-    return { estimate, summary: buildCompactSummary(estimate, outputPath2) };
+    return { estimate, summary: buildCompactSummary(estimate, outputPath2, cwd) };
   }
   for (const res of estimate.resources ?? []) {
     if (Array.isArray(res.components) || res.unit_of_measure || res.tier_bands) {
@@ -46746,7 +46746,7 @@ function publishLocked(options) {
   } finally {
     for (const item of staged) if (fs8.existsSync(item.filename)) fs8.unlinkSync(item.filename);
   }
-  const summary = buildCompactSummary(estimate, outputPath2);
+  const summary = buildCompactSummary(estimate, outputPath2, cwd);
   return { estimate, summary };
 }
 if (false) {
@@ -46758,7 +46758,7 @@ import fs9 from "node:fs";
 import path8 from "node:path";
 import { fileURLToPath as fileURLToPath5 } from "node:url";
 import { globSync } from "node:fs";
-var ROOT3 = path8.resolve(path8.dirname(fileURLToPath5(import.meta.url)), "../..");
+var ROOT2 = path8.resolve(path8.dirname(fileURLToPath5(import.meta.url)), "../..");
 var SKU_PATH_SUFFIXES = [".sku.name", ".skuName", ".sku_name", ".vmSize"];
 var RESOURCE_TYPE_TO_SERVICE = {
   "Microsoft.Web/serverFarms": "App Service Plan",
@@ -46825,7 +46825,7 @@ function deriveProjection(governance) {
 function snapshotsEqual(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
-function processProject(project, { root = ROOT3, quiet = false } = {}) {
+function processProject(project, { root = ROOT2, quiet = false } = {}) {
   const projDir = path8.join(root, "agent-output", project);
   const governancePath = resolveContractPath(projDir, "04-governance-constraints.json");
   const manifestPath = resolveContractPath(projDir, "sku-manifest.json");
@@ -46866,7 +46866,7 @@ function processProject(project, { root = ROOT3, quiet = false } = {}) {
   }
   return 1;
 }
-function runDeriveSkuAllowlist({ project = null, all = false, checkOnly = false, root = ROOT3, quiet = false } = {}) {
+function runDeriveSkuAllowlist({ project = null, all = false, checkOnly = false, root = ROOT2, quiet = false } = {}) {
   let projects;
   if (all) {
     projects = [
@@ -50811,11 +50811,11 @@ function loadSchema(schemaFileName, options = {}) {
 
 // tools/scripts/validate-challenge-findings-decisions.mjs
 var HERE = path14.dirname(fileURLToPath7(import.meta.url));
-var ROOT4 = path14.resolve(HERE, "../..");
+var ROOT3 = path14.resolve(HERE, "../..");
 function loadValidator2(options = {}) {
   return loadValidator(loadSchema("challenge-findings-decisions.schema.json", options));
 }
-function validateFile(validate2, file2, { root = ROOT4, quiet = false } = {}) {
+function validateFile(validate2, file2, { root = ROOT3, quiet = false } = {}) {
   let data;
   try {
     data = JSON.parse(fs15.readFileSync(file2, "utf8"));
@@ -50852,7 +50852,7 @@ function* walkDecisionsFiles(dir) {
     }
   }
 }
-function validateDecisionSidecars({ files = [], all = false, root = ROOT4, schema = null, quiet = false } = {}) {
+function validateDecisionSidecars({ files = [], all = false, root = ROOT3, schema = null, quiet = false } = {}) {
   const workspaceRoot = path14.resolve(root);
   const validate2 = loadValidator2({ schema });
   const targets = [];
@@ -50874,7 +50874,7 @@ function main2(argv = process.argv.slice(2)) {
     console.error("usage: validate-challenge-findings-decisions.mjs <file> | --all [--root <dir>]");
     return 2;
   }
-  let root = ROOT4;
+  let root = ROOT3;
   let all = false;
   const files = [];
   for (let i = 0; i < argv.length; i++) {
@@ -50912,7 +50912,7 @@ function createAvmTerraformReferenceRegex(flags = "gi") {
 }
 
 // tools/scripts/validate-iac-contract-consistency.mjs
-var ROOT5 = path15.resolve(path15.dirname(fileURLToPath8(import.meta.url)), "../..");
+var ROOT4 = path15.resolve(path15.dirname(fileURLToPath8(import.meta.url)), "../..");
 var AVM_BICEP_RE = createAvmBicepReferenceRegex("g");
 var AVM_TF_RE = createAvmTerraformReferenceRegex("g");
 var HEADING_RE = /^##+\s+([A-Z][a-zA-Z0-9.]+\/[a-zA-Z0-9.]+)\s*:\s*([a-z][a-z0-9-]+)\s*$/gm;
@@ -50941,7 +50941,7 @@ function rawExceptionsSection(plan) {
 function defaultGlobs() {
   return ["agent-output/*/04-iac-contract.json", "agent-output/*/contracts/04-iac-contract.json"];
 }
-function validateIacContractConsistency({ root = ROOT5, patterns: patterns2 = [] } = {}) {
+function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = [] } = {}) {
   const workspaceRoot = path15.resolve(root);
   const r2 = new Reporter("IaC Contract \u2194 Plan Consistency Validator");
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs();
@@ -51053,7 +51053,7 @@ import fs17 from "node:fs";
 import path16 from "node:path";
 import { fileURLToPath as fileURLToPath9 } from "node:url";
 import { globSync as globSync3 } from "node:fs";
-var ROOT6 = path16.resolve(path16.dirname(fileURLToPath9(import.meta.url)), "../..");
+var ROOT5 = path16.resolve(path16.dirname(fileURLToPath9(import.meta.url)), "../..");
 var STAGES = ["deploy", "post-deploy", "go-live"];
 function checkUniqueLogicalNames(data, fileRel, r2) {
   const seen = /* @__PURE__ */ new Set();
@@ -51232,7 +51232,7 @@ function validateSecurityRuleNames(rules, ownerLabel, fileRel, r2) {
     seen.add(key);
   }
 }
-function checkNsgRuleUniqueness(data, fileRel, r2, root = ROOT6) {
+function checkNsgRuleUniqueness(data, fileRel, r2, root = ROOT5) {
   for (const res of data.resources ?? []) {
     const rules = res.inputs?.securityRules ?? res.properties?.securityRules ?? res.parameters?.securityRules;
     validateSecurityRuleNames(rules, `resources["${res.logical_name}"]`, fileRel, r2);
@@ -51353,7 +51353,7 @@ function detectCycles(graph, fileRel, r2) {
     if (colour.get(node2) === WHITE) visit2(node2, []);
   }
 }
-function checkRefHashes(data, fileRel, r2, root = ROOT6) {
+function checkRefHashes(data, fileRel, r2, root = ROOT5) {
   const fileDir = path16.dirname(path16.join(root, fileRel));
   const pdir = projectDirFromPath(fileDir);
   for (const refKey of ["plan_ref", "l1m_ref"]) {
@@ -51377,7 +51377,7 @@ function checkRefHashes(data, fileRel, r2, root = ROOT6) {
 function defaultGlobs2() {
   return ["agent-output/*/04-iac-contract.json", "agent-output/*/contracts/04-iac-contract.json"];
 }
-function validateIacContracts({ root = ROOT6, patterns: patterns2 = [], readiness = false, stage = "deploy", schema = null } = {}) {
+function validateIacContracts({ root = ROOT5, patterns: patterns2 = [], readiness = false, stage = "deploy", schema = null } = {}) {
   const workspaceRoot = path16.resolve(root);
   const r2 = new Reporter("IaC Contract Validator");
   if (!STAGES.includes(stage)) {
@@ -51443,8 +51443,8 @@ import path17 from "node:path";
 import crypto4 from "node:crypto";
 import { fileURLToPath as fileURLToPath10 } from "node:url";
 import { globSync as globSync4 } from "node:fs";
-var ROOT7 = path17.resolve(path17.dirname(fileURLToPath10(import.meta.url)), "../..");
-function assertRepositoryPath(candidate, root = ROOT7) {
+var ROOT6 = path17.resolve(path17.dirname(fileURLToPath10(import.meta.url)), "../..");
+function assertRepositoryPath(candidate, root = ROOT6) {
   try {
     resolveContainedPath(root, candidate, { allowMissing: true });
   } catch {
@@ -51493,7 +51493,7 @@ function computeTreeHash(rootDir) {
   }
   return { value: h.digest("hex"), file_count: files.length };
 }
-function checkTreeHash(data, fileRel, r2, skip, root = ROOT7) {
+function checkTreeHash(data, fileRel, r2, skip, root = ROOT6) {
   if (skip) {
     r2.info(fileRel, "(--skip-tree-hash \u2014 recompute skipped)");
     return;
@@ -51537,7 +51537,7 @@ function checkValidationVerdict(data, fileRel, r2) {
     );
   }
 }
-function checkL1mRefHash(data, fileRel, r2, root = ROOT7) {
+function checkL1mRefHash(data, fileRel, r2, root = ROOT6) {
   const ref = data.governance_attestation?.l1m_ref;
   if (!ref || !ref.sha256) return;
   const fileDir = path17.dirname(path17.join(root, fileRel));
@@ -51559,7 +51559,7 @@ function checkL1mRefHash(data, fileRel, r2, root = ROOT7) {
     );
   }
 }
-function checkEntrypointExists(data, fileRel, r2, root = ROOT7) {
+function checkEntrypointExists(data, fileRel, r2, root = ROOT6) {
   const ep = data.entrypoint?.path;
   if (!ep) return;
   const epPath = path17.resolve(root, ep);
@@ -51577,7 +51577,7 @@ function checkEntrypointExists(data, fileRel, r2, root = ROOT7) {
 function defaultGlobs3() {
   return ["agent-output/*/05-iac-handoff.json", "agent-output/*/contracts/05-iac-handoff.json"];
 }
-function validateIacHandoffs({ root = ROOT7, patterns: patterns2 = [], skipTreeHash = false, schema = null } = {}) {
+function validateIacHandoffs({ root = ROOT6, patterns: patterns2 = [], skipTreeHash = false, schema = null } = {}) {
   const workspaceRoot = path17.resolve(root);
   const r2 = new Reporter("IaC Handoff Validator");
   const validate2 = loadValidator(loadSchema("iac-handoff.schema.json", { schema }));
@@ -51633,7 +51633,7 @@ import fs19 from "node:fs";
 import path18 from "node:path";
 import { fileURLToPath as fileURLToPath11 } from "node:url";
 import { globSync as globSync5 } from "node:fs";
-var ROOT8 = path18.resolve(path18.dirname(fileURLToPath11(import.meta.url)), "../..");
+var ROOT7 = path18.resolve(path18.dirname(fileURLToPath11(import.meta.url)), "../..");
 function checkUniquePolicyIds(data, fileRel, r2) {
   const seen = /* @__PURE__ */ new Set();
   for (const p of data.policies ?? []) {
@@ -51653,7 +51653,7 @@ function checkUniquePolicyIds(data, fileRel, r2) {
     seen.add(key);
   }
 }
-function checkDenyCoverage(data, fileRel, r2, root = ROOT8) {
+function checkDenyCoverage(data, fileRel, r2, root = ROOT7) {
   const fileDir = path18.dirname(path18.join(root, fileRel));
   let sibling = path18.join(fileDir, "04-governance-constraints.json");
   if (!fs19.existsSync(sibling)) sibling = resolveContractPath(fileDir, "04-governance-constraints.json");
@@ -51726,7 +51726,7 @@ function checkPolicyStatus(data, fileRel, r2) {
     if (p.status === "pending") r2.warn(fileRel, `Policy "${p.policy_id}" is still pending.`);
   }
 }
-function checkConstraintsRefHash(data, fileRel, r2, root = ROOT8) {
+function checkConstraintsRefHash(data, fileRel, r2, root = ROOT7) {
   const ref = data.constraints_ref;
   if (!ref || !ref.sha256) return;
   const fileDir = path18.dirname(path18.join(root, fileRel));
@@ -51750,7 +51750,7 @@ function checkConstraintsRefHash(data, fileRel, r2, root = ROOT8) {
 function defaultGlobs4() {
   return ["agent-output/*/04-policy-property-map.json", "agent-output/*/contracts/04-policy-property-map.json"];
 }
-function validatePolicyPropertyMaps({ root = ROOT8, patterns: patterns2 = [], schema = null } = {}) {
+function validatePolicyPropertyMaps({ root = ROOT7, patterns: patterns2 = [], schema = null } = {}) {
   const workspaceRoot = path18.resolve(root);
   const r2 = new Reporter("Policy Property Map Validator (L1m)");
   const validate2 = loadValidator(loadSchema("policy-property-map.schema.json", { schema }));
@@ -52389,7 +52389,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.11"
+    version: "0.1.12"
   });
   server.registerTool(
     "apex_session",

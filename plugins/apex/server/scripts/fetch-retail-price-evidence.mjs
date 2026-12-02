@@ -224,7 +224,7 @@ function reserveQuery({
   retry_of = null,
   remaining_requests = 20,
   request_binding_path,
-  cwd = PRICING_ROOT
+  cwd = process.cwd()
 }) {
   if (!call_id || typeof call_id !== "string" || !["mcp", "direct"].includes(source))
     throw new Error("Native call identity and supported source are required");
@@ -312,7 +312,7 @@ function capturedPricingEnvelope(bytes) {
   }
   throw new Error("Native pricing envelope nesting exceeds limit");
 }
-function verifyCapturedFailure(failure, readEvidenceFile, cwd = PRICING_ROOT, expectedLedgerPath) {
+function verifyCapturedFailure(failure, readEvidenceFile, cwd = process.cwd(), expectedLedgerPath) {
   const snapshots = [];
   const derivedAttempts = [];
   let latestQueriedAt = -Infinity;
