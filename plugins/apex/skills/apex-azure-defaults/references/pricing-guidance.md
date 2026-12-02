@@ -440,7 +440,9 @@ This is a first-party evidence fallback, not permission to estimate from memory,
 Only the pricing worker may run it, after the existing bounded MCP discovery returned no rows (`kind: "empty_result"`),
 the original transient HTTP failure plus its single retry both failed (`kind: "transient_exhausted"`), a status-200
 `pricing_get` response returned multiple rate rows for a tiered meter with `tierMinimumUnits` stripped
-(`kind: "missing_tier_metadata"`), or `pricing_get` returned `status: 400` with `ArgumentOutOfRangeException: Unknown ServiceFamily value`
+(`kind: "missing_tier_metadata"`), an unpaged (<100-row) status-200 `pricing_get` response returned a single exact
+non-hourly meter omitting `tierMinimumUnits` (`kind: "single_non_hourly_missing_tier_metadata"`, requiring explicit
+`productName`, `skuName`, and `meterName` in the narrow fallback query), or `pricing_get` returned `status: 400` with `ArgumentOutOfRangeException: Unknown ServiceFamily value`
 (`kind: "service_family_unsupported"`, also accepted as `"mcp_catalog_parser_error"` or `"mcp_deserialization_error"`,
 which occurs on `@azure/mcp@3.0.0` for `AI + Machine Learning` rows such as `Foundry Models`). Reuse verified current meters for unaffected lines.
 Authentication/authorization failures, missing usage, ambiguous meter selection, missing worker capability,
@@ -487,6 +489,10 @@ failed query, the same service/currency, and a real timestamp within 24 hours. N
 For `kind: "missing_tier_metadata"`, record the status-200 `pricing_get` attempt (using either `query` or raw `parameters`)
 whose `results.prices` contains multiple rate rows for that meter without `tierMinimumUnits`; a single service/product-level
 MCP query may authorize narrowed direct-API `missing_tier_metadata` lookups for any multi-band meter present in that response.
+For `kind: "single_non_hourly_missing_tier_metadata"`, record the unpaged (<100 rows) status-200 `pricing_get` attempt
+containing 1 exact matching non-hourly meter row without `tierMinimumUnits` (e.g., Container Apps `1 Second`, `1 GiB Second`, `1M`);
+a single service/product-level MCP capture may authorize narrowed direct-API lookups specifying exact `productName`, `skuName`, and `meterName`.
+In installed plugin mode, capture inline MCP responses with `apex_cost(action="capture_response")` (or `node "$APEX_PLUGIN_ROOT/server/scripts/cost-estimate.mjs" capture-response --events-dir ~/.copilot/session-state`) and run the fallback helper at `node "$APEX_PLUGIN_ROOT/server/scripts/fetch-retail-price-evidence.mjs"`.
 For `kind: "service_family_unsupported"` (or `"mcp_catalog_parser_error"` / `"mcp_deserialization_error"`), record the
 single status-400 `pricing_get` attempt whose `results.type` is `ArgumentOutOfRangeException` (`Unknown ServiceFamily value`);
 do not issue a second MCP retry for that parser exception.

@@ -142,7 +142,7 @@ Markdown report templates (`03-des-cost-estimate.template.md`) — this worker e
   Unknown reservations remain visible on interruption;
   do not call them zero issued requests or create a fresh allowance.
   After documented empty-result discovery, an exhausted transient retry, a status-200 multi-band response that
-  omits `tierMinimumUnits` (`missing_tier_metadata`), or a status-400 `ArgumentOutOfRangeException`
+  omits `tierMinimumUnits` (`missing_tier_metadata`), an unpaged (<100-row) status-200 response whose exact single non-hourly meter omits `tierMinimumUnits` (`single_non_hourly_missing_tier_metadata`), or a status-400 `ArgumentOutOfRangeException`
   (`Unknown ServiceFamily value`, `service_family_unsupported`), use the
   [constrained fallback](skill `apex-azure-defaults/references/pricing-guidance.md#constrained-direct-api-fallback`)
   only for unresolved meters and within the remaining shared request budget.
