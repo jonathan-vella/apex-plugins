@@ -8317,9 +8317,12 @@ function rawPageBytes(page) {
   return bytes;
 }
 function syncDirectory(directory) {
+  if (process.platform === "win32") return;
   const fd = fs4.openSync(directory, "r");
   try {
     fs4.fsyncSync(fd);
+  } catch (error) {
+    if (!["EINVAL", "EPERM", "EBADF"].includes(error?.code)) throw error;
   } finally {
     fs4.closeSync(fd);
   }
@@ -8444,6 +8447,23 @@ function acquirePricingLock(target) {
   return { fd, filename, token: owner.token };
 }
 function releasePricingLock(lock) {
+  if (process.platform === "win32") {
+    let shouldUnlink = false;
+    try {
+      const owner = JSON.parse(readSnapshot(lock.filename).bytes);
+      shouldUnlink = owner.schema_version === "pricing-lock-v1" && owner.token === lock.token && owner.pid === process.pid;
+    } finally {
+      fs4.closeSync(lock.fd);
+    }
+    if (shouldUnlink) {
+      try {
+        fs4.unlinkSync(lock.filename);
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+    }
+    return;
+  }
   try {
     const owner = JSON.parse(readSnapshot(lock.filename).bytes);
     if (owner.schema_version === "pricing-lock-v1" && owner.token === lock.token && owner.pid === process.pid)
@@ -8463,14 +8483,23 @@ function withLedger(output, operation) {
       throw new Error("Invalid pricing request ledger");
     const result = operation(ledger, directory);
     const staging = `${filename}.${randomUUID()}.pending`;
-    fs4.writeFileSync(staging, `${JSON.stringify(ledger, null, 2)}
-`, { flag: "wx", mode: 384 });
-    const snapshot = fs4.openSync(staging, "r");
+    const fd = fs4.openSync(staging, "wx", 384);
     try {
-      fs4.fsyncSync(snapshot);
-    } finally {
-      fs4.closeSync(snapshot);
+      fs4.writeFileSync(fd, `${JSON.stringify(ledger, null, 2)}
+`);
+      fs4.fsyncSync(fd);
+    } catch (error) {
+      try {
+        fs4.closeSync(fd);
+      } catch {
+      }
+      try {
+        fs4.unlinkSync(staging);
+      } catch {
+      }
+      throw error;
     }
+    fs4.closeSync(fd);
     fs4.renameSync(staging, filename);
     syncDirectory(directory);
     return result;

@@ -184,9 +184,12 @@ function rawPageBytes(page) {
   return bytes;
 }
 function syncDirectory(directory) {
+  if (process.platform === "win32") return;
   const fd = fs3.openSync(directory, "r");
   try {
     fs3.fsyncSync(fd);
+  } catch (error) {
+    if (!["EINVAL", "EPERM", "EBADF"].includes(error?.code)) throw error;
   } finally {
     fs3.closeSync(fd);
   }
@@ -311,6 +314,23 @@ function acquirePricingLock(target) {
   return { fd, filename, token: owner.token };
 }
 function releasePricingLock(lock) {
+  if (process.platform === "win32") {
+    let shouldUnlink = false;
+    try {
+      const owner = JSON.parse(readSnapshot(lock.filename).bytes);
+      shouldUnlink = owner.schema_version === "pricing-lock-v1" && owner.token === lock.token && owner.pid === process.pid;
+    } finally {
+      fs3.closeSync(lock.fd);
+    }
+    if (shouldUnlink) {
+      try {
+        fs3.unlinkSync(lock.filename);
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+    }
+    return;
+  }
   try {
     const owner = JSON.parse(readSnapshot(lock.filename).bytes);
     if (owner.schema_version === "pricing-lock-v1" && owner.token === lock.token && owner.pid === process.pid)
@@ -330,14 +350,23 @@ function withLedger(output, operation) {
       throw new Error("Invalid pricing request ledger");
     const result = operation(ledger, directory);
     const staging = `${filename}.${randomUUID()}.pending`;
-    fs3.writeFileSync(staging, `${JSON.stringify(ledger, null, 2)}
-`, { flag: "wx", mode: 384 });
-    const snapshot = fs3.openSync(staging, "r");
+    const fd = fs3.openSync(staging, "wx", 384);
     try {
-      fs3.fsyncSync(snapshot);
-    } finally {
-      fs3.closeSync(snapshot);
+      fs3.writeFileSync(fd, `${JSON.stringify(ledger, null, 2)}
+`);
+      fs3.fsyncSync(fd);
+    } catch (error) {
+      try {
+        fs3.closeSync(fd);
+      } catch {
+      }
+      try {
+        fs3.unlinkSync(staging);
+      } catch {
+      }
+      throw error;
     }
+    fs3.closeSync(fd);
     fs3.renameSync(staging, filename);
     syncDirectory(directory);
     return result;

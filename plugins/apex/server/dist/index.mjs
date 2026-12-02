@@ -43920,9 +43920,12 @@ function rawPageBytes(page) {
   return bytes;
 }
 function syncDirectory(directory) {
+  if (process.platform === "win32") return;
   const fd = fs6.openSync(directory, "r");
   try {
     fs6.fsyncSync(fd);
+  } catch (error62) {
+    if (!["EINVAL", "EPERM", "EBADF"].includes(error62?.code)) throw error62;
   } finally {
     fs6.closeSync(fd);
   }
@@ -44042,6 +44045,23 @@ function acquirePricingLock(target) {
   return { fd, filename, token: owner.token };
 }
 function releasePricingLock(lock) {
+  if (process.platform === "win32") {
+    let shouldUnlink = false;
+    try {
+      const owner = JSON.parse(readSnapshot(lock.filename).bytes);
+      shouldUnlink = owner.schema_version === "pricing-lock-v1" && owner.token === lock.token && owner.pid === process.pid;
+    } finally {
+      fs6.closeSync(lock.fd);
+    }
+    if (shouldUnlink) {
+      try {
+        fs6.unlinkSync(lock.filename);
+      } catch (error62) {
+        if (error62.code !== "ENOENT") throw error62;
+      }
+    }
+    return;
+  }
   try {
     const owner = JSON.parse(readSnapshot(lock.filename).bytes);
     if (owner.schema_version === "pricing-lock-v1" && owner.token === lock.token && owner.pid === process.pid)
@@ -52369,7 +52389,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.10"
+    version: "0.1.11"
   });
   server.registerTool(
     "apex_session",
