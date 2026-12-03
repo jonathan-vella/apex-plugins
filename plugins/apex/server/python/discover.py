@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -91,7 +92,7 @@ def _get_arm_token() -> str:
         return _TOKEN_CACHE["token"]
     out = subprocess.check_output(  # noqa: S603 — trusted Azure CLI
         [
-            "az",
+            shutil.which("az") or "az",
             "account",
             "get-access-token",
             "--resource",
@@ -270,7 +271,7 @@ def _default_az_rest(url: str) -> dict[str, Any]:
 
 def _default_get_subscription() -> str:
     out = subprocess.check_output(  # noqa: S603
-        ["az", "account", "show", "--query", "id", "-o", "tsv"],
+        [shutil.which("az") or "az", "account", "show", "--query", "id", "-o", "tsv"],
         text=True,
         timeout=30,
     )

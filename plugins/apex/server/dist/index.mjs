@@ -43770,7 +43770,7 @@ function privatePolicyContext(projectDir, filename) {
         const scopeFile = path4.join(directory, "scope.json");
         const privateFile = (file2) => {
           const metadata = fs5.lstatSync(file2);
-          if (!metadata.isFile() || (metadata.mode & 63) !== 0) {
+          if (!metadata.isFile() || process.platform !== "win32" && (metadata.mode & 63) !== 0) {
             throw new Error("Private policy evidence requires an owner-only regular file");
           }
         };
@@ -52839,7 +52839,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.24"
+    version: "0.1.25"
   });
   server.registerTool(
     "apex_session",
@@ -53109,7 +53109,8 @@ function createApexMcpServer() {
     async ({ workspace, action, project, artifact, patterns: patterns2 = [], projectDir, check: check2 = false, skipTreeHash = false, readiness = false, stage = "deploy" }) => {
       const realRoot = assertWorkspaceRoot(workspace);
       if (action === "check_h2_order") {
-        const res2 = !project && artifact ? checkH2Order({ filePath: assertWorkspacePath(realRoot, artifact).realPath, root: realRoot }) : checkH2Order({ project: project ?? null, artifact: artifact ?? null, root: realRoot });
+        const isPathLike = Boolean(artifact && (artifact.includes("/") || artifact.includes("\\")));
+        const res2 = artifact && (!project || isPathLike) ? checkH2Order({ filePath: assertWorkspacePath(realRoot, artifact).realPath, root: realRoot }) : checkH2Order({ project: project ?? null, artifact: artifact ?? null, root: realRoot });
         return jsonResult(res2, res2.exitCode !== 0);
       }
       if (action === "format_bicep") {
