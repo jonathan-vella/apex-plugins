@@ -8573,7 +8573,7 @@ function validateIacHandoffs({ root = ROOT, patterns = [], skipTreeHash = false,
   const effectivePatterns = patterns.length > 0 ? patterns : defaultGlobs();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync(pat, { cwd: workspaceRoot, absolute: true });
+    const matched = globSync(pat, { cwd: workspaceRoot }).map((m) => path4.resolve(workspaceRoot, m));
     files = files.concat(matched);
   }
   files = [...new Set(files)];

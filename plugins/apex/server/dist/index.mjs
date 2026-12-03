@@ -51410,7 +51410,7 @@ function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = []
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync2(pat, { cwd: workspaceRoot, absolute: true });
+    const matched = globSync2(pat, { cwd: workspaceRoot }).map((m) => path15.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -51851,7 +51851,7 @@ function validateIacContracts({ root = ROOT5, patterns: patterns2 = [], readines
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs2();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync3(pat, { cwd: workspaceRoot, absolute: true });
+    const matched = globSync3(pat, { cwd: workspaceRoot }).map((m) => path16.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -52047,7 +52047,7 @@ function validateIacHandoffs({ root = ROOT6, patterns: patterns2 = [], skipTreeH
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs3();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync4(pat, { cwd: workspaceRoot, absolute: true });
+    const matched = globSync4(pat, { cwd: workspaceRoot }).map((m) => path17.resolve(workspaceRoot, m));
     files = files.concat(matched);
   }
   files = [...new Set(files)];
@@ -52097,6 +52097,35 @@ import path18 from "node:path";
 import { fileURLToPath as fileURLToPath11 } from "node:url";
 import { globSync as globSync5 } from "node:fs";
 var ROOT7 = path18.resolve(path18.dirname(fileURLToPath11(import.meta.url)), "../..");
+function resolveJsonPointer(doc, pointer) {
+  if (!pointer || pointer === "/") return doc;
+  const parts = pointer.replace(/^#/, "").split("/").slice(1).map((part) => part.replace(/~1/g, "/").replace(/~0/g, "~"));
+  let current = doc;
+  for (const part of parts) {
+    if (current == null || typeof current !== "object") return void 0;
+    current = Array.isArray(current) ? current[Number(part)] : current[part];
+  }
+  return current;
+}
+function resolvePrivatePolicyId(policyId, root, cache) {
+  if (!isPrivatePolicyReference(policyId)) return policyId;
+  const hashIdx = policyId.indexOf("#");
+  if (hashIdx === -1) return policyId;
+  const baseUri = policyId.slice(0, hashIdx);
+  const pointer = policyId.slice(hashIdx + 1);
+  try {
+    const file2 = resolvePrivatePolicyReference(root, baseUri);
+    let doc = cache.get(file2);
+    if (!doc) {
+      doc = readJson(file2);
+      cache.set(file2, doc);
+    }
+    const resolved = resolveJsonPointer(doc, pointer);
+    return typeof resolved === "string" && resolved.trim() ? resolved : policyId;
+  } catch {
+    return policyId;
+  }
+}
 function checkUniquePolicyIds(data, fileRel, r2) {
   const seen = /* @__PURE__ */ new Set();
   for (const p of data.policies ?? []) {
@@ -52118,8 +52147,9 @@ function checkUniquePolicyIds(data, fileRel, r2) {
 }
 function checkDenyCoverage(data, fileRel, r2, root = ROOT7) {
   const fileDir = path18.dirname(path18.join(root, fileRel));
+  const pdir = projectDirFromPath(fileDir);
   let sibling = path18.join(fileDir, "04-governance-constraints.json");
-  if (!fs19.existsSync(sibling)) sibling = resolveContractPath(fileDir, "04-governance-constraints.json");
+  if (!fs19.existsSync(sibling)) sibling = resolveContractPath(pdir, "04-governance-constraints.json");
   if (!fs19.existsSync(sibling)) {
     r2.info(fileRel, "(no sibling 04-governance-constraints.json \u2014 skipping Deny coverage check)");
     return;
@@ -52149,8 +52179,9 @@ function checkDenyCoverage(data, fileRel, r2, root = ROOT7) {
     r2.info(fileRel, "(no Deny-effect policies in 04-governance-constraints.json)");
     return;
   }
+  const privateCache = /* @__PURE__ */ new Map([[sibling, constraints]]);
   const mapped = new Set(
-    (data.policies ?? []).filter((policy) => typeof policy.effect === "string" && policy.effect.toLowerCase() === "deny").map((policy) => policy.policy_id)
+    (data.policies ?? []).filter((policy) => typeof policy.effect === "string" && policy.effect.toLowerCase() === "deny").map((policy) => resolvePrivatePolicyId(policy.policy_id, root, privateCache))
   );
   for (const id of denyIds) {
     if (!mapped.has(id)) {
@@ -52193,9 +52224,20 @@ function checkConstraintsRefHash(data, fileRel, r2, root = ROOT7) {
   const ref = data.constraints_ref;
   if (!ref || !ref.sha256) return;
   const fileDir = path18.dirname(path18.join(root, fileRel));
-  let refPath = path18.resolve(fileDir, ref.path);
-  if (!fs19.existsSync(refPath)) refPath = resolveProjectFile(projectDirFromPath(fileDir), ref.path);
-  if (!fs19.existsSync(refPath)) {
+  const pdir = projectDirFromPath(fileDir);
+  let refPath = null;
+  if (isPrivatePolicyReference(ref.path)) {
+    try {
+      refPath = resolvePrivatePolicyReference(root, ref.path);
+    } catch {
+      refPath = null;
+    }
+  } else {
+    refPath = path18.resolve(fileDir, ref.path);
+    if (!fs19.existsSync(refPath)) refPath = resolveProjectFile(pdir, ref.path);
+    if (!fs19.existsSync(refPath)) refPath = resolveContractPath(pdir, path18.basename(ref.path));
+  }
+  if (!refPath || !fs19.existsSync(refPath)) {
     r2.error(
       fileRel,
       `constraints_ref.path not found on disk: ${ref.path}. Re-run Step 3.5 governance discovery to regenerate 04-governance-constraints.json before proceeding.`
@@ -52220,7 +52262,7 @@ function validatePolicyPropertyMaps({ root = ROOT7, patterns: patterns2 = [], sc
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs4();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync5(pat, { cwd: workspaceRoot, absolute: true });
+    const matched = globSync5(pat, { cwd: workspaceRoot }).map((m) => path18.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -52852,7 +52894,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.28"
+    version: "0.1.29"
   });
   server.registerTool(
     "apex_session",
