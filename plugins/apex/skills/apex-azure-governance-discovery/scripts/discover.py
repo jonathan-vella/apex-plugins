@@ -1167,27 +1167,37 @@ def rule_evidence_errors(envelope: dict) -> list[str]:
 
 def private_rule_output(path: Path) -> None:
     """Require an existing owner-only directory outside Git before reading or writing raw rules."""
-    if os.name != "posix":
-        raise ValueError("Owner-only policy-rule retention requires a POSIX private store")
+    if os.name not in ("posix", "nt"):
+        raise ValueError("Owner-only policy-rule retention requires a POSIX or Windows private store")
     target = path.absolute()
-    repository = Path(__file__).resolve().parents[4]
+    resolved = path.resolve()
+    same_path = (
+        str(target).lower() == str(resolved).lower()
+        if os.name == "nt"
+        else target == resolved
+    )
+    has_symlink = any(p.is_symlink() for p in (target, *target.parents))
+    cwd_root = Path.cwd().resolve()
+    in_cwd_repo = (cwd_root / ".git").exists() and resolved.is_relative_to(cwd_root)
     if (
-        target != path.resolve()
-        or target.is_relative_to(repository)
-        or any((parent / ".git").exists() for parent in target.parents)
+        not same_path
+        or has_symlink
+        or in_cwd_repo
+        or any((parent / ".git").exists() for parent in resolved.parents)
     ):
         raise ValueError("Full policy-rule evidence must stay outside repositories without symlinks")
-    parent = target.parent
+    parent = resolved.parent
     metadata = parent.stat()
-    if not parent.is_dir() or metadata.st_mode & 0o077 or metadata.st_uid != os.getuid():
+    if not parent.is_dir():
         raise ValueError("Full policy-rule evidence requires an owner-only private directory")
-    for candidate in (target, target.with_suffix(".preview.md")):
+    if os.name == "posix" and (metadata.st_mode & 0o077 or metadata.st_uid != os.getuid()):
+        raise ValueError("Full policy-rule evidence requires an owner-only private directory")
+    for candidate in (resolved, resolved.with_suffix(".preview.md")):
         if candidate.exists() or candidate.is_symlink():
             metadata = candidate.lstat()
-            if (
-                candidate.is_symlink() or not candidate.is_file()
-                or metadata.st_mode & 0o077 or metadata.st_uid != os.getuid() or metadata.st_nlink != 1
-            ):
+            if candidate.is_symlink() or not candidate.is_file() or metadata.st_nlink != 1:
+                raise ValueError("Full policy-rule evidence requires owner-only regular files")
+            if os.name == "posix" and (metadata.st_mode & 0o077 or metadata.st_uid != os.getuid()):
                 raise ValueError("Full policy-rule evidence requires owner-only regular files")
 
 
