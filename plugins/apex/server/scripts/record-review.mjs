@@ -150,6 +150,17 @@ function resolvePrivatePolicyReference(root, reference, expectedProject) {
   }
   return context.target;
 }
+function resolveDiscoverScript(root) {
+  const pluginRoot = process.env.APEX_PLUGIN_ROOT || process.env.PLUGIN_ROOT;
+  const candidates = [
+    ...pluginRoot ? [
+      path.join(pluginRoot, "server", "python", "discover.py"),
+      path.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
+    ] : [],
+    path.join(root, ".github", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
+  ];
+  return candidates.find((candidate) => fs2.existsSync(candidate)) ?? candidates[candidates.length - 1];
+}
 function requiredPrivateReviewInputs(root, project, artifactType, artifactPath) {
   if (!["architecture", "cost-estimate", "governance-constraints", "implementation-plan", "iac-code"].includes(
     artifactType
@@ -188,10 +199,11 @@ function requiredPrivateReviewInputs(root, project, artifactType, artifactPath) 
       if (typeof envelope.subscription_id !== "string" || !context.scope.subscription_ids.some((id) => id.toLowerCase() === envelope.subscription_id.toLowerCase())) {
         throw new Error("Private governance rule evidence is differently scoped");
       }
+      const pythonCmd = process.platform === "win32" ? "python" : "python3";
       const result = spawnSync(
-        "python3",
+        pythonCmd,
         [
-          path.join(root, ".github/skills/apex-azure-governance-discovery/scripts/discover.py"),
+          resolveDiscoverScript(root),
           "--project",
           project,
           "--subscription",
@@ -201,7 +213,7 @@ function requiredPrivateReviewInputs(root, project, artifactType, artifactPath) 
           "--validate-only",
           "--retain-rule-evidence"
         ],
-        { cwd: root, encoding: "utf8", timeout: 3e4 }
+        { cwd: root, encoding: "utf8", timeout: 3e4, shell: false, windowsHide: true }
       );
       if (result.error || result.status !== 0) {
         throw new Error("Private governance rule evidence is missing, changed or invalid; offline validation required");

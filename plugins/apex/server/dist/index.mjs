@@ -43372,6 +43372,7 @@ function resolveWorkflowGraphFile() {
 }
 
 // tools/mcp-servers/apex-mcp/src/server.ts
+import { createHash as createHash6 } from "node:crypto";
 import { spawnSync as spawnSync5 } from "node:child_process";
 import fs22 from "node:fs";
 import os5 from "node:os";
@@ -43380,9 +43381,268 @@ import path21 from "node:path";
 // tools/mcp-servers/apex-mcp/node_modules/@modelcontextprotocol/server/dist/index.mjs
 var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 
-// tools/scripts/check-h2-order.mjs
-import fs3 from "node:fs";
+// tools/scripts/_lib/project-paths.mjs
+import fs4 from "node:fs";
 import path3 from "node:path";
+import os2 from "node:os";
+import crypto3 from "node:crypto";
+import { spawnSync } from "node:child_process";
+
+// tools/scripts/_lib/json.mjs
+import fs3 from "node:fs";
+import crypto2 from "node:crypto";
+var jsonCache = /* @__PURE__ */ new Map();
+function readJson(filePath) {
+  return JSON.parse(fs3.readFileSync(filePath, "utf8"));
+}
+function canonicalJson(value) {
+  return JSON.stringify(
+    value,
+    (_key, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) : item
+  );
+}
+function readJsonCached(filePath) {
+  if (!jsonCache.has(filePath)) {
+    jsonCache.set(filePath, readJson(filePath));
+  }
+  return jsonCache.get(filePath);
+}
+function writeJson(filePath, value) {
+  fs3.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}
+`);
+  jsonCache.delete(filePath);
+}
+function sha256File(filePath) {
+  return crypto2.createHash("sha256").update(fs3.readFileSync(filePath)).digest("hex");
+}
+
+// tools/scripts/_lib/project-paths.mjs
+var LAYOUT_SUBDIRS = ["assets", "contracts", "reviews", "_meta"];
+var KNOWN_SUBDIRS = /* @__PURE__ */ new Set([...LAYOUT_SUBDIRS, "inputs", "pricing", "previews", "scratch"]);
+var SEARCH_SUBDIRS = [
+  "contracts",
+  "reviews",
+  "_meta",
+  "assets",
+  path3.join("_meta", "pricing"),
+  path3.join("_meta", "previews"),
+  path3.join("_meta", "scratch"),
+  path3.join("_meta", "inputs")
+];
+function projectDirFromPath(fileOrDirPath) {
+  const normalized = path3.resolve(fileOrDirPath);
+  const parts = normalized.split(path3.sep);
+  const aoIdx = parts.lastIndexOf("agent-output");
+  if (aoIdx >= 0 && aoIdx + 1 < parts.length) {
+    return parts.slice(0, aoIdx + 2).join(path3.sep) || path3.sep;
+  }
+  let dir = normalized;
+  try {
+    if (fs4.existsSync(normalized) && fs4.statSync(normalized).isFile()) {
+      dir = path3.dirname(normalized);
+    } else if (path3.extname(normalized)) {
+      dir = path3.dirname(normalized);
+    }
+  } catch {
+    if (path3.extname(normalized)) dir = path3.dirname(normalized);
+  }
+  while (KNOWN_SUBDIRS.has(path3.basename(dir))) {
+    dir = path3.dirname(dir);
+  }
+  return dir;
+}
+function isLayoutV2(projectDir) {
+  return fs4.existsSync(path3.join(projectDir, "_meta", "00-session-state.json")) || fs4.existsSync(path3.join(projectDir, "contracts")) || fs4.existsSync(path3.join(projectDir, "reviews"));
+}
+function resolveSessionStatePath(projectDir) {
+  const pdir = projectDirFromPath(projectDir);
+  const v2 = path3.join(pdir, "_meta", "00-session-state.json");
+  const v1 = path3.join(pdir, "00-session-state.json");
+  if (fs4.existsSync(v2)) return v2;
+  if (fs4.existsSync(v1)) return v1;
+  return isLayoutV2(pdir) ? v2 : v1;
+}
+function resolveInSubdir(projectDir, subdir, filename) {
+  const pdir = projectDirFromPath(projectDir);
+  const name = path3.basename(filename);
+  const v2 = path3.join(pdir, subdir, name);
+  const v1 = path3.join(pdir, name);
+  if (fs4.existsSync(v2)) return v2;
+  if (fs4.existsSync(v1)) return v1;
+  return isLayoutV2(pdir) ? v2 : v1;
+}
+var POLICY_FILE = /^(?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json$/;
+var PRIVATE_PROJECT = /^(?!\.{1,2}$)[A-Za-z0-9_.-]{1,100}$/;
+var PRIVATE_POLICY_REFERENCE = /^apex-private-policy:\/\/([A-Za-z0-9_.-]{1,100})\/([a-f0-9]{32})\/((?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json)$/;
+function privatePolicyContext(projectDir, filename) {
+  if (POLICY_FILE.test(filename)) {
+    const pdir = projectDirFromPath(projectDir);
+    const stateFile = resolveSessionStatePath(pdir);
+    if (fs4.existsSync(stateFile)) {
+      const state = readJson(stateFile);
+      const record2 = state.decisions?.material_inputs?.azure_read_scope;
+      if (record2?.value?.scope_ref) {
+        const reference = record2.value.scope_ref;
+        if (!/^[a-f0-9]{32}$/.test(reference)) throw new Error("Invalid private policy scope reference");
+        const workspace = fs4.realpathSync(path3.dirname(path3.dirname(pdir)));
+        const stateHome = process.env.XDG_STATE_HOME || path3.join(os2.homedir(), ".local", "state");
+        if (!path3.isAbsolute(stateHome)) throw new Error("Private policy state home must be absolute");
+        const hash2 = (value) => crypto3.createHash("sha256").update(canonicalJson(value)).digest("hex");
+        const directory = path3.join(stateHome, "apex", "policy", hash2(workspace), reference);
+        const inside = (parent, target2) => {
+          const relative = path3.relative(parent, target2);
+          return relative === "" || !relative.startsWith(`..${path3.sep}`) && relative !== ".." && !path3.isAbsolute(relative);
+        };
+        if (inside(workspace, path3.resolve(directory)) || fs4.realpathSync(directory) !== path3.resolve(directory)) {
+          throw new Error("Private policy storage must be outside the repository without symlinks");
+        }
+        const scopeFile = path3.join(directory, "scope.json");
+        const privateFile = (file2) => {
+          const metadata = fs4.lstatSync(file2);
+          if (!metadata.isFile() || process.platform !== "win32" && (metadata.mode & 63) !== 0) {
+            throw new Error("Private policy evidence requires an owner-only regular file");
+          }
+        };
+        privateFile(scopeFile);
+        const scope = readJson(scopeFile);
+        if (scope.project !== path3.basename(pdir) || scope.workspace !== hash2(workspace) || hash2(scope) !== record2.value.scope_sha256 || scope.authorized !== true || scope.policy_read_scope !== "subscription-and-inherited" || scope.request_id !== record2.request_id || scope.owner !== record2.owner || JSON.stringify(scope.environments) !== JSON.stringify(record2.environments)) {
+          throw new Error("Private policy scope is changed or differently authorized");
+        }
+        const target = path3.join(directory, filename);
+        if (fs4.existsSync(target)) privateFile(target);
+        return { target, reference, scope, state, record: record2 };
+      }
+    }
+  }
+  return null;
+}
+function resolveContractPath(projectDir, filename) {
+  if (["04-governance-constraints.json", "04-policy-feasibility.json"].includes(filename)) {
+    const context = privatePolicyContext(projectDir, filename);
+    if (context) return context.target;
+  }
+  return resolveInSubdir(projectDir, "contracts", filename);
+}
+function isPrivatePolicyReference(value) {
+  return typeof value === "string" && value.startsWith("apex-private-policy:");
+}
+function resolvePrivatePolicyReference(root, reference, expectedProject) {
+  const match = typeof reference === "string" && PRIVATE_POLICY_REFERENCE.exec(reference);
+  if (!match || !PRIVATE_PROJECT.test(match[1]) || expectedProject && match[1] !== expectedProject) {
+    throw new Error("Invalid or differently scoped private policy reference");
+  }
+  const projectDir = path3.join(root, "agent-output", match[1]);
+  const context = privatePolicyContext(projectDir, match[3]);
+  if (!context || context.reference !== match[2]) {
+    throw new Error("Private policy reference does not match the current authorized scope");
+  }
+  return context.target;
+}
+function resolveDiscoverScript(root) {
+  const pluginRoot = process.env.APEX_PLUGIN_ROOT || process.env.PLUGIN_ROOT;
+  const candidates = [
+    ...pluginRoot ? [
+      path3.join(pluginRoot, "server", "python", "discover.py"),
+      path3.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
+    ] : [],
+    path3.join(root, ".github", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
+  ];
+  return candidates.find((candidate) => fs4.existsSync(candidate)) ?? candidates[candidates.length - 1];
+}
+function requiredPrivateReviewInputs(root, project, artifactType, artifactPath) {
+  if (!["architecture", "cost-estimate", "governance-constraints", "implementation-plan", "iac-code"].includes(
+    artifactType
+  )) {
+    return [];
+  }
+  if (artifactPath) {
+    const relative = path3.relative(path3.join(root, "agent-output"), path3.resolve(root, artifactPath));
+    if (!relative.startsWith(`..${path3.sep}`) && !path3.isAbsolute(relative)) {
+      const artifactProject = relative.split(path3.sep)[0];
+      if (artifactProject !== project) throw new Error("Review project differs from its primary artifact scope");
+    }
+  }
+  if (!PRIVATE_PROJECT.test(project)) throw new Error("Private policy review requires a valid project slug");
+  const projectDir = path3.join(root, "agent-output", project);
+  const stateFile = resolveSessionStatePath(projectDir);
+  if (!fs4.existsSync(stateFile)) return [];
+  const state = readJson(stateFile);
+  if (!state.decisions?.material_inputs?.azure_read_scope?.value?.scope_ref || state.decisions?.material_inputs?.policy_source?.value?.kind === "assumed-corp") {
+    return [];
+  }
+  const context = privatePolicyContext(projectDir, "04-policy-feasibility.json");
+  if (!context) throw new Error("Private policy review scope is no longer current");
+  const binding = state.metadata?.policy_feasibility;
+  const scopeHash = crypto3.createHash("sha256").update(canonicalJson(context.record)).digest("hex");
+  if (!binding?.private || binding.read_scope !== scopeHash || !binding.snapshots || !Array.isArray(context.scope.subscription_ids) || !context.scope.subscription_ids.length || Object.keys(binding.snapshots).length !== context.scope.subscription_ids.length) {
+    throw new Error("Private policy review requires current full-scope evidence binding");
+  }
+  const files = new Map([[binding.path, binding.sha256], ...Object.entries(binding.snapshots)]);
+  if (artifactType === "governance-constraints") files.set("04-governance-constraints.json", null);
+  return [...files].map(([filename, expectedHash]) => {
+    const reference = `apex-private-policy://${project}/${context.reference}/${filename}`;
+    const file2 = resolvePrivatePolicyReference(root, reference, project);
+    if (artifactType === "governance-constraints" && filename === "04-governance-constraints.json") {
+      const envelope = readJson(file2);
+      if (typeof envelope.subscription_id !== "string" || !context.scope.subscription_ids.some((id) => id.toLowerCase() === envelope.subscription_id.toLowerCase())) {
+        throw new Error("Private governance rule evidence is differently scoped");
+      }
+      const pythonCmd = process.platform === "win32" ? "python" : "python3";
+      const result = spawnSync(
+        pythonCmd,
+        [
+          resolveDiscoverScript(root),
+          "--project",
+          project,
+          "--subscription",
+          envelope.subscription_id,
+          "--out",
+          file2,
+          "--validate-only",
+          "--retain-rule-evidence"
+        ],
+        { cwd: root, encoding: "utf8", timeout: 3e4, shell: false, windowsHide: true }
+      );
+      if (result.error || result.status !== 0) {
+        throw new Error("Private governance rule evidence is missing, changed or invalid; offline validation required");
+      }
+    }
+    const actual = sha256File(file2);
+    if (expectedHash !== null && actual !== expectedHash) {
+      throw new Error("Private policy review evidence changed; refresh its current binding");
+    }
+    return { path: reference, sha256: actual };
+  });
+}
+function resolveProjectFile(projectDir, relOrName) {
+  const pdir = projectDirFromPath(projectDir);
+  let rel = String(relOrName);
+  const aoPrefixMatch = rel.match(/(?:^|[\\/])agent-output[\\/][^\\/]+[\\/](.+)$/);
+  if (aoPrefixMatch) rel = aoPrefixMatch[1];
+  const direct = path3.resolve(pdir, rel);
+  if (fs4.existsSync(direct)) return direct;
+  for (const prefix of [
+    path3.join(pdir, "_meta", "inputs", rel),
+    path3.join(pdir, "_meta", rel),
+    path3.join(pdir, "_meta", "scratch", rel),
+    path3.join(pdir, "_meta", "pricing", rel),
+    path3.join(pdir, "_meta", "previews", rel)
+  ]) {
+    if (fs4.existsSync(prefix)) return prefix;
+  }
+  const name = path3.basename(rel);
+  for (const sub of SEARCH_SUBDIRS) {
+    const candidate = path3.join(pdir, sub, name);
+    if (fs4.existsSync(candidate)) return candidate;
+  }
+  const rootCandidate = path3.join(pdir, name);
+  if (fs4.existsSync(rootCandidate)) return rootCandidate;
+  return direct;
+}
+
+// tools/scripts/check-h2-order.mjs
+import fs5 from "node:fs";
+import path4 from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // tools/scripts/_lib/artifact-headings.mjs
@@ -43591,22 +43851,22 @@ function extractH2Headings(content, { prefixed = false } = {}) {
 }
 
 // tools/scripts/check-h2-order.mjs
-var REPO_ROOT = path3.resolve(fileURLToPath2(import.meta.url), "..", "..", "..");
+var REPO_ROOT = path4.resolve(fileURLToPath2(import.meta.url), "..", "..", "..");
 function resolveArtifact(arg1, arg2, root = REPO_ROOT) {
   if (!arg1) throw new Error("missing argument");
   if (arg1.includes("/") || arg1.includes("\\") || arg1.endsWith(".md")) {
-    const filePath2 = path3.isAbsolute(arg1) ? arg1 : path3.join(root, arg1);
-    const filename2 = path3.basename(filePath2);
+    const filePath2 = path4.isAbsolute(arg1) ? arg1 : path4.join(root, arg1);
+    const filename2 = path4.basename(filePath2);
     return { filePath: filePath2, filename: filename2 };
   }
   const project = arg1;
   const filename = arg2 || "01-requirements.md";
-  const filePath = path3.join(root, "agent-output", project, filename);
+  const filePath = path4.join(root, "agent-output", project, filename);
   return { filePath, filename };
 }
 function checkH2Order({ project = null, artifact = null, filePath: explicitPath = null, root = REPO_ROOT } = {}) {
-  const workspaceRoot = path3.resolve(root);
-  const { filePath, filename } = explicitPath ? { filePath: path3.resolve(workspaceRoot, explicitPath), filename: path3.basename(explicitPath) } : resolveArtifact(project, artifact, workspaceRoot);
+  const workspaceRoot = path4.resolve(root);
+  const { filePath, filename } = explicitPath ? { filePath: path4.resolve(workspaceRoot, explicitPath), filename: path4.basename(explicitPath) } : resolveArtifact(project, artifact, workspaceRoot);
   const expected = ARTIFACT_HEADINGS[filename];
   if (!expected) {
     return {
@@ -43615,12 +43875,12 @@ function checkH2Order({ project = null, artifact = null, filePath: explicitPath 
       error: `no canonical H2 registry entry for "${filename}". Known artifacts: ${Object.keys(ARTIFACT_HEADINGS).sort().join(", ")}`
     };
   }
-  if (!fs3.existsSync(filePath)) {
+  if (!fs5.existsSync(filePath)) {
     return { status: "ERROR", exitCode: 2, error: `artifact not found at ${filePath}` };
   }
-  const text = fs3.readFileSync(filePath, "utf8");
+  const text = fs5.readFileSync(filePath, "utf8");
   const got = extractH2Headings(text).map((h) => `## ${h}`);
-  const relativeArtifact = path3.relative(workspaceRoot, filePath).split(path3.sep).join("/");
+  const relativeArtifact = path4.relative(workspaceRoot, filePath).split(path4.sep).join("/");
   for (let i = 0; i < expected.length; i++) {
     if (got[i] !== expected[i]) {
       return {
@@ -43651,253 +43911,6 @@ if (false) {
 import { createHash as createHash3, randomUUID as randomUUID2 } from "node:crypto";
 import fs8 from "node:fs";
 import path7 from "node:path";
-
-// tools/scripts/_lib/project-paths.mjs
-import fs5 from "node:fs";
-import path4 from "node:path";
-import os2 from "node:os";
-import crypto3 from "node:crypto";
-import { spawnSync } from "node:child_process";
-
-// tools/scripts/_lib/json.mjs
-import fs4 from "node:fs";
-import crypto2 from "node:crypto";
-var jsonCache = /* @__PURE__ */ new Map();
-function readJson(filePath) {
-  return JSON.parse(fs4.readFileSync(filePath, "utf8"));
-}
-function canonicalJson(value) {
-  return JSON.stringify(
-    value,
-    (_key, item) => item && typeof item === "object" && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)) : item
-  );
-}
-function readJsonCached(filePath) {
-  if (!jsonCache.has(filePath)) {
-    jsonCache.set(filePath, readJson(filePath));
-  }
-  return jsonCache.get(filePath);
-}
-function writeJson(filePath, value) {
-  fs4.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}
-`);
-  jsonCache.delete(filePath);
-}
-function sha256File(filePath) {
-  return crypto2.createHash("sha256").update(fs4.readFileSync(filePath)).digest("hex");
-}
-
-// tools/scripts/_lib/project-paths.mjs
-var LAYOUT_SUBDIRS = ["assets", "contracts", "reviews", "_meta"];
-var KNOWN_SUBDIRS = /* @__PURE__ */ new Set([...LAYOUT_SUBDIRS, "inputs", "pricing", "previews", "scratch"]);
-var SEARCH_SUBDIRS = [
-  "contracts",
-  "reviews",
-  "_meta",
-  "assets",
-  path4.join("_meta", "pricing"),
-  path4.join("_meta", "previews"),
-  path4.join("_meta", "scratch"),
-  path4.join("_meta", "inputs")
-];
-function projectDirFromPath(fileOrDirPath) {
-  const normalized = path4.resolve(fileOrDirPath);
-  const parts = normalized.split(path4.sep);
-  const aoIdx = parts.lastIndexOf("agent-output");
-  if (aoIdx >= 0 && aoIdx + 1 < parts.length) {
-    return parts.slice(0, aoIdx + 2).join(path4.sep) || path4.sep;
-  }
-  let dir = normalized;
-  try {
-    if (fs5.existsSync(normalized) && fs5.statSync(normalized).isFile()) {
-      dir = path4.dirname(normalized);
-    } else if (path4.extname(normalized)) {
-      dir = path4.dirname(normalized);
-    }
-  } catch {
-    if (path4.extname(normalized)) dir = path4.dirname(normalized);
-  }
-  while (KNOWN_SUBDIRS.has(path4.basename(dir))) {
-    dir = path4.dirname(dir);
-  }
-  return dir;
-}
-function isLayoutV2(projectDir) {
-  return fs5.existsSync(path4.join(projectDir, "_meta", "00-session-state.json")) || fs5.existsSync(path4.join(projectDir, "contracts")) || fs5.existsSync(path4.join(projectDir, "reviews"));
-}
-function resolveSessionStatePath(projectDir) {
-  const pdir = projectDirFromPath(projectDir);
-  const v2 = path4.join(pdir, "_meta", "00-session-state.json");
-  const v1 = path4.join(pdir, "00-session-state.json");
-  if (fs5.existsSync(v2)) return v2;
-  if (fs5.existsSync(v1)) return v1;
-  return isLayoutV2(pdir) ? v2 : v1;
-}
-function resolveInSubdir(projectDir, subdir, filename) {
-  const pdir = projectDirFromPath(projectDir);
-  const name = path4.basename(filename);
-  const v2 = path4.join(pdir, subdir, name);
-  const v1 = path4.join(pdir, name);
-  if (fs5.existsSync(v2)) return v2;
-  if (fs5.existsSync(v1)) return v1;
-  return isLayoutV2(pdir) ? v2 : v1;
-}
-var POLICY_FILE = /^(?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json$/;
-var PRIVATE_PROJECT = /^(?!\.{1,2}$)[A-Za-z0-9_.-]{1,100}$/;
-var PRIVATE_POLICY_REFERENCE = /^apex-private-policy:\/\/([A-Za-z0-9_.-]{1,100})\/([a-f0-9]{32})\/((?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json)$/;
-function privatePolicyContext(projectDir, filename) {
-  if (POLICY_FILE.test(filename)) {
-    const pdir = projectDirFromPath(projectDir);
-    const stateFile = resolveSessionStatePath(pdir);
-    if (fs5.existsSync(stateFile)) {
-      const state = readJson(stateFile);
-      const record2 = state.decisions?.material_inputs?.azure_read_scope;
-      if (record2?.value?.scope_ref) {
-        const reference = record2.value.scope_ref;
-        if (!/^[a-f0-9]{32}$/.test(reference)) throw new Error("Invalid private policy scope reference");
-        const workspace = fs5.realpathSync(path4.dirname(path4.dirname(pdir)));
-        const stateHome = process.env.XDG_STATE_HOME || path4.join(os2.homedir(), ".local", "state");
-        if (!path4.isAbsolute(stateHome)) throw new Error("Private policy state home must be absolute");
-        const hash2 = (value) => crypto3.createHash("sha256").update(canonicalJson(value)).digest("hex");
-        const directory = path4.join(stateHome, "apex", "policy", hash2(workspace), reference);
-        const inside = (parent, target2) => {
-          const relative = path4.relative(parent, target2);
-          return relative === "" || !relative.startsWith(`..${path4.sep}`) && relative !== ".." && !path4.isAbsolute(relative);
-        };
-        if (inside(workspace, path4.resolve(directory)) || fs5.realpathSync(directory) !== path4.resolve(directory)) {
-          throw new Error("Private policy storage must be outside the repository without symlinks");
-        }
-        const scopeFile = path4.join(directory, "scope.json");
-        const privateFile = (file2) => {
-          const metadata = fs5.lstatSync(file2);
-          if (!metadata.isFile() || process.platform !== "win32" && (metadata.mode & 63) !== 0) {
-            throw new Error("Private policy evidence requires an owner-only regular file");
-          }
-        };
-        privateFile(scopeFile);
-        const scope = readJson(scopeFile);
-        if (scope.project !== path4.basename(pdir) || scope.workspace !== hash2(workspace) || hash2(scope) !== record2.value.scope_sha256 || scope.authorized !== true || scope.policy_read_scope !== "subscription-and-inherited" || scope.request_id !== record2.request_id || scope.owner !== record2.owner || JSON.stringify(scope.environments) !== JSON.stringify(record2.environments)) {
-          throw new Error("Private policy scope is changed or differently authorized");
-        }
-        const target = path4.join(directory, filename);
-        if (fs5.existsSync(target)) privateFile(target);
-        return { target, reference, scope, state, record: record2 };
-      }
-    }
-  }
-  return null;
-}
-function resolveContractPath(projectDir, filename) {
-  if (["04-governance-constraints.json", "04-policy-feasibility.json"].includes(filename)) {
-    const context = privatePolicyContext(projectDir, filename);
-    if (context) return context.target;
-  }
-  return resolveInSubdir(projectDir, "contracts", filename);
-}
-function isPrivatePolicyReference(value) {
-  return typeof value === "string" && value.startsWith("apex-private-policy:");
-}
-function resolvePrivatePolicyReference(root, reference, expectedProject) {
-  const match = typeof reference === "string" && PRIVATE_POLICY_REFERENCE.exec(reference);
-  if (!match || !PRIVATE_PROJECT.test(match[1]) || expectedProject && match[1] !== expectedProject) {
-    throw new Error("Invalid or differently scoped private policy reference");
-  }
-  const projectDir = path4.join(root, "agent-output", match[1]);
-  const context = privatePolicyContext(projectDir, match[3]);
-  if (!context || context.reference !== match[2]) {
-    throw new Error("Private policy reference does not match the current authorized scope");
-  }
-  return context.target;
-}
-function requiredPrivateReviewInputs(root, project, artifactType, artifactPath) {
-  if (!["architecture", "cost-estimate", "governance-constraints", "implementation-plan", "iac-code"].includes(
-    artifactType
-  )) {
-    return [];
-  }
-  if (artifactPath) {
-    const relative = path4.relative(path4.join(root, "agent-output"), path4.resolve(root, artifactPath));
-    if (!relative.startsWith(`..${path4.sep}`) && !path4.isAbsolute(relative)) {
-      const artifactProject = relative.split(path4.sep)[0];
-      if (artifactProject !== project) throw new Error("Review project differs from its primary artifact scope");
-    }
-  }
-  if (!PRIVATE_PROJECT.test(project)) throw new Error("Private policy review requires a valid project slug");
-  const projectDir = path4.join(root, "agent-output", project);
-  const stateFile = resolveSessionStatePath(projectDir);
-  if (!fs5.existsSync(stateFile)) return [];
-  const state = readJson(stateFile);
-  if (!state.decisions?.material_inputs?.azure_read_scope?.value?.scope_ref || state.decisions?.material_inputs?.policy_source?.value?.kind === "assumed-corp") {
-    return [];
-  }
-  const context = privatePolicyContext(projectDir, "04-policy-feasibility.json");
-  if (!context) throw new Error("Private policy review scope is no longer current");
-  const binding = state.metadata?.policy_feasibility;
-  const scopeHash = crypto3.createHash("sha256").update(canonicalJson(context.record)).digest("hex");
-  if (!binding?.private || binding.read_scope !== scopeHash || !binding.snapshots || !Array.isArray(context.scope.subscription_ids) || !context.scope.subscription_ids.length || Object.keys(binding.snapshots).length !== context.scope.subscription_ids.length) {
-    throw new Error("Private policy review requires current full-scope evidence binding");
-  }
-  const files = new Map([[binding.path, binding.sha256], ...Object.entries(binding.snapshots)]);
-  if (artifactType === "governance-constraints") files.set("04-governance-constraints.json", null);
-  return [...files].map(([filename, expectedHash]) => {
-    const reference = `apex-private-policy://${project}/${context.reference}/${filename}`;
-    const file2 = resolvePrivatePolicyReference(root, reference, project);
-    if (artifactType === "governance-constraints" && filename === "04-governance-constraints.json") {
-      const envelope = readJson(file2);
-      if (typeof envelope.subscription_id !== "string" || !context.scope.subscription_ids.some((id) => id.toLowerCase() === envelope.subscription_id.toLowerCase())) {
-        throw new Error("Private governance rule evidence is differently scoped");
-      }
-      const result = spawnSync(
-        "python3",
-        [
-          path4.join(root, ".github/skills/apex-azure-governance-discovery/scripts/discover.py"),
-          "--project",
-          project,
-          "--subscription",
-          envelope.subscription_id,
-          "--out",
-          file2,
-          "--validate-only",
-          "--retain-rule-evidence"
-        ],
-        { cwd: root, encoding: "utf8", timeout: 3e4 }
-      );
-      if (result.error || result.status !== 0) {
-        throw new Error("Private governance rule evidence is missing, changed or invalid; offline validation required");
-      }
-    }
-    const actual = sha256File(file2);
-    if (expectedHash !== null && actual !== expectedHash) {
-      throw new Error("Private policy review evidence changed; refresh its current binding");
-    }
-    return { path: reference, sha256: actual };
-  });
-}
-function resolveProjectFile(projectDir, relOrName) {
-  const pdir = projectDirFromPath(projectDir);
-  let rel = String(relOrName);
-  const aoPrefixMatch = rel.match(/(?:^|[\\/])agent-output[\\/][^\\/]+[\\/](.+)$/);
-  if (aoPrefixMatch) rel = aoPrefixMatch[1];
-  const direct = path4.resolve(pdir, rel);
-  if (fs5.existsSync(direct)) return direct;
-  for (const prefix of [
-    path4.join(pdir, "_meta", "inputs", rel),
-    path4.join(pdir, "_meta", rel),
-    path4.join(pdir, "_meta", "scratch", rel),
-    path4.join(pdir, "_meta", "pricing", rel),
-    path4.join(pdir, "_meta", "previews", rel)
-  ]) {
-    if (fs5.existsSync(prefix)) return prefix;
-  }
-  const name = path4.basename(rel);
-  for (const sub of SEARCH_SUBDIRS) {
-    const candidate = path4.join(pdir, sub, name);
-    if (fs5.existsSync(candidate)) return candidate;
-  }
-  const rootCandidate = path4.join(pdir, name);
-  if (fs5.existsSync(rootCandidate)) return rootCandidate;
-  return direct;
-}
 
 // tools/scripts/_lib/pricing-evidence.mjs
 import fs6 from "node:fs";
@@ -52440,7 +52453,7 @@ function resolveRecallPythonPath(pluginRoot) {
   }
   throw new Error(`Bundled apex_recall package not found under ${pluginRoot}`);
 }
-function resolveDiscoverScript(pluginRoot = getPluginRoot()) {
+function resolveDiscoverScript2(pluginRoot = getPluginRoot()) {
   const candidates = [
     path20.join(pluginRoot, "server", "python", "discover.py"),
     path20.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
@@ -52502,7 +52515,7 @@ function runApexRecall(args, workspaceRoot, options = {}) {
 }
 function runDiscoverPy(args, workspaceRoot, options = {}) {
   const pluginRoot = options.pluginRoot || getPluginRoot();
-  const scriptPath = resolveDiscoverScript(pluginRoot);
+  const scriptPath = resolveDiscoverScript2(pluginRoot);
   const probe = probePython();
   if (!probe.executable) {
     throw new Error(probe.error || "Python 3.15+ is required for discover.py");
@@ -52839,7 +52852,7 @@ function createApexMcpServer() {
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "0.1.27"
+    version: "0.1.28"
   });
   server.registerTool(
     "apex_session",
@@ -52894,6 +52907,11 @@ function createApexMcpServer() {
         const rev = reviewer || STRUCTURED_REVIEWER;
         const cache_inputs = cacheInputs(contained.relativePosix, realRoot, rev);
         const supporting_inputs = supportingInputs.map((p) => {
+          if (isPrivatePolicyReference(p)) {
+            const privFile = resolvePrivatePolicyReference(realRoot, p);
+            const sha2562 = createHash6("sha256").update(fs22.readFileSync(privFile)).digest("hex");
+            return { path: p, sha256: sha2562 };
+          }
           const sup = assertWorkspacePath(realRoot, p);
           return { path: sup.relativePosix, sha256: cacheInputs(sup.relativePosix, realRoot, rev).artifact_sha };
         });
