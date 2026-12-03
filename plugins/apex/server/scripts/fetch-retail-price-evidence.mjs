@@ -908,11 +908,16 @@ async function main(args = process.argv.slice(2)) {
   try {
     const { values } = parseArgs({
       args,
-      options: { request: { type: "string" }, output: { type: "string" }, help: { type: "boolean" } }
+      options: {
+        request: { type: "string" },
+        output: { type: "string" },
+        "retry-transient": { type: "boolean" },
+        help: { type: "boolean" }
+      }
     });
     if (values.help) {
       console.log(
-        "Usage: node tools/scripts/fetch-retail-price-evidence.mjs --request REQUEST.json --output NEW-EVIDENCE.json\nRequires query, current mcp_failure {kind, recorded_at, attempts}, remaining_requests.\nPublic Consumption prices only; no auth, no redirects, no retry; max four pages, 15s/page.\nWrites evidence exclusively after complete validation; never overwrites or calculates an estimate."
+        "Usage: node tools/scripts/fetch-retail-price-evidence.mjs --request REQUEST.json --output NEW-EVIDENCE.json [--retry-transient]\nRequires query, current mcp_failure {kind, recorded_at, attempts}, remaining_requests.\nPublic Consumption prices only; no auth, no redirects; optional single --retry-transient for HTTP 429/503; max four pages, 15s/page.\nWrites evidence exclusively after complete validation; never overwrites or calculates an estimate."
       );
       return 0;
     }
@@ -924,7 +929,8 @@ async function main(args = process.argv.slice(2)) {
       if (error.code !== "ENOENT") throw error;
     }
     const evidence = await fetchRetailEvidence(JSON.parse(readFileSync(values.request, "utf8")), fetch, {
-      outputPath: values.output
+      outputPath: values.output,
+      retryTransient: Boolean(values["retry-transient"])
     });
     console.log(
       JSON.stringify({ status: "EVIDENCE_READY", file_path: values.output, requests_used: evidence.requests_used })

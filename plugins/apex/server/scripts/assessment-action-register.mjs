@@ -9584,11 +9584,16 @@ async function main(args = process.argv.slice(2)) {
   try {
     const { values } = parseArgs({
       args,
-      options: { request: { type: "string" }, output: { type: "string" }, help: { type: "boolean" } }
+      options: {
+        request: { type: "string" },
+        output: { type: "string" },
+        "retry-transient": { type: "boolean" },
+        help: { type: "boolean" }
+      }
     });
     if (values.help) {
       console.log(
-        "Usage: node tools/scripts/fetch-retail-price-evidence.mjs --request REQUEST.json --output NEW-EVIDENCE.json\nRequires query, current mcp_failure {kind, recorded_at, attempts}, remaining_requests.\nPublic Consumption prices only; no auth, no redirects, no retry; max four pages, 15s/page.\nWrites evidence exclusively after complete validation; never overwrites or calculates an estimate."
+        "Usage: node tools/scripts/fetch-retail-price-evidence.mjs --request REQUEST.json --output NEW-EVIDENCE.json [--retry-transient]\nRequires query, current mcp_failure {kind, recorded_at, attempts}, remaining_requests.\nPublic Consumption prices only; no auth, no redirects; optional single --retry-transient for HTTP 429/503; max four pages, 15s/page.\nWrites evidence exclusively after complete validation; never overwrites or calculates an estimate."
       );
       return 0;
     }
@@ -9600,7 +9605,8 @@ async function main(args = process.argv.slice(2)) {
       if (error.code !== "ENOENT") throw error;
     }
     const evidence = await fetchRetailEvidence(JSON.parse(readFileSync(values.request, "utf8")), fetch, {
-      outputPath: values.output
+      outputPath: values.output,
+      retryTransient: Boolean(values["retry-transient"])
     });
     console.log(
       JSON.stringify({ status: "EVIDENCE_READY", file_path: values.output, requests_used: evidence.requests_used })
@@ -10642,7 +10648,7 @@ function validateCostRequest(rawRequest, options = {}) {
     unresolved_items: unresolved
   };
 }
-function computeTieredCharge(totalUnits, tierBands) {
+function computeTieredCharge(totalUnits, tierBands, { excludeFreeGrant = false } = {}) {
   if (!Array.isArray(tierBands) || tierBands.length === 0) {
     throw new Error("tier_bands must be a non-empty array");
   }
@@ -10655,16 +10661,19 @@ function computeTieredCharge(totalUnits, tierBands) {
       throw new Error("tier_bands must have strictly increasing tierMinimumUnits");
     }
   }
+  const firstPaidBand = excludeFreeGrant ? sorted.find((band) => Number(band.retailPrice) > 0) : null;
+  const origin = firstPaidBand ? Number(firstPaidBand.tierMinimumUnits) : 0;
+  const effectiveEnd = origin + totalUnits;
   let cost = 0;
   for (let i = 0; i < sorted.length; i++) {
-    const start = Number(sorted[i].tierMinimumUnits);
+    const start = Math.max(Number(sorted[i].tierMinimumUnits), origin);
     const end = i + 1 < sorted.length ? Number(sorted[i + 1].tierMinimumUnits) : Infinity;
     const rate = Number(sorted[i].retailPrice);
     if (!Number.isFinite(rate) || rate < 0) {
       throw new Error("tier_bands retailPrice must be a nonnegative number");
     }
-    if (totalUnits > start) {
-      const unitsInBand = Math.min(totalUnits, end) - start;
+    if (effectiveEnd > start && end > start) {
+      const unitsInBand = Math.min(effectiveEnd, end) - start;
       cost += unitsInBand * rate;
     }
   }
@@ -10699,7 +10708,10 @@ function computeComponentCost(component, defaultQuantity = 1, options = {}) {
     if (typeof usageAmount !== "number" || !Number.isFinite(usageAmount) || usageAmount < 0 || typeof conversion.units_per_native_unit !== "number" || !Number.isFinite(conversion.units_per_native_unit) || conversion.units_per_native_unit <= 0 || !["aggregate", "per-instance"].includes(scope))
       throw new Error("Explicit usage and native unit conversion required");
     const units = usageAmount * multiplier / conversion.units_per_native_unit;
-    if (component.tier_bands) return computeTieredCharge(units, component.tier_bands);
+    if (component.tier_bands)
+      return computeTieredCharge(units, component.tier_bands, {
+        excludeFreeGrant: component.exclude_free_tier_grant === true
+      });
     const rate2 = component.retail_price;
     if (typeof rate2 !== "number" || !Number.isFinite(rate2) || rate2 < 0) throw new Error("Invalid native rate");
     return units * rate2;
@@ -10713,7 +10725,9 @@ function computeComponentCost(component, defaultQuantity = 1, options = {}) {
     }
     const rawUnits = Math.max(0, Number(usageAmount) * multiplier - freeGrant);
     const unitScale = isTenThousandUnit.test(unit) ? 1e4 : isThousandUnit.test(unit) ? 1e3 : isMillionUnit.test(unit) ? 1e6 : 1;
-    return computeTieredCharge(rawUnits / unitScale, component.tier_bands);
+    return computeTieredCharge(rawUnits / unitScale, component.tier_bands, {
+      excludeFreeGrant: component.exclude_free_tier_grant === true
+    });
   }
   const rate = Number(component.retail_price ?? component.retailPrice ?? component.hourly_rate);
   if (!Number.isFinite(rate) || rate < 0) {
@@ -11347,7 +11361,10 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
           const actual = selected.map(({ tierMinimumUnits, retailPrice }) => ({ tierMinimumUnits, retailPrice })).sort((a, b) => a.tierMinimumUnits - b.tierMinimumUnits);
           const declared2 = [...component.tier_bands ?? []].sort((a, b) => a.tierMinimumUnits - b.tierMinimumUnits);
           if (stableJson(actual) !== stableJson(declared2)) throw new Error("Native tier/rate mismatch");
-          computeTieredCharge(0, actual);
+          if (component.exclude_free_tier_grant === true && (typeof component.free_grant_exclusion_reason !== "string" || !component.free_grant_exclusion_reason.trim())) {
+            throw new Error("exclude_free_tier_grant requires a non-empty free_grant_exclusion_reason");
+          }
+          computeTieredCharge(0, actual, { excludeFreeGrant: component.exclude_free_tier_grant === true });
         } else if (component.retail_price !== first.retailPrice) throw new Error("Native rate mismatch");
         if (quote) {
           if (input.native_unit !== first.unitOfMeasure)
