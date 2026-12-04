@@ -751,7 +751,8 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
           retry_of: retryOf,
           source: "direct",
           request_binding_path: requestBinding,
-          remaining_requests: request.remaining_requests
+          remaining_requests: request.remaining_requests,
+          cwd
         });
         const issued = (/* @__PURE__ */ new Date()).toISOString();
         if (retryPass === 0 && maxRetryPasses > 0 && reservation.state === "error" && [429, 503].includes(reservation.http_status) && reservation.evidence_path) {

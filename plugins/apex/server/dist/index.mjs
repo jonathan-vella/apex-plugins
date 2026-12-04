@@ -3261,8 +3261,8 @@ var require_utils2 = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path22) {
-      let input2 = path22;
+    function removeDotSegments(path23) {
+      let input2 = path23;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3336,11 +3336,11 @@ var require_utils2 = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path22) {
-      if (path22 === "" || path22[0] === "/") {
-        return removeDotSegments(path22);
+    function removeDotSegmentsRelative(path23) {
+      if (path23 === "" || path23[0] === "/") {
+        return removeDotSegments(path23);
       }
-      const segments = path22.split("/");
+      const segments = path23.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3703,8 +3703,8 @@ var require_schemes2 = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path22 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path22 && path22 !== "/" ? path22 : void 0;
+        const path23 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path23 && path23 !== "/" ? path23 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -8952,10 +8952,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path22) {
-  if (!path22)
+function getElementAtPath(obj, path23) {
+  if (!path23)
     return obj;
-  return path22.reduce((acc, key) => acc?.[key], obj);
+  return path23.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -9295,11 +9295,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path22, issues) {
+function prefixIssues(path23, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path22);
+    iss.path.unshift(path23);
     return iss;
   });
 }
@@ -9761,16 +9761,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path22 = []) => {
+  const processError = (error63, path23 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path22, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path23, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path22, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path23, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path22, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path23, ...issue2.path]);
       } else {
-        const fullpath = [...path22, ...issue2.path];
+        const fullpath = [...path23, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -9809,17 +9809,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path22 = []) => {
+  const processError = (error63, path23 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path22, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path23, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path22, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path23, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path22, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path23, ...issue2.path]);
       } else {
-        const fullpath = [...path22, ...issue2.path];
+        const fullpath = [...path23, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -9858,8 +9858,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path22 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path22) {
+  const path23 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path23) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -26997,13 +26997,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path22 = ref.slice(1).split("/").filter(Boolean);
-  if (path22.length === 0) {
+  const path23 = ref.slice(1).split("/").filter(Boolean);
+  if (path23.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path22[0] === defsKey) {
-    const key = path22[1] === void 0 ? void 0 : decodeJSONPointerSegment(path22[1]);
+  if (path23[0] === defsKey) {
+    const key = path23[1] === void 0 ? void 0 : decodeJSONPointerSegment(path23[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -31431,9 +31431,9 @@ var rev2026Codec = {
     });
     const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(meta3);
     if (!parsed.success) for (const issue2 of parsed.error.issues) {
-      const path22 = issue2.path.map(String);
-      const key = path22.length > 0 ? path22.join(".") : "_meta";
-      if (path22.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
+      const path23 = issue2.path.map(String);
+      const key = path23.length > 0 ? path23.join(".") : "_meta";
+      if (path23.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
       issues.push({
         key,
         problem: issue2.message
@@ -31760,17 +31760,17 @@ function scanXMcpHeaderDeclarations(inputSchema) {
   const declarations = [];
   const seenLower = /* @__PURE__ */ new Map();
   let numberFault;
-  const visit2 = (node2, path22, reachable) => {
+  const visit2 = (node2, path23, reachable) => {
     if (node2 === null || typeof node2 !== "object") return void 0;
     const schema = node2;
     if (X_MCP_HEADER_KEY in schema) {
-      if (!reachable || path22.length === 0) return `${pathName(path22)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
+      if (!reachable || path23.length === 0) return `${pathName(path23)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
       const raw = schema[X_MCP_HEADER_KEY];
-      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path22)}: x-mcp-header MUST be a non-empty string`;
-      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path22)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
+      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path23)}: x-mcp-header MUST be a non-empty string`;
+      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path23)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
       const type = typeof schema.type === "string" ? schema.type : void 0;
       if (type === void 0 || !PERMITTED_X_MCP_HEADER_TYPES.has(type)) {
-        const fault$1 = `${pathName(path22)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
+        const fault$1 = `${pathName(path23)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
         if (type !== "number") return fault$1;
         numberFault ??= fault$1;
       }
@@ -31779,14 +31779,14 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (prior !== void 0) return `x-mcp-header '${raw}' is not case-insensitively unique (also declared as '${prior}')`;
       seenLower.set(lower, raw);
       declarations.push({
-        path: path22,
+        path: path23,
         headerName: raw,
         type
       });
     }
     const properties = schema.properties;
     if (properties !== null && typeof properties === "object") for (const [key, child] of Object.entries(properties)) {
-      const fault$1 = visit2(child, [...path22, key], reachable);
+      const fault$1 = visit2(child, [...path23, key], reachable);
       if (fault$1 !== void 0) return fault$1;
     }
     for (const k of NON_REACHABLE_SUBSCHEMA_KEYWORDS) {
@@ -31794,7 +31794,7 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (sub === void 0) continue;
       const branches = Array.isArray(sub) ? sub : sub !== null && typeof sub === "object" && OBJECT_VALUED_SUBSCHEMA_KEYWORDS.has(k) ? Object.values(sub) : [sub];
       for (const branch of branches) {
-        const fault$1 = visit2(branch, [...path22, `<${k}>`], false);
+        const fault$1 = visit2(branch, [...path23, `<${k}>`], false);
         if (fault$1 !== void 0) return fault$1;
       }
     }
@@ -31839,8 +31839,8 @@ var OBJECT_VALUED_SUBSCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
   "$defs",
   "definitions"
 ]);
-function pathName(path22) {
-  return path22.length === 0 ? "<root>" : path22.join(".");
+function pathName(path23) {
+  return path23.length === 0 ? "<root>" : path23.join(".");
 }
 var HEADER_MISMATCH_ERROR_CODE = -32020;
 var INBOUND_VALIDATION_LADDER = [
@@ -32132,7 +32132,7 @@ var PROPERTY_KEYS_BY_TYPE = {
   array: shapeKeys([UntitledMultiSelectEnumSchemaSchema, TitledMultiSelectEnumSchemaSchema])
 };
 var SUPPORTED_STRING_FORMATS = new Set(StringSchemaSchema.shape.format.unwrap().options);
-function walkProperty(node2, path22, vendor, unsupported) {
+function walkProperty(node2, path23, vendor, unsupported) {
   if (!isJsonObject(node2)) return node2;
   const allowedKeys = typeof node2.type === "string" && Object.hasOwn(PROPERTY_KEYS_BY_TYPE, node2.type) ? PROPERTY_KEYS_BY_TYPE[node2.type] : void 0;
   if (allowedKeys === void 0) return node2;
@@ -32140,8 +32140,8 @@ function walkProperty(node2, path22, vendor, unsupported) {
   for (const [key, value] of Object.entries(node2)) if (allowedKeys.has(key) || isAnnotationOnlyJsonSchemaKeyword(key)) pruned[key] = value;
   else if (key === "pattern" && node2.type === "string" && typeof node2.format === "string") {
     if (!SUPPORTED_STRING_FORMATS.has(node2.format)) pruned[key] = value;
-    else if (typeof value !== "string" || !isLibraryFormatPattern(node2.format, value, vendor)) unsupported.push(`${path22}.${key}`);
-  } else unsupported.push(`${path22}.${key}`);
+    else if (typeof value !== "string" || !isLibraryFormatPattern(node2.format, value, vendor)) unsupported.push(`${path23}.${key}`);
+  } else unsupported.push(`${path23}.${key}`);
   return pruned;
 }
 function walkRequestedSchema(converted, vendor) {
@@ -32158,11 +32158,11 @@ function describeUnsupportedProperties(pruned, fallback) {
   const offenders = Object.entries(pruned.properties).filter(([, node2]) => !parseSchema(PrimitiveSchemaDefinitionSchema, node2).success).map(([name]) => `properties.${name}`);
   return offenders.length > 0 ? offenders.join(", ") : fallback;
 }
-function findDroppedConstraintPaths(original, parsed, path22 = "") {
-  if (Array.isArray(original) && Array.isArray(parsed)) return original.flatMap((item, index) => findDroppedConstraintPaths(item, parsed[index], `${path22}[${index}]`));
+function findDroppedConstraintPaths(original, parsed, path23 = "") {
+  if (Array.isArray(original) && Array.isArray(parsed)) return original.flatMap((item, index) => findDroppedConstraintPaths(item, parsed[index], `${path23}[${index}]`));
   if (!isJsonObject(original) || !isJsonObject(parsed)) return [];
   return Object.entries(original).flatMap(([key, value]) => {
-    const childPath = path22 ? `${path22}.${key}` : key;
+    const childPath = path23 ? `${path23}.${key}` : key;
     if (!Object.prototype.hasOwnProperty.call(parsed, key)) return isAnnotationOnlyJsonSchemaKeyword(key) ? [] : [childPath];
     return findDroppedConstraintPaths(value, parsed[key], childPath);
   });
@@ -36303,8 +36303,8 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     for (let i = 0; i < str.length; i++) if (str[i] === token) ind++;
     return ind;
   }
-  function removeDotSegments(path22) {
-    let input2 = path22;
+  function removeDotSegments(path23) {
+    let input2 = path23;
     const output2 = [];
     let nextSlash = -1;
     let len = 0;
@@ -36642,8 +36642,8 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     if (wsComponent.resourceName) {
       const queryIndex = wsComponent.resourceName.indexOf("?");
-      const path22 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-      wsComponent.path = path22 && path22 !== "/" ? path22 : void 0;
+      const path23 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+      wsComponent.path = path23 && path23 !== "/" ? path23 : void 0;
       wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
       wsComponent.resourceName = void 0;
     }
@@ -43372,11 +43372,11 @@ function resolveWorkflowGraphFile() {
 }
 
 // tools/mcp-servers/apex-mcp/src/server.ts
-import { createHash as createHash6 } from "node:crypto";
+import { createHash as createHash8 } from "node:crypto";
 import { spawnSync as spawnSync5 } from "node:child_process";
 import fs22 from "node:fs";
 import os5 from "node:os";
-import path21 from "node:path";
+import path22 from "node:path";
 
 // tools/mcp-servers/apex-mcp/node_modules/@modelcontextprotocol/server/dist/index.mjs
 var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
@@ -43908,9 +43908,14 @@ if (false) {
 }
 
 // tools/scripts/cost-estimate.mjs
-import { createHash as createHash3, randomUUID as randomUUID2 } from "node:crypto";
+import { createHash as createHash4, randomUUID as randomUUID2 } from "node:crypto";
 import fs8 from "node:fs";
-import path7 from "node:path";
+import path8 from "node:path";
+
+// tools/scripts/fetch-retail-price-evidence.mjs
+import { lstatSync, readFileSync, existsSync } from "node:fs";
+import path6 from "node:path";
+import { createHash as createHash3 } from "node:crypto";
 
 // tools/scripts/_lib/pricing-evidence.mjs
 import fs6 from "node:fs";
@@ -44154,6 +44159,75 @@ function withLedger(output2, operation) {
     releasePricingLock(ownership);
   }
 }
+function isFailedOffloadNoticeAttempt(attempt, cwd) {
+  if (!attempt?.evidence_path || attempt.state !== "error") return false;
+  try {
+    const saved = JSON.parse(readSnapshot(attempt.evidence_path, void 0, cwd).bytes);
+    if (saved.status !== "FAILED" || saved.failure !== "INVALID_OR_ERROR_RESPONSE" || !saved.raw_path) return false;
+    const savedRaw = readSnapshot(saved.raw_path, void 0, cwd).bytes.toString("utf8");
+    return Boolean(parseOffloadPath(savedRaw));
+  } catch {
+    return false;
+  }
+}
+function reserveQuery({
+  output: output2,
+  query,
+  call_id,
+  source = "mcp",
+  retry_of = null,
+  remaining_requests = 20,
+  request_binding_path,
+  cwd = process.cwd()
+}) {
+  if (!call_id || typeof call_id !== "string" || !["mcp", "direct"].includes(source))
+    throw new Error("Native call identity and supported source are required");
+  return withLedger(output2, (ledger) => {
+    let binding;
+    let maxBudget = 20;
+    if (request_binding_path) {
+      const snapshot2 = readSnapshot(request_binding_path, void 0, cwd);
+      const record2 = JSON.parse(snapshot2.bytes);
+      if (record2.schema_version !== "pricing-request-binding-v1" || digestObject(record2.request_snapshot) !== record2.request_sha256)
+        throw new Error("Invalid immutable preflight request binding");
+      binding = { request_binding_path, request_binding_sha256: snapshot2.sha256 };
+      if (record2.request_snapshot?.budget_tier === "portfolio") maxBudget = 60;
+    }
+    if (ledger.budget_tier === "portfolio") maxBudget = 60;
+    else if (maxBudget === 60) ledger.budget_tier = "portfolio";
+    if (!Number.isInteger(remaining_requests) || remaining_requests < 1 || remaining_requests > maxBudget)
+      throw new Error("Invalid remaining pricing request allowance");
+    ledger.external_requests_used ??= maxBudget - remaining_requests;
+    const query_hash = digestObject(query);
+    const existing = ledger.attempts.find((attempt2) => attempt2.call_id === call_id);
+    if (existing) {
+      if (existing.query_hash !== query_hash || existing.source !== source || binding && (existing.request_binding_path !== binding.request_binding_path || existing.request_binding_sha256 !== binding.request_binding_sha256))
+        throw new Error("Call identity or authoritative request binding conflict");
+      return structuredClone(existing);
+    }
+    const prior = ledger.attempts.filter((attempt2) => attempt2.query_hash === query_hash && attempt2.source === source);
+    if (prior.length) {
+      const previous = prior.at(-1);
+      const retryableError = previous.state === "error" && ([408, 429, 500, 502, 503, 504].includes(previous.http_status) || isFailedOffloadNoticeAttempt(previous, cwd));
+      if (!retry_of || previous.call_id !== retry_of || prior.length !== 1 || !retryableError)
+        throw new Error("Unchanged query already reserved; replay evidence or resolve its existing reservation");
+    }
+    if (ledger.attempts.length + ledger.external_requests_used >= maxBudget)
+      throw new Error("Shared pricing request budget exhausted");
+    const attempt = {
+      call_id,
+      source,
+      query,
+      query_hash,
+      state: "planned",
+      planned_at: (/* @__PURE__ */ new Date()).toISOString(),
+      ...retry_of ? { retry_of } : {},
+      ...binding
+    };
+    ledger.attempts.push(attempt);
+    return structuredClone(attempt);
+  });
+}
 function updateAttempt(output2, callId, changes) {
   return withLedger(output2, (ledger) => {
     const attempt = ledger.attempts.find((entry) => entry.call_id === callId);
@@ -44162,6 +44236,13 @@ function updateAttempt(output2, callId, changes) {
     Object.assign(attempt, changes);
     return structuredClone(attempt);
   });
+}
+function ledgerCounts(ledger) {
+  return {
+    issued_requests: ledger.attempts.filter((attempt) => attempt.issued_confirmed).length,
+    unknown_reservations: ledger.attempts.filter((attempt) => !attempt.issued_confirmed).length,
+    reserved_requests: ledger.attempts.length
+  };
 }
 function decodePricingResponse(bytes) {
   const buffer = Buffer.from(bytes);
@@ -44797,13 +44878,307 @@ function validateNextPageLink(link, query, previous, options = {}) {
     throw new Error("Unsafe or query-changing pagination link");
   return candidate;
 }
+async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
+  const allowReservation = Boolean(request.allow_reservation);
+  const queryOpts = { allowReservation };
+  const maxBudget = request.budget_tier === "portfolio" ? 60 : 20;
+  const minDelayMs = Number(options.minDelayMs ?? (fetcher === fetch ? 400 : 0));
+  const initial = retailQueryUrl(request.query, queryOpts);
+  if (!Number.isInteger(request.remaining_requests) || request.remaining_requests < 1 || request.remaining_requests > maxBudget) {
+    throw new Error(`remaining_requests must reflect 1-${maxBudget} unused requests in the shared pricing budget`);
+  }
+  const limit = Math.min(4, request.remaining_requests);
+  const cwd = options.cwd ?? process.cwd();
+  const output2 = options.outputPath ?? request.output_path;
+  if (!output2) throw new Error("Durable output_path is required before issuing a direct request");
+  safePath(output2);
+  const evidenceDir = evidenceDirectoryPath(output2);
+  const ledgerPath = path6.join(evidenceDir, "request-ledger.json");
+  const failureSnapshots = verifyCapturedFailure(request.mcp_failure, void 0, cwd, ledgerPath);
+  let failureReferenceTime = Date.now();
+  if (existsSync(ledgerPath)) {
+    const ledger = JSON.parse(readSnapshot(ledgerPath).bytes);
+    const prior = ledger.attempts?.find(
+      (attempt) => attempt.source === "direct" && attempt.state === "completed" && attempt.query?.page_url === initial.href && attempt.query_hash === digestObject({ ...request.query, page_url: initial.href })
+    );
+    if (prior && Date.parse(failureSnapshots.failure.recorded_at) <= Date.parse(prior.issued_at))
+      failureReferenceTime = Date.parse(prior.issued_at);
+  }
+  validateFailure(
+    { ...request, mcp_failure: failureSnapshots.failure },
+    { now: failureReferenceTime, allowReservation }
+  );
+  const sharedLedger = JSON.parse(readSnapshot(ledgerPath).bytes);
+  const ledgerCap = sharedLedger.budget_tier === "portfolio" ? 60 : maxBudget;
+  if (!Number.isInteger(sharedLedger.external_requests_used ?? 0) || (sharedLedger.external_requests_used ?? 0) < 0 || sharedLedger.attempts.length + (sharedLedger.external_requests_used ?? 0) > ledgerCap)
+    throw new Error("Invalid or exhausted shared pricing request accounting");
+  const nativeCaptures = failureSnapshots.flatMap((snapshot2) => {
+    try {
+      const record2 = JSON.parse(snapshot2.bytes);
+      return record2.schema_version === "pricing-response-evidence-v1" ? [record2] : [];
+    } catch {
+      return [];
+    }
+  });
+  const requestBinding = nativeCaptures[0]?.request_binding_path;
+  if (nativeCaptures.some(
+    (capture) => capture.request_binding_path !== requestBinding || capture.request_binding_sha256 !== nativeCaptures[0]?.request_binding_sha256
+  ))
+    throw new Error("Fallback attempts must belong to the same immutable original request");
+  if (existsSync(output2)) {
+    const saved = JSON.parse(readSnapshot(output2).bytes);
+    if (saved.status === "COMPLETE" && digestObject(saved.query) === digestObject(request.query)) {
+      const savedFailure = verifyCapturedFailure(saved.mcp_failure, void 0, cwd, ledgerPath);
+      validateFailure(
+        { query: saved.query, allow_reservation: allowReservation, mcp_failure: savedFailure.failure },
+        { now: Date.parse(saved.pages?.[0]?.queried_at), allowReservation }
+      );
+      if (saved.request_binding_path !== requestBinding || saved.request_binding_sha256 !== nativeCaptures[0]?.request_binding_sha256)
+        throw new Error("Saved direct evidence belongs to a different original request binding");
+      if (!Array.isArray(saved.attempts) || !saved.pages.length || saved.requests_used !== saved.attempts.length)
+        throw new Error("Saved evidence incomplete");
+      for (const savedAttempt of saved.attempts) {
+        const ledgerEntry = sharedLedger.attempts.find((entry) => entry.call_id === savedAttempt?.call_id);
+        if (!ledgerEntry || ledgerEntry.source !== "direct" || !ledgerEntry.issued_confirmed || ledgerEntry.state !== savedAttempt.state || !ledgerEntry.evidence_path)
+          throw new Error("Saved attempt lacks durable ledger provenance");
+        const durableAttemptPage = JSON.parse(
+          readSnapshot(path6.resolve(cwd, ledgerEntry.evidence_path)).bytes
+        );
+        if (createHash3("sha256").update(rawPageBytes(durableAttemptPage)).digest("hex") !== durableAttemptPage.response_sha256)
+          throw new Error("Saved durable attempt byte hash mismatch");
+        if (savedAttempt.state !== "completed" && !(savedAttempt.state === "error" && [429, 503].includes(savedAttempt.http_status)))
+          throw new Error("Saved evidence contains non-retryable failed attempt");
+      }
+      const completedAttempts = saved.attempts.filter((a) => a.state === "completed");
+      if (completedAttempts.length !== saved.pages.length) throw new Error("Saved evidence page/attempt mismatch");
+      for (const [index, page] of saved.pages.entries()) {
+        if (createHash3("sha256").update(rawPageBytes(page)).digest("hex") !== page.response_sha256)
+          throw new Error("Saved evidence byte hash mismatch");
+        const parsed = JSON.parse(page.raw_response);
+        validatePage(parsed, request.query);
+        if (index === 0 && page.url !== initial.href) throw new Error("Saved evidence query URL mismatch");
+        if (index < saved.pages.length - 1 && parsed.NextPageLink !== saved.pages[index + 1].url)
+          throw new Error("Saved evidence pagination chain mismatch");
+        if (parsed.NextPageLink !== null) validateNextPageLink(parsed.NextPageLink, request.query, page.url, queryOpts);
+        const issued = sharedLedger.attempts.find((attempt) => attempt.call_id === completedAttempts[index]?.call_id);
+        if (issued?.state !== "completed" || issued.source !== "direct" || issued.query?.page_url !== page.url || issued.issued_at !== page.queried_at)
+          throw new Error("Saved page is not a completed durable request");
+        const durable = JSON.parse(readSnapshot(path6.resolve(cwd, issued.evidence_path)).bytes);
+        if (createHash3("sha256").update(rawPageBytes(durable)).digest("hex") !== page.response_sha256)
+          throw new Error("Saved page differs from current durable raw evidence");
+        if (index === saved.pages.length - 1 && parsed.NextPageLink !== null)
+          throw new Error("Saved evidence incomplete");
+        const age = Date.now() - Date.parse(page.queried_at);
+        if (!Number.isFinite(age) || age < 0 || age > 30 * 864e5) throw new Error("Saved evidence stale");
+      }
+      return { ...saved, requests_issued_this_run: 0 };
+    }
+    throw new Error("Existing evidence must be preserved");
+  }
+  const evidence = {
+    schema_version: "retail-price-evidence-v1",
+    status: "IN_PROGRESS",
+    data_source: "Azure Retail Prices API (direct fallback)",
+    query: request.query,
+    mcp_failure: { ...request.mcp_failure, recorded_at: failureSnapshots.failure.recorded_at },
+    requests_used: 0,
+    pages: [],
+    attempts: [],
+    ledger_path: path6.relative(cwd, path6.join(evidenceDir, "request-ledger.json")).replaceAll(path6.sep, "/"),
+    ...requestBinding ? { request_binding_path: requestBinding, request_binding_sha256: nativeCaptures[0].request_binding_sha256 } : {}
+  };
+  const pages = [];
+  const seen = /* @__PURE__ */ new Set();
+  let next = initial;
+  let stage = "reservation";
+  try {
+    while (next) {
+      stage = "budget";
+      if (evidence.requests_used >= limit)
+        throw new Error("Pagination exceeds remaining budget or four-page fallback limit");
+      stage = "pagination";
+      if (seen.has(next.href)) throw new Error("Repeated pagination URL");
+      seen.add(next.href);
+      const baseCallId = `direct-${digestObject({ query: request.query, page_url: next.href })}`;
+      const maxRetryPasses = options.retryTransient === true ? 1 : 0;
+      let pageBody = null;
+      for (let retryPass = 0; retryPass <= maxRetryPasses; retryPass++) {
+        if (retryPass > 0) {
+          stage = "budget";
+          if (evidence.requests_used >= limit)
+            throw new Error("Retry exceeds remaining budget or four-request fallback limit");
+        }
+        const callId = retryPass === 0 ? baseCallId : `${baseCallId}-retry-${retryPass}`;
+        const retryOf = retryPass === 0 ? void 0 : baseCallId;
+        stage = "reservation";
+        const reservation = reserveQuery({
+          output: output2,
+          query: { ...request.query, page_url: next.href },
+          call_id: callId,
+          retry_of: retryOf,
+          source: "direct",
+          request_binding_path: requestBinding,
+          remaining_requests: request.remaining_requests,
+          cwd
+        });
+        const issued = (/* @__PURE__ */ new Date()).toISOString();
+        if (retryPass === 0 && maxRetryPasses > 0 && reservation.state === "error" && [429, 503].includes(reservation.http_status) && reservation.evidence_path) {
+          const failedReplay = JSON.parse(readSnapshot(path6.resolve(cwd, reservation.evidence_path)).bytes);
+          if (createHash3("sha256").update(rawPageBytes(failedReplay)).digest("hex") !== failedReplay.response_sha256)
+            throw new Error("Saved direct page hash mismatch");
+          evidence.requests_used++;
+          evidence.attempts.push({
+            call_id: callId,
+            url: next.href,
+            state: "error",
+            http_status: reservation.http_status,
+            issued_at: reservation.issued_at ?? issued,
+            evidence_path: reservation.evidence_path
+          });
+          continue;
+        }
+        if (!["planned", "completed"].includes(reservation.state))
+          throw new Error("Previously issued/failed direct query cannot be repeated");
+        const replay = reservation.state === "completed" ? JSON.parse(readSnapshot(path6.resolve(cwd, reservation.evidence_path)).bytes) : null;
+        if (replay && createHash3("sha256").update(rawPageBytes(replay)).digest("hex") !== replay.response_sha256)
+          throw new Error("Saved direct page hash mismatch");
+        if (replay) {
+          const age = Date.now() - Date.parse(replay.queried_at);
+          if (!Number.isFinite(age) || age < 0 || age > 30 * 864e5) throw new Error("Saved direct page stale");
+        }
+        if (!replay) updateAttempt(output2, callId, { state: "issued", issued_at: issued });
+        evidence.requests_used++;
+        const attempt = {
+          call_id: callId,
+          url: next.href,
+          state: "issued",
+          ...retryOf ? { retry_of: retryOf } : {},
+          issued_at: reservation.issued_at ?? issued
+        };
+        evidence.attempts.push(attempt);
+        stage = "fetch";
+        let response;
+        let raw;
+        try {
+          if (!replay && pages.length > 0 && retryPass === 0 && minDelayMs > 0) {
+            await new Promise((resolve) => setTimeout(resolve, minDelayMs));
+          }
+          evidence.requests_issued_this_run = (evidence.requests_issued_this_run ?? 0) + (replay ? 0 : 1);
+          response = replay ? { ok: true, status: 200, arrayBuffer: async () => rawPageBytes(replay) } : await fetcher(next, { redirect: "error", signal: AbortSignal.timeout(15e3) });
+          attempt.http_status = response.status ?? 200;
+          stage = "http";
+          const rawBytes = response.arrayBuffer ? Buffer.from(await response.arrayBuffer()) : Buffer.from(await response.text(), "utf8");
+          raw = rawBytes.toString("utf8");
+          const pageRecord = {
+            url: next.href,
+            queried_at: replay?.queried_at ?? issued,
+            response_sha256: createHash3("sha256").update(rawBytes).digest("hex"),
+            raw_response: raw,
+            raw_response_base64: rawBytes.toString("base64")
+          };
+          evidence.pages.push(pageRecord);
+          const pagePath = path6.join(evidenceDir, `${callId}.page.json`);
+          if (!replay) writeExclusive(pagePath, `${JSON.stringify(pageRecord, null, 2)}
+`);
+          attempt.evidence_path = path6.relative(cwd, pagePath).replaceAll(path6.sep, "/");
+          if (!replay && retryPass < maxRetryPasses && (response.status === 429 || response.status === 503)) {
+            attempt.state = "error";
+            updateAttempt(output2, callId, {
+              state: "error",
+              issued_confirmed: true,
+              failure_stage: stage,
+              http_status: response.status,
+              evidence_path: attempt.evidence_path
+            });
+            const retryAfterHeader = response.headers?.get?.("retry-after");
+            const waitMs = Math.min(
+              5e3,
+              Number.isFinite(Number(retryAfterHeader)) && Number(retryAfterHeader) >= 0 ? Number(retryAfterHeader) * 1e3 : 1e3
+            );
+            if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
+            continue;
+          }
+          if (!response.ok) throw new Error(`Retail API HTTP ${response.status}; no direct-API retry`);
+          stage = "decode";
+          if (Buffer.byteLength(raw) > 10 * 1024 * 1024) throw new Error("Retail response exceeds evidence size limit");
+          if (!Buffer.from(raw, "utf8").equals(rawBytes)) throw new Error("Invalid retail response UTF-8 bytes");
+          pageBody = JSON.parse(raw);
+          stage = "validation";
+          validatePage(pageBody, request.query);
+          pages.push({
+            url: next.href,
+            queried_at: pageRecord.queried_at,
+            response_sha256: createHash3("sha256").update(rawBytes).digest("hex"),
+            raw_response: raw,
+            raw_response_base64: rawBytes.toString("base64")
+          });
+          attempt.state = "completed";
+          updateAttempt(output2, callId, {
+            state: "completed",
+            issued_confirmed: true,
+            completed_at: (/* @__PURE__ */ new Date()).toISOString(),
+            evidence_path: attempt.evidence_path,
+            http_status: attempt.http_status
+          });
+          break;
+        } catch (error62) {
+          attempt.state = "error";
+          updateAttempt(output2, callId, {
+            state: "error",
+            issued_confirmed: true,
+            failure_stage: stage,
+            http_status: response?.status,
+            ...attempt.evidence_path ? { evidence_path: attempt.evidence_path } : {}
+          });
+          throw error62;
+        }
+      }
+      if (pageBody.NextPageLink === null) break;
+      next = validateNextPageLink(pageBody.NextPageLink, request.query, next, queryOpts);
+    }
+    if (!pages.some((page) => JSON.parse(page.raw_response).Items.length)) throw new Error("No retail meters returned");
+    evidence.status = "COMPLETE";
+    evidence.pages = pages;
+    assertSnapshots(failureSnapshots.filter((snapshot2) => path6.basename(snapshot2.path) !== "request-ledger.json"));
+    verifyCapturedFailure(request.mcp_failure, void 0, cwd, ledgerPath);
+    writeExclusive(output2, `${JSON.stringify(evidence, null, 2)}
+`);
+    return evidence;
+  } catch (cause) {
+    evidence.status = "FAILED";
+    evidence.failure = {
+      code: "RETAIL_EVIDENCE_FAILED",
+      stage,
+      ...cause?.code ? { os_error_code: String(cause.code) } : {},
+      diagnostic: "Direct pricing request failed; inspect preserved evidence locally"
+    };
+    evidence.ledger_counts = withLedger(output2, (ledger) => {
+      evidence.requests_used = ledger.attempts.filter((attempt) => {
+        if (attempt.source !== "direct" || !attempt.issued_confirmed) return false;
+        const { page_url: _page, ...query } = attempt.query;
+        return digestObject(query) === digestObject(request.query);
+      }).length;
+      return ledgerCounts(ledger);
+    });
+    const failurePath = `${output2}.failure.json`;
+    if (!existsSync(failurePath)) writeExclusive(failurePath, `${JSON.stringify(evidence, null, 2)}
+`);
+    const httpStatus = evidence.attempts.at(-1)?.http_status;
+    const error62 = new Error(
+      `Retail evidence failed at ${stage}${Number.isInteger(httpStatus) ? ` (HTTP ${httpStatus})` : ""}`
+    );
+    error62.cause = { code: cause.code ?? "RETAIL_REQUEST_FAILED" };
+    error62.result = evidence;
+    throw error62;
+  }
+}
 if (false) process.exit(await main());
 
 // tools/scripts/render-sku-manifest-md.mjs
 import fs7 from "node:fs";
-import path6 from "node:path";
+import path7 from "node:path";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
-var ROOT = path6.resolve(path6.dirname(fileURLToPath4(import.meta.url)), "../..");
+var ROOT = path7.resolve(path7.dirname(fileURLToPath4(import.meta.url)), "../..");
 function parseArgs(argv) {
   const args = { project: null, in: null, out: null, root: null };
   for (let i = 0; i < argv.length; i++) {
@@ -44816,15 +45191,15 @@ function parseArgs(argv) {
   return args;
 }
 function resolvePaths(args) {
-  const workspaceRoot = path6.resolve(args.root || process.cwd());
-  if (args.in && args.out) return { inPath: path6.resolve(workspaceRoot, args.in), outPath: path6.resolve(workspaceRoot, args.out), workspaceRoot };
+  const workspaceRoot = path7.resolve(args.root || process.cwd());
+  if (args.in && args.out) return { inPath: path7.resolve(workspaceRoot, args.in), outPath: path7.resolve(workspaceRoot, args.out), workspaceRoot };
   if (!args.project) {
     throw new Error("Usage: render-sku-manifest-md.mjs <project> [--root <dir>] | --in <json> --out <md>");
   }
-  const projDir = path6.join(workspaceRoot, "agent-output", args.project);
+  const projDir = path7.join(workspaceRoot, "agent-output", args.project);
   return {
     inPath: resolveContractPath(projDir, "sku-manifest.json"),
-    outPath: path6.join(projDir, "sku-manifest.md"),
+    outPath: path7.join(projDir, "sku-manifest.md"),
     workspaceRoot
   };
 }
@@ -45219,12 +45594,12 @@ function renderSkuManifestFile({ project = null, inPath: rawIn = null, outPath: 
   if (fs7.existsSync(outPath)) {
     const existing = fs7.readFileSync(outPath, "utf-8");
     if (existing === rendered) {
-      return { written: false, outPath, relativeOutPath: path6.relative(workspaceRoot, outPath), revision: json2.current_revision, rendered };
+      return { written: false, outPath, relativeOutPath: path7.relative(workspaceRoot, outPath), revision: json2.current_revision, rendered };
     }
   }
-  fs7.mkdirSync(path6.dirname(outPath), { recursive: true });
+  fs7.mkdirSync(path7.dirname(outPath), { recursive: true });
   fs7.writeFileSync(outPath, rendered, "utf-8");
-  return { written: true, outPath, relativeOutPath: path6.relative(workspaceRoot, outPath), revision: json2.current_revision, rendered };
+  return { written: true, outPath, relativeOutPath: path7.relative(workspaceRoot, outPath), revision: json2.current_revision, rendered };
 }
 function main(argv = process.argv.slice(2)) {
   try {
@@ -45633,7 +46008,7 @@ function normalizeCostRequest(rawRequest, options = {}) {
     manifestPath = resolveWorkspacePath(rawRequest.manifest_path, cwd);
     if (!options.readManifestFile && !fs8.existsSync(manifestPath)) {
       const pdir = projectDirFromPath(manifestPath);
-      if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path7.basename(manifestPath));
+      if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path8.basename(manifestPath));
     }
     const manifest = JSON.parse(
       options.readManifestFile ? Buffer.from(options.readManifestFile(manifestPath)).toString("utf8") : fs8.readFileSync(manifestPath, "utf8")
@@ -46007,7 +46382,7 @@ function bindCostRequest(rawRequest, { requestPath, cwd = process.cwd() } = {}) 
   if (digestObject(pricingRequestSnapshot(normalizeCostRequest(rawRequest, { cwd }))) !== digestObject(request_snapshot))
     throw new Error("Manifest changed during request binding");
   assertSnapshots([source, ...sourceFiles]);
-  const portable = (filename2) => path7.relative(cwd, filename2).replaceAll(path7.sep, "/");
+  const portable = (filename2) => path8.relative(cwd, filename2).replaceAll(path8.sep, "/");
   const binding = {
     schema_version: "pricing-request-binding-v1",
     request_path: portable(source.path),
@@ -46021,7 +46396,7 @@ function bindCostRequest(rawRequest, { requestPath, cwd = process.cwd() } = {}) 
       original_base64: snapshot2.bytes.toString("base64")
     }))
   };
-  const filename = path7.join(
+  const filename = path8.join(
     evidenceDirectory(normalized.output_path),
     `request-${source.sha256}-${binding.request_sha256}.json`
   );
@@ -46058,12 +46433,12 @@ function validateOriginalRequest(estimate, catalogs, options, errors) {
   const original = readSource(options.requestPath);
   snapshots.push(original);
   const rawRequest = JSON.parse(original.bytes);
-  const derivedReference = path7.join(
-    path7.dirname(rawRequest.output_path),
+  const derivedReference = path8.join(
+    path8.dirname(rawRequest.output_path),
     "pricing-evidence",
     `request-${original.sha256}-${estimate.request_sha256}.json`
   );
-  const bindingReference = options.requestBindingPath ?? (path7.isAbsolute(derivedReference) ? path7.relative(options.cwd, derivedReference).replaceAll(path7.sep, "/") : derivedReference);
+  const bindingReference = options.requestBindingPath ?? (path8.isAbsolute(derivedReference) ? path8.relative(options.cwd, derivedReference).replaceAll(path8.sep, "/") : derivedReference);
   let currentSnapshot;
   try {
     currentSnapshot = readEvidence(bindingReference);
@@ -46104,7 +46479,7 @@ function validateOriginalRequest(estimate, catalogs, options, errors) {
         throw new Error("Original manifest billing inputs changed after preflight");
     }
   }
-  const currentLedgerReference = path7.join(path7.dirname(bindingReference), "request-ledger.json");
+  const currentLedgerReference = path8.join(path8.dirname(bindingReference), "request-ledger.json");
   const currentLedgerSnapshot = readEvidence(currentLedgerReference);
   snapshots.push(currentLedgerSnapshot);
   const currentLedger = JSON.parse(currentLedgerSnapshot.bytes);
@@ -46206,7 +46581,7 @@ function loadExactEvidence(entries, options, errors) {
           throw new Error("Missing native query/call provenance");
         const raw = read(evidence.raw_path);
         snapshots.push(raw);
-        if (path7.dirname(raw.path) !== path7.dirname(snapshot2.path))
+        if (path8.dirname(raw.path) !== path8.dirname(snapshot2.path))
           throw new Error("Raw evidence escaped evidence directory");
         if (raw.sha256 !== evidence.response_sha256) throw new Error("Raw evidence SHA-256 mismatch");
         const decoded = decodePricingResponse(raw.bytes);
@@ -46214,7 +46589,7 @@ function loadExactEvidence(entries, options, errors) {
           throw new Error("Normalized result differs from original bytes");
         rows.push(...decoded);
         currentTimestamp(evidence.queried_at, options, filename, errors);
-        const ledgerSnapshot = read(path7.join(path7.dirname(entry.evidence_path), "request-ledger.json"));
+        const ledgerSnapshot = read(path8.join(path8.dirname(entry.evidence_path), "request-ledger.json"));
         snapshots.push(ledgerSnapshot);
         const ledger = JSON.parse(ledgerSnapshot.bytes);
         ledgerInfo = { path: ledgerSnapshot.path, ledger };
@@ -46678,7 +47053,7 @@ function validateEvidenceReferences(estimate, cwd) {
       }
       const catalogMeterIds = /* @__PURE__ */ new Set();
       for (const page of payload.pages) {
-        const digest = createHash3("sha256").update(String(page.raw_response ?? "")).digest("hex");
+        const digest = createHash4("sha256").update(String(page.raw_response ?? "")).digest("hex");
         if (digest !== page.response_sha256) {
           errors.push(`${label}: SHA-256 mismatch in ${entry.evidence_path}`);
         }
@@ -46935,7 +47310,7 @@ function matchManifestServiceId(resource, serviceIds) {
   return null;
 }
 function buildCompactSummary(estimate, outputPath2, cwd = process.cwd()) {
-  const relPath = outputPath2.startsWith(`${cwd}${path7.sep}`) ? path7.relative(cwd, outputPath2).replaceAll("\\", "/") : outputPath2;
+  const relPath = outputPath2.startsWith(`${cwd}${path8.sep}`) ? path8.relative(cwd, outputPath2).replaceAll("\\", "/") : outputPath2;
   if (estimate.purpose === "rate-quote")
     return [
       `RATE QUOTE ${estimate.status}`,
@@ -46968,7 +47343,7 @@ function publishEstimate(options = {}) {
     let manifestPath = resolveWorkspacePath(options.manifestPath, options.cwd);
     if (!fs8.existsSync(manifestPath)) {
       const pdir = projectDirFromPath(manifestPath);
-      if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path7.basename(manifestPath));
+      if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path8.basename(manifestPath));
     }
     resolvedOptions.manifestPath = manifestPath;
   }
@@ -46977,7 +47352,7 @@ function publishEstimate(options = {}) {
   try {
     for (const target of targets) {
       safePath(target);
-      fs8.mkdirSync(path7.dirname(target), { recursive: true });
+      fs8.mkdirSync(path8.dirname(target), { recursive: true });
       const lock = `${target}.pricing-lock`;
       locks.push(acquirePricingLock(lock));
     }
@@ -46991,7 +47366,7 @@ function recoverPublication(outputPath2, draftPath, manifestPath, options) {
   const journalPath = `${outputPath2}.publication.json`;
   if (!fs8.existsSync(journalPath)) return null;
   const journal = JSON.parse(readSnapshot(journalPath).bytes);
-  const allowed = new Set(manifestPath ? [manifestPath, path7.join(path7.dirname(manifestPath), "sku-manifest.md")] : []);
+  const allowed = new Set(manifestPath ? [manifestPath, path8.join(path8.dirname(manifestPath), "sku-manifest.md")] : []);
   if (journal.schema_version !== "pricing-publication-v1" || journal.output_path !== outputPath2 || !Array.isArray(journal.entries) || journal.entries.some((item) => !allowed.has(item.target)))
     throw new Error("Publication recovery scope differs; preserve the existing journal");
   if (fs8.existsSync(draftPath) && readSnapshot(draftPath).sha256 !== journal.draft_sha256)
@@ -47029,7 +47404,7 @@ function publishLocked(options) {
   let manifestPath = options.manifestPath ? resolveWorkspacePath(options.manifestPath, cwd) : null;
   if (manifestPath && !fs8.existsSync(manifestPath)) {
     const pdir = projectDirFromPath(manifestPath);
-    if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path7.basename(manifestPath));
+    if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path8.basename(manifestPath));
   }
   const recovered = recoverPublication(outputPath2, draftPath, manifestPath, options);
   if (recovered) return recovered;
@@ -47131,7 +47506,7 @@ function publishLocked(options) {
       const manifestStage = stage(manifestPath, `${JSON.stringify(manifest, null, 2)}
 `, manifestSnapshot);
       if (options.renderMarkdown === true) {
-        const manifestMdPath = path7.join(path7.dirname(manifestPath), "sku-manifest.md");
+        const manifestMdPath = path8.join(path8.dirname(manifestPath), "sku-manifest.md");
         {
           safePath(manifestMdPath);
           const originalMd = fs8.existsSync(manifestMdPath) ? readSnapshot(manifestMdPath) : null;
@@ -47212,16 +47587,88 @@ function publishLocked(options) {
   const summary = buildCompactSummary(estimate, outputPath2, cwd);
   return { estimate, summary };
 }
+function executePricingQueryLifecycle({
+  mode,
+  requestPath,
+  queryPath,
+  outputPath: outputPath2,
+  callId,
+  retryOf = void 0,
+  nativeCallId = void 0,
+  responsePath = void 0,
+  eventsDir = void 0,
+  cwd = process.cwd()
+}) {
+  if (!["reserve-query", "issue-query", "capture-response"].includes(mode)) {
+    throw new Error(`Unsupported pricing query lifecycle mode: ${mode}`);
+  }
+  if (!requestPath || !queryPath || !outputPath2 || !callId) {
+    throw new Error("Capture lifecycle requires --request --query --output --call-id");
+  }
+  const resolvedRequest = resolveWorkspacePath(requestPath, cwd);
+  const resolvedQuery = resolveWorkspacePath(queryPath, cwd);
+  const output2 = resolveWorkspacePath(outputPath2, cwd);
+  const raw = JSON.parse(readSnapshot(resolvedRequest, void 0, cwd).bytes);
+  const preflight = validateCostRequest(raw, { cwd });
+  if (!preflight.ok) throw new Error(`Preflight failed: ${preflight.unresolved_items.join("; ")}`);
+  const query = JSON.parse(readSnapshot(resolvedQuery, void 0, cwd).bytes);
+  if (path8.dirname(output2) !== path8.dirname(preflight.normalized.output_path))
+    throw new Error("Output must share request evidence directory");
+  const matchingLines = preflight.normalized.lines.filter(
+    (line) => normalizeQueryGroupService(line.service_name) === normalizeQueryGroupService(query.serviceName) && (!query.armRegionName || query.armRegionName === (line.billing_region ?? line.region) || query.armRegionName === "Global") && (!query.armSkuName || query.armSkuName === line.sku)
+  );
+  const expectedPriceTypes = new Set(
+    matchingLines.map((line) => line.commitment?.type === "reservation" ? "Reservation" : "Consumption")
+  );
+  if (matchingLines.length === 0 || query.currencyCode !== preflight.normalized.currency || !["Consumption", "Reservation"].includes(query.priceType) || !expectedPriceTypes.has(query.priceType))
+    throw new Error("Query must apply to the preflight request");
+  const binding = bindCostRequest(raw, { requestPath: resolvedRequest, cwd });
+  const reservation = reserveQuery({
+    output: output2,
+    query,
+    call_id: callId,
+    request_binding_path: binding.request_binding_path,
+    retry_of: retryOf,
+    remaining_requests: preflight.normalized.remaining_requests,
+    cwd
+  });
+  if (mode === "reserve-query") return reservation;
+  if (mode === "issue-query") {
+    return updateAttempt(output2, callId, { state: "issued", issued_at: (/* @__PURE__ */ new Date()).toISOString() });
+  }
+  if (eventsDir) {
+    return captureMcpResponseFromEvents({
+      output: output2,
+      query,
+      call_id: callId,
+      events_dir: eventsDir,
+      native_call_id: nativeCallId ?? null,
+      cwd
+    });
+  }
+  if (!responsePath)
+    throw new Error("capture-response requires --response actual-response-file or --events-dir events-dir");
+  if (!nativeCallId)
+    throw new Error("capture-response requires --native-call-id from the actual native invocation");
+  return captureMcpResponse({
+    output: output2,
+    query,
+    call_id: callId,
+    native_call_id: nativeCallId,
+    response_path: resolveWorkspacePath(responsePath, cwd),
+    cwd
+  });
+}
 if (false) {
   process.exit(await main());
 }
 
 // tools/scripts/derive-sku-allowlist.mjs
 import fs9 from "node:fs";
-import path8 from "node:path";
+import path9 from "node:path";
 import { fileURLToPath as fileURLToPath5 } from "node:url";
 import { globSync } from "node:fs";
-var ROOT2 = path8.resolve(path8.dirname(fileURLToPath5(import.meta.url)), "../..");
+var ROOT2 = path9.resolve(path9.dirname(fileURLToPath5(import.meta.url)), "../..");
 var SKU_PATH_SUFFIXES = [".sku.name", ".skuName", ".sku_name", ".vmSize"];
 var RESOURCE_TYPE_TO_SERVICE = {
   "Microsoft.Web/serverFarms": "App Service Plan",
@@ -47289,7 +47736,7 @@ function snapshotsEqual(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 function processProject(project, { root = ROOT2, quiet = false } = {}) {
-  const projDir = path8.join(root, "agent-output", project);
+  const projDir = path9.join(root, "agent-output", project);
   const governancePath = resolveContractPath(projDir, "04-governance-constraints.json");
   const manifestPath = resolveContractPath(projDir, "sku-manifest.json");
   if (!fs9.existsSync(governancePath)) {
@@ -47349,7 +47796,7 @@ function runDeriveSkuAllowlist({ project = null, all = false, checkOnly = false,
     const findings = [];
     for (const proj of projects) {
       const governancePath = resolveContractPath(
-        path8.join(root, "agent-output", proj),
+        path9.join(root, "agent-output", proj),
         "04-governance-constraints.json"
       );
       if (!fs9.existsSync(governancePath)) continue;
@@ -47379,10 +47826,10 @@ if (false) {
 import { spawnSync as spawnSync2 } from "node:child_process";
 import fs10 from "node:fs";
 import os4 from "node:os";
-import path9 from "node:path";
+import path10 from "node:path";
 function listBicepFiles(dir, out = []) {
   for (const entry of fs10.readdirSync(dir, { withFileTypes: true })) {
-    const full = path9.join(dir, entry.name);
+    const full = path10.join(dir, entry.name);
     if (entry.isDirectory()) listBicepFiles(full, out);
     else if (entry.isFile() && entry.name.endsWith(".bicep")) out.push(full);
   }
@@ -47414,7 +47861,7 @@ function formatBicepTree({ projectDir, workspaceRoot = null, check: check2 = fal
     const contained = resolveContainedPath(workspaceRoot, projectDir, { allowMissing: false });
     absDir = contained.realPath;
   } else {
-    absDir = path9.resolve(projectDir);
+    absDir = path10.resolve(projectDir);
   }
   if (!fs10.existsSync(absDir) || !fs10.statSync(absDir).isDirectory()) {
     return { ok: false, exitCode: 2, fileCount: 0, driftedFiles: [], message: `project directory not found: ${projectDir}` };
@@ -47430,21 +47877,21 @@ function formatBicepTree({ projectDir, workspaceRoot = null, check: check2 = fal
     };
   }
   if (check2) {
-    const tmpRoot = fs10.mkdtempSync(path9.join(os4.tmpdir(), "apex-bicep-fmt-"));
+    const tmpRoot = fs10.mkdtempSync(path10.join(os4.tmpdir(), "apex-bicep-fmt-"));
     try {
-      const snapshotDir = path9.join(tmpRoot, "snapshot");
+      const snapshotDir = path10.join(tmpRoot, "snapshot");
       fs10.cpSync(absDir, snapshotDir, { recursive: true });
-      const pattern2 = `${snapshotDir.split(path9.sep).join("/")}/**/*.bicep`;
+      const pattern2 = `${snapshotDir.split(path10.sep).join("/")}/**/*.bicep`;
       const formatted2 = runBicepFormat(pattern2, { bicepBin });
       if (formatted2.exitCode !== 0) {
         return { ok: false, exitCode: formatted2.exitCode, fileCount: files.length, driftedFiles: [], message: formatted2.error };
       }
       const driftedFiles = [];
       for (const origFile of files) {
-        const rel = path9.relative(absDir, origFile);
-        const snapFile = path9.join(snapshotDir, rel);
+        const rel = path10.relative(absDir, origFile);
+        const snapFile = path10.join(snapshotDir, rel);
         if (!fs10.existsSync(snapFile) || !fs10.readFileSync(origFile).equals(fs10.readFileSync(snapFile))) {
-          driftedFiles.push(rel.split(path9.sep).join("/"));
+          driftedFiles.push(rel.split(path10.sep).join("/"));
         }
       }
       if (driftedFiles.length > 0) {
@@ -47467,7 +47914,7 @@ function formatBicepTree({ projectDir, workspaceRoot = null, check: check2 = fal
       fs10.rmSync(tmpRoot, { recursive: true, force: true });
     }
   }
-  const pattern = `${absDir.split(path9.sep).join("/")}/**/*.bicep`;
+  const pattern = `${absDir.split(path10.sep).join("/")}/**/*.bicep`;
   const formatted = runBicepFormat(pattern, { bicepBin });
   if (formatted.exitCode !== 0) {
     return { ok: false, exitCode: formatted.exitCode, fileCount: files.length, driftedFiles: [], message: formatted.error };
@@ -47486,23 +47933,24 @@ if (false) {
 
 // tools/scripts/record-review.mjs
 import fs13 from "node:fs";
-import path12 from "node:path";
+import path13 from "node:path";
+import { createHash as createHash7, randomUUID as randomUUID3 } from "node:crypto";
 import { isDeepStrictEqual as isDeepStrictEqual2 } from "node:util";
 
 // tools/scripts/validate-challenger-findings.mjs
 import fs12 from "node:fs";
-import path11 from "node:path";
-import { createHash as createHash5 } from "node:crypto";
+import path12 from "node:path";
+import { createHash as createHash6 } from "node:crypto";
 
 // tools/scripts/_lib/review-compatibility.mjs
 import fs11 from "node:fs";
-import path10 from "node:path";
+import path11 from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { createHash as createHash4 } from "node:crypto";
+import { createHash as createHash5 } from "node:crypto";
 var GUIDANCE = ["checklists_sha", "protocol_sha", "reviewer_contract_sha", "reviewer_definition_sha"];
 var snapshot = (cache) => Object.fromEntries(GUIDANCE.map((key) => [key, cache?.[key] ?? null]));
 function reviewCompatibility(original, current, root = process.cwd()) {
-  const registry2 = path10.join(root, "tools/registry/review-contract.json");
+  const registry2 = path11.join(root, "tools/registry/review-contract.json");
   const policy = fs11.existsSync(registry2) ? JSON.parse(fs11.readFileSync(registry2, "utf8")) : null;
   if (policy && (policy.contract !== "review-v1" || !Array.isArray(policy.editorial_compatibility)))
     throw new Error("Unsupported review compatibility contract");
@@ -47512,7 +47960,7 @@ function reviewCompatibility(original, current, root = process.cwd()) {
   if (!isDeepStrictEqual(preserved(original), preserved(current))) return "unknown";
   if (!policy) return "unknown";
   const { artifact_hash: originalHash, ...provenance } = original;
-  if (createHash4("sha256").update(Object.values(provenance).join("\n---\n")).digest("hex") !== originalHash)
+  if (createHash5("sha256").update(Object.values(provenance).join("\n---\n")).digest("hex") !== originalHash)
     return "unknown";
   const matches = policy.editorial_compatibility.filter(
     (entry) => entry.classification === "editorial" && typeof entry.rationale === "string" && entry.rationale.trim() && isDeepStrictEqual(entry.from, snapshot(original)) && isDeepStrictEqual(entry.to, snapshot(current))
@@ -47524,7 +47972,7 @@ function supportingInputCompatible(inputPath, recordedSha, actualSha, root = pro
   if (typeof inputPath !== "string") return false;
   if (isPrivatePolicyReference(inputPath)) return false;
   if (inputPath.startsWith("agent-output/") && !/\.(?:py|png|svg)$/i.test(inputPath)) return false;
-  const registry2 = path10.join(root, "tools/registry/review-contract.json");
+  const registry2 = path11.join(root, "tools/registry/review-contract.json");
   if (!fs11.existsSync(registry2)) return false;
   try {
     const policy = JSON.parse(fs11.readFileSync(registry2, "utf8"));
@@ -50210,7 +50658,7 @@ function isProjectRootArtifactPath(inputPath) {
   return !parts.includes("_meta");
 }
 function mutableInputProblem(inputPath) {
-  const name = path11.basename(String(inputPath));
+  const name = path12.basename(String(inputPath));
   const isRootOnlyMutable = ROOT_ONLY_MUTABLE_INPUT_NAMES.has(name) && isProjectRootArtifactPath(inputPath);
   if (!ALWAYS_MUTABLE_INPUT_NAMES.has(name) && !isRootOnlyMutable && !name.endsWith("-decisions.json")) return null;
   return `${name} is a mutable parent-owned file that a later step must change, so a review that freezes it fails strict freshness. Remove it from supporting inputs and quote what you read from it in the review text instead (for sku-manifest.json, its current_revision).`;
@@ -50222,25 +50670,25 @@ function findingId(finding) {
       throw new Error(`Finding identity requires ${field}`);
     }
   }
-  return createHash5("sha256").update([finding.category, finding.claim, finding.artifact_section].join("|")).digest("hex").slice(0, 8);
+  return createHash6("sha256").update([finding.category, finding.claim, finding.artifact_section].join("|")).digest("hex").slice(0, 8);
 }
 function resolvePluginAsset(relative, root) {
   const pluginRoot = (process.env.APEX_PLUGIN_ROOT || process.env.PLUGIN_ROOT || "").trim();
   const candidates = [];
   if (pluginRoot) {
-    const pRoot = path11.resolve(pluginRoot);
+    const pRoot = path12.resolve(pluginRoot);
     if (relative.startsWith(".github/skills/")) {
-      candidates.push(path11.resolve(pRoot, relative.slice(".github/".length)));
+      candidates.push(path12.resolve(pRoot, relative.slice(".github/".length)));
     } else if (relative.startsWith(".github/agents/_subagents/")) {
-      candidates.push(path11.resolve(pRoot, "com.github.copilot/agents", path11.basename(relative)));
+      candidates.push(path12.resolve(pRoot, "com.github.copilot/agents", path12.basename(relative)));
     } else if (relative.startsWith("tools/scripts/")) {
-      candidates.push(path11.resolve(pRoot, "server/scripts", relative.slice("tools/scripts/".length)));
+      candidates.push(path12.resolve(pRoot, "server/scripts", relative.slice("tools/scripts/".length)));
     } else if (relative.startsWith("tools/schemas/")) {
-      candidates.push(path11.resolve(pRoot, "server/schemas", relative.slice("tools/schemas/".length)));
+      candidates.push(path12.resolve(pRoot, "server/schemas", relative.slice("tools/schemas/".length)));
     }
-    candidates.push(path11.resolve(pRoot, relative));
+    candidates.push(path12.resolve(pRoot, relative));
   }
-  candidates.push(path11.resolve(root, relative));
+  candidates.push(path12.resolve(root, relative));
   for (const candidate of candidates) {
     if (fs12.existsSync(candidate)) return candidate;
   }
@@ -50249,8 +50697,8 @@ function resolvePluginAsset(relative, root) {
 function cacheInputs(artifactPath, root = process.cwd(), reviewer) {
   const mode = reviewerMode(reviewer);
   const read = (relative) => fs12.readFileSync(resolvePluginAsset(relative, root));
-  const hash2 = (bytes) => createHash5("sha256").update(bytes).digest("hex");
-  let artifact = isPrivatePolicyReference(artifactPath) ? resolvePrivatePolicyReference(root, artifactPath) : path11.resolve(root, artifactPath);
+  const hash2 = (bytes) => createHash6("sha256").update(bytes).digest("hex");
+  let artifact = isPrivatePolicyReference(artifactPath) ? resolvePrivatePolicyReference(root, artifactPath) : path12.resolve(root, artifactPath);
   if (!fs12.existsSync(artifact)) {
     const pdir = projectDirFromPath(artifact);
     if (isLayoutV2(pdir)) {
@@ -50264,10 +50712,10 @@ function cacheInputs(artifactPath, root = process.cwd(), reviewer) {
     if (stat.isSymbolicLink()) throw new Error(`Review artifacts cannot contain symlinks: ${target}`);
     if (stat.isDirectory()) {
       for (const name of fs12.readdirSync(target).sort()) {
-        if (!ignored.has(name)) visit2(path11.join(target, name));
+        if (!ignored.has(name)) visit2(path12.join(target, name));
       }
     } else if (stat.isFile()) {
-      entries.push([path11.relative(artifact, target).split(path11.sep).join("/"), hash2(fs12.readFileSync(target))]);
+      entries.push([path12.relative(artifact, target).split(path12.sep).join("/"), hash2(fs12.readFileSync(target))]);
     } else throw new Error(`Unsupported review artifact: ${target}`);
   };
   visit2(artifact);
@@ -50305,7 +50753,7 @@ function verifyCache(file2, doc, root = process.cwd(), execution = doc.review_ex
     r.error(`${file2}: cache_inputs.model must be present only for an explicitly pinned legacy reviewer`);
   }
   const reviewer = doc.cache_inputs?.reviewer;
-  const project = execution?.project_name ?? path11.basename(projectDirFromPath(path11.resolve(root, doc.challenged_artifact)));
+  const project = execution?.project_name ?? path12.basename(projectDirFromPath(path12.resolve(root, doc.challenged_artifact)));
   for (const expectedInput of requiredPrivateReviewInputs(root, project, doc.artifact_type, doc.challenged_artifact)) {
     if (!doc.supporting_inputs?.some(
       (input2) => input2.path === expectedInput.path && input2.sha256 === expectedInput.sha256
@@ -50333,7 +50781,7 @@ function verifyCache(file2, doc, root = process.cwd(), execution = doc.review_ex
           if (!input2 || typeof input2.path !== "string" || !/^[a-f0-9]{64}$/.test(input2.sha256 || "")) {
             throw new Error("invalid supporting input record");
           }
-          const resolved = isPrivatePolicyReference(input2.path) ? resolvePrivatePolicyReference(root, input2.path, project) : path11.resolve(root, input2.path);
+          const resolved = isPrivatePolicyReference(input2.path) ? resolvePrivatePolicyReference(root, input2.path, project) : path12.resolve(root, input2.path);
           if (seen.has(resolved)) throw new Error("duplicate supporting input");
           seen.add(resolved);
           const mutable = mutableInputProblem(input2.path);
@@ -50477,27 +50925,552 @@ var ACTIVE_ARTIFACT_TYPES = /* @__PURE__ */ new Set([
 var requireEvidence = (condition, message) => {
   if (!condition) throw new Error(message);
 };
+function exactly(events, type) {
+  const matches = events.filter((event) => event.type === type);
+  requireEvidence(matches.length === 1, `Exactly one ${type} is required`);
+  return matches[0];
+}
+function parseReviewJson(content) {
+  requireEvidence(nonempty(content), "Final JSON response is empty");
+  const trimmed = content.trim();
+  try {
+    const parsed = JSON.parse(trimmed);
+    requireEvidence(object2(parsed), "Final response must be a JSON object");
+    return parsed;
+  } catch {
+  }
+  const candidates = [];
+  const fenceRegex = /```(?:json)?\s*([\s\S]*?)```/gi;
+  for (const match of trimmed.matchAll(fenceRegex)) {
+    try {
+      const parsed = JSON.parse(match[1].trim());
+      if (object2(parsed)) candidates.push(parsed);
+    } catch {
+    }
+  }
+  if (candidates.length === 0) {
+    let depth = 0;
+    let start = -1;
+    let inString = false;
+    let escaped = false;
+    for (let i = 0; i < trimmed.length; i++) {
+      const ch = trimmed[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === "\\") escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === "{") {
+        if (depth === 0) start = i;
+        depth++;
+      } else if (ch === "}" && depth > 0) {
+        depth--;
+        if (depth === 0 && start !== -1) {
+          try {
+            const parsed = JSON.parse(trimmed.slice(start, i + 1));
+            if (object2(parsed)) candidates.push(parsed);
+          } catch {
+          }
+          start = -1;
+        }
+      }
+    }
+  }
+  requireEvidence(
+    candidates.length === 1,
+    candidates.length > 1 ? "Final response must contain one unambiguous JSON review object" : "Final response must be one raw JSON object without Markdown fences or prose"
+  );
+  return candidates[0];
+}
+function normalizeReviewDoc(doc, input2, root) {
+  const entries = Array.isArray(doc.batch_results) ? doc.batch_results : [doc];
+  for (const entry of entries) {
+    if (!object2(entry)) continue;
+    if (nonempty(entry.challenged_artifact) && nonempty(input2?.artifact_path) && path13.resolve(root, entry.challenged_artifact) === path13.resolve(root, input2.artifact_path)) {
+      entry.challenged_artifact = input2.artifact_path;
+    }
+    if (object2(input2?.cache_inputs) && !Object.hasOwn(entry, "cache_inputs")) {
+      entry.cache_inputs = structuredClone(input2.cache_inputs);
+    }
+    if (Array.isArray(input2?.supporting_inputs) && !Object.hasOwn(entry, "supporting_inputs")) {
+      entry.supporting_inputs = structuredClone(input2.supporting_inputs);
+    }
+    if (!Array.isArray(entry.findings)) continue;
+    for (const finding of entry.findings) {
+      if (!object2(finding)) continue;
+      if (typeof finding.traces_to === "string") {
+        finding.traces_to = finding.traces_to.trim() ? [finding.traces_to] : [];
+      }
+      if (object2(finding.suggested_fix) && nonempty(finding.suggested_fix.artifact_path) && nonempty(input2?.artifact_path) && path13.resolve(root, finding.suggested_fix.artifact_path) === path13.resolve(root, input2.artifact_path)) {
+        finding.suggested_fix.artifact_path = input2.artifact_path;
+      }
+      if (nonempty(finding.category) && nonempty(finding.claim) && nonempty(finding.artifact_section)) {
+        finding.id = findingId(finding);
+      }
+    }
+    for (const [field, severity] of [
+      ["must_fix_count", "must_fix"],
+      ["should_fix_count", "should_fix"],
+      ["suggestion_count", "suggestion"]
+    ]) {
+      entry[field] = entry.findings.filter((finding) => object2(finding) && finding.severity === severity).length;
+    }
+  }
+}
+function parseReviewEnvelopeHeader(prompt) {
+  if (typeof prompt !== "string") return null;
+  if (prompt.startsWith("APEX_REVIEW\n")) {
+    try {
+      const parsed = JSON.parse(prompt.slice("APEX_REVIEW\n".length));
+      return object2(parsed) ? { kind: "inline", payload: parsed } : null;
+    } catch {
+      return null;
+    }
+  }
+  if (prompt.startsWith("APEX_REVIEW_FILE\n")) {
+    try {
+      const parsed = JSON.parse(prompt.slice("APEX_REVIEW_FILE\n".length));
+      return object2(parsed) ? { kind: "file", payload: parsed } : null;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+function matchesRequest(prompt, requestId) {
+  const header = parseReviewEnvelopeHeader(prompt);
+  return Boolean(header && header.payload.request_id === requestId);
+}
+function loadVerifiedReviewFileEnvelope(envelope, root) {
+  const allowedKeys = /* @__PURE__ */ new Set([
+    "request_id",
+    "project_name",
+    "step",
+    "review_depth",
+    "request_path",
+    "request_sha256",
+    "private_inputs"
+  ]);
+  for (const key of Object.keys(envelope)) {
+    requireEvidence(allowedKeys.has(key), `Unsupported APEX_REVIEW_FILE field: ${key}`);
+  }
+  requireEvidence(
+    nonempty(envelope.request_id) && nonempty(envelope.project_name) && nonempty(envelope.step) && ["default", "deep"].includes(envelope.review_depth) && nonempty(envelope.request_path) && /^[a-f0-9]{64}$/.test(envelope.request_sha256 ?? ""),
+    "APEX_REVIEW_FILE requires request_id, project_name, step, review_depth, request_path, and 64-hex request_sha256"
+  );
+  requireEvidence(
+    !path13.isAbsolute(envelope.request_path) && !envelope.request_path.includes("\\") && !envelope.request_path.split("/").some((part) => ["", ".", ".."].includes(part)),
+    "APEX_REVIEW_FILE request_path must be a normalized workspace-relative path"
+  );
+  const realRoot = fs13.realpathSync(root);
+  let cursor = realRoot;
+  for (const part of envelope.request_path.split("/")) {
+    cursor = path13.join(cursor, part);
+    const stat = fs13.lstatSync(cursor);
+    requireEvidence(!stat.isSymbolicLink(), "APEX_REVIEW_FILE request_path must not traverse symlinks");
+  }
+  requireEvidence(fs13.statSync(cursor).isFile(), "APEX_REVIEW_FILE request_path must be a regular file");
+  const rawBytes = fs13.readFileSync(cursor);
+  const actualSha = createHash7("sha256").update(rawBytes).digest("hex");
+  requireEvidence(
+    actualSha === envelope.request_sha256,
+    "APEX_REVIEW_FILE request_sha256 does not match current request file bytes"
+  );
+  const input2 = JSON.parse(rawBytes.toString("utf8"));
+  requireEvidence(object2(input2), "Saved review request file must contain one JSON object");
+  requireEvidence(
+    nonempty(input2.project_name) && cursor.startsWith(`${path13.join(realRoot, "agent-output", input2.project_name, "_meta")}${path13.sep}`),
+    "APEX_REVIEW_FILE request_path must reside under agent-output/<project_name>/_meta/"
+  );
+  requireEvidence(
+    input2.request_id === envelope.request_id && input2.project_name === envelope.project_name && input2.step === envelope.step && input2.review_depth === envelope.review_depth,
+    "APEX_REVIEW_FILE header fields differ from the saved review request"
+  );
+  requireEvidence(
+    !Object.hasOwn(input2, "private_inputs"),
+    "Saved review request must not persist literal private_inputs"
+  );
+  if (envelope.private_inputs !== void 0) {
+    input2.private_inputs = structuredClone(envelope.private_inputs);
+  }
+  return input2;
+}
+function resolveReviewer(events, requestId) {
+  const dispatches = events.filter((event) => {
+    if (event.type !== "tool.execution_start" || event.data?.toolName !== "task") return false;
+    const args = event.data.arguments;
+    return isRecordedReviewer(args?.agent_type) && matchesRequest(args.prompt, requestId);
+  });
+  if (dispatches.length === 0) {
+    const requests = events.filter(
+      (event) => event.type === "user.message" && matchesRequest(event.data?.content, requestId)
+    );
+    const starts2 = events.filter(
+      (event) => event.type === "subagent.started" && isRecordedReviewer(event.data?.agentName) && event.data?.executionMode === "sync" && event.data?.resumable === false && nonempty(event.agentId) && nonempty(event.data?.toolCallId) && requests.some((request) => request.agentId === event.agentId)
+    );
+    requireEvidence(
+      requests.length === 1 && starts2.length === 1,
+      "Request ID must identify exactly one review dispatch in --events"
+    );
+    return { workerId: starts2[0].agentId, parentId: starts2[0].data.parentId ?? "root" };
+  }
+  requireEvidence(dispatches.length === 1, "Request ID must identify exactly one review dispatch in --events");
+  const dispatch = dispatches[0];
+  const starts = events.filter(
+    (event) => event.type === "subagent.started" && event.data?.toolCallId === dispatch.data.toolCallId && event.data?.agentName === dispatch.data.arguments.agent_type && nonempty(event.agentId)
+  );
+  requireEvidence(starts.length === 1, "Review dispatch must identify exactly one worker");
+  return { workerId: starts[0].agentId, parentId: dispatch.agentId ?? "root" };
+}
+function parseEvents2(eventsPath, { allowTrailingPartial = false } = {}) {
+  requireEvidence(path13.isAbsolute(eventsPath), "--events must be an absolute native events.jsonl path");
+  const rawLines = fs13.readFileSync(eventsPath, "utf8").split(/\r?\n/);
+  const nonEmpty = rawLines.filter((line) => line.trim());
+  const events = [];
+  for (const [index, line] of nonEmpty.entries()) {
+    try {
+      const event = JSON.parse(line);
+      requireEvidence(object2(event), "not an event object");
+      events.push(event);
+    } catch (error62) {
+      if (allowTrailingPartial && index === nonEmpty.length - 1 && rawLines.at(-1)?.trim() === line.trim()) break;
+      throw new Error(`Invalid event record ${index + 1}: ${error62.message}`, { cause: error62 });
+    }
+  }
+  return events;
+}
+function hasRequestCandidate(events, requestId) {
+  const hasDispatch = events.some((event) => {
+    if (event.type !== "tool.execution_start" || event.data?.toolName !== "task") return false;
+    const args = event.data.arguments;
+    return isRecordedReviewer(args?.agent_type) && matchesRequest(args.prompt, requestId);
+  });
+  if (hasDispatch) return true;
+  const requests = events.filter(
+    (event) => event.type === "user.message" && matchesRequest(event.data?.content, requestId)
+  );
+  return requests.length > 0 && events.some(
+    (event) => event.type === "subagent.started" && isRecordedReviewer(event.data?.agentName) && event.data?.executionMode === "sync" && event.data?.resumable === false && nonempty(event.agentId) && nonempty(event.data?.toolCallId) && requests.some((request) => request.agentId === event.agentId)
+  );
+}
+function resolveEventsFromDir(eventsDir, requestId, { allowTrailingPartial = true } = {}) {
+  requireEvidence(
+    nonempty(eventsDir) && path13.isAbsolute(eventsDir) && !eventsDir.split(/[\\/]/).includes(".."),
+    "--events-dir must be a normalized absolute directory path"
+  );
+  requireEvidence(nonempty(requestId), "--events-dir requires --request-id");
+  const dirStat = fs13.lstatSync(eventsDir);
+  requireEvidence(!dirStat.isSymbolicLink() && dirStat.isDirectory(), "--events-dir must be a real directory");
+  const candidates = [];
+  const direct = path13.join(eventsDir, "events.jsonl");
+  if (fs13.existsSync(direct)) {
+    const stat = fs13.lstatSync(direct);
+    requireEvidence(!stat.isSymbolicLink(), "Symlinked events.jsonl in --events-dir is forbidden");
+    if (stat.isFile()) candidates.push(direct);
+  }
+  const entries = fs13.readdirSync(eventsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  requireEvidence(entries.length <= 2e3, "--events-dir exceeds bounded session scan limit");
+  for (const entry of entries) {
+    if (entry.name === "events.jsonl") continue;
+    const childPath = path13.join(eventsDir, entry.name);
+    const childStat = fs13.lstatSync(childPath);
+    if (childStat.isSymbolicLink()) continue;
+    if (!childStat.isDirectory()) continue;
+    const nested = path13.join(childPath, "events.jsonl");
+    try {
+      const nestedStat = fs13.lstatSync(nested);
+      requireEvidence(!nestedStat.isSymbolicLink(), "Symlinked nested events.jsonl in --events-dir is forbidden");
+      if (nestedStat.isFile()) candidates.push(nested);
+    } catch (error62) {
+      if (error62.code !== "ENOENT") throw error62;
+    }
+  }
+  const matches = [];
+  for (const candidate of candidates) {
+    const parsed = parseEvents2(candidate, { allowTrailingPartial });
+    if (hasRequestCandidate(parsed, requestId)) matches.push(candidate);
+  }
+  requireEvidence(
+    matches.length === 1,
+    matches.length > 1 ? `Ambiguous request ID ${requestId} matched multiple session logs in --events-dir` : `Request ID ${requestId} was not found in --events-dir`
+  );
+  return matches[0];
+}
+function resolveRootHookDispatch(events, call) {
+  const preStarts = events.filter(
+    (event) => event.type === "hook.start" && event.data?.hookType === "preToolUse" && (event.agentId ?? "root") === "root" && Array.isArray(event.data?.input?.toolCalls) && event.data.input.toolCalls.some((item) => item?.id === call)
+  );
+  const preStart = exactly(preStarts, "hook.start");
+  const toolCalls = preStart.data.input.toolCalls.filter((item) => item?.id === call);
+  requireEvidence(
+    toolCalls.length === 1 && nonempty(preStart.data?.hookInvocationId),
+    "Exactly one preToolUse toolCall record is required"
+  );
+  const preEnds = events.filter(
+    (event) => event.type === "hook.end" && event.data?.hookType === "preToolUse" && (event.agentId ?? "root") === "root" && event.data?.hookInvocationId === preStart.data.hookInvocationId
+  );
+  const preEnd = exactly(preEnds, "hook.end");
+  const postStarts = events.filter(
+    (event) => event.type === "hook.start" && event.data?.hookType === "postToolUse" && (event.agentId ?? "root") === "root" && event.data?.input?.toolCallId === call
+  );
+  const postStart = exactly(postStarts, "hook.start");
+  requireEvidence(nonempty(postStart.data?.hookInvocationId), "postToolUse hookInvocationId is required");
+  const postEnds = events.filter(
+    (event) => event.type === "hook.end" && event.data?.hookType === "postToolUse" && (event.agentId ?? "root") === "root" && event.data?.hookInvocationId === postStart.data.hookInvocationId
+  );
+  const postEnd = exactly(postEnds, "hook.end");
+  const callSpec = toolCalls[0];
+  requireEvidence(
+    preEnd.data?.success === true && postEnd.data?.success === true && callSpec?.name === "task" && postStart.data?.input?.toolName === "task" && isDeepStrictEqual2(postStart.data?.input?.toolArgs, callSpec.args) && postStart.data?.input?.toolResult?.resultType === "success",
+    "Root hook dispatch and completion must match one successful task invocation"
+  );
+  return {
+    args: callSpec.args,
+    dispatchEvents: [preStart, preEnd, postStart, postEnd],
+    orderedBounds: [preStart, preEnd, postStart, postEnd]
+  };
+}
+function extractReview(events, workerId, parentId, { root = process.cwd() } = {}) {
+  requireEvidence(
+    nonempty(workerId) && nonempty(parentId) && workerId !== parentId && workerId !== "root",
+    "Exact distinct worker and parent identities are required"
+  );
+  const worker = events.filter((event) => event.agentId === workerId);
+  const start = exactly(worker, "subagent.started");
+  const configured = exactly(worker, "subagent.configured");
+  const completed = exactly(worker, "subagent.completed");
+  const reviewer = start.data?.agentName;
+  const call = start.data?.toolCallId;
+  const effectiveParent = start.data?.parentId ?? (parentId === "root" && start.data?.resumable === false ? "root" : void 0);
+  const oneShotConfig = object2(configured.data) && (configured.data.multiTurn !== true || start.data?.executionMode === "sync" && start.data?.resumable === false);
+  requireEvidence(
+    nonempty(call) && isRecordedReviewer(reviewer) && start.data.executionMode === "sync" && effectiveParent === parentId && oneShotConfig && completed.data?.toolCallId === call && nonempty(completed.timestamp) && Number.isFinite(Date.parse(completed.timestamp)),
+    "Attributed one-shot configuration, identity, parent, or completion is invalid"
+  );
+  const linked = events.filter((event) => event.data?.toolCallId === call);
+  requireEvidence(
+    exactly(linked, "subagent.started") === start && exactly(linked, "subagent.completed") === completed,
+    "Dispatch must identify exactly one worker and completion"
+  );
+  const hasNativeTaskEvents = linked.some(
+    (event) => event.type === "tool.execution_start" || event.type === "tool.execution_complete"
+  );
+  let args;
+  let dispatch;
+  let finished;
+  let rootHookBounds = null;
+  let parentBoundaryEvents;
+  if (hasNativeTaskEvents || parentId !== "root") {
+    dispatch = exactly(linked, "tool.execution_start");
+    finished = exactly(linked, "tool.execution_complete");
+    args = dispatch.data.arguments;
+    requireEvidence(
+      dispatch.data.toolName === "task" && (dispatch.agentId ?? "root") === parentId && object2(args) && args.agent_type === reviewer && (!Object.hasOwn(args, "mode") || args.mode === "sync") && !["model", "reasoning_effort", "context_tier"].some((key) => Object.hasOwn(args, key)) && (finished.agentId ?? "root") === parentId && finished.data.success === true,
+      "Exactly one successful matching parent task dispatch without caller overrides is required"
+    );
+    parentBoundaryEvents = [finished];
+  } else {
+    requireEvidence(
+      start.data?.parentId === void 0 && start.data?.resumable === false,
+      "Root buffered review dispatch requires one-shot root subagent telemetry"
+    );
+    const rootHook = resolveRootHookDispatch(events, call);
+    args = rootHook.args;
+    rootHookBounds = rootHook.orderedBounds;
+    parentBoundaryEvents = rootHook.dispatchEvents;
+    requireEvidence(
+      object2(args) && args.agent_type === reviewer && (!Object.hasOwn(args, "mode") || args.mode === "sync") && !["model", "reasoning_effort", "context_tier"].some((key) => Object.hasOwn(args, key)),
+      "Exactly one successful matching parent task dispatch without caller overrides is required"
+    );
+  }
+  requireEvidence(
+    typeof args.prompt === "string" && (args.prompt.startsWith("APEX_REVIEW\n") || args.prompt.startsWith("APEX_REVIEW_FILE\n")),
+    "Task prompt must be APEX_REVIEW or APEX_REVIEW_FILE followed by one JSON object"
+  );
+  const input2 = args.prompt.startsWith("APEX_REVIEW_FILE\n") ? loadVerifiedReviewFileEnvelope(JSON.parse(args.prompt.slice("APEX_REVIEW_FILE\n".length)), root) : JSON.parse(args.prompt.slice("APEX_REVIEW\n".length));
+  requireEvidence(object2(input2), "Review input must be an object");
+  requireEvidence(
+    nonempty(input2.request_id) && nonempty(input2.step) && ["default", "deep"].includes(input2.review_depth),
+    "Review request_id, step and review_depth must be explicit"
+  );
+  const user = exactly(worker, "user.message");
+  const turns = [];
+  const turnIds = /* @__PURE__ */ new Set();
+  let active;
+  for (const event of worker) {
+    const data = event.data ?? {};
+    if (event.type === "assistant.turn_start") {
+      requireEvidence(
+        !active && nonempty(data.turnId) && !turnIds.has(data.turnId) && data.interactionId === user.data?.interactionId && data.parentToolCallId === call,
+        "Worker turns require unique linked identities without overlap"
+      );
+      turnIds.add(data.turnId);
+      active = { start: event, responses: [] };
+      turns.push(active);
+    } else if (["assistant.message", "assistant.turn_end"].includes(event.type)) {
+      requireEvidence(
+        active && data.turnId === active.start.data.turnId && (event.type === "assistant.message" ? data.parentToolCallId === void 0 || data.parentToolCallId === call : data.parentToolCallId === call) && (event.type === "assistant.message" ? data.interactionId === user.data?.interactionId : data.interactionId === void 0 || data.interactionId === user.data?.interactionId),
+        "Worker interaction lacks exact linked identity or final response"
+      );
+      if (event.type === "assistant.message") active.responses.push(event);
+      else {
+        requireEvidence(active.responses.length > 0, "Completed worker turn lacks an assistant response");
+        active.end = event;
+        active = void 0;
+      }
+    }
+  }
+  requireEvidence(turns.length > 0 && !active, "Worker interaction has missing or incomplete turns");
+  const turnStart = turns[0].start;
+  const responses = worker.filter((event) => event.type === "assistant.message");
+  const rawFinals = responses.filter(
+    (event) => !event.data?.toolRequests || Array.isArray(event.data.toolRequests) && !event.data.toolRequests.length
+  );
+  const finals = rawFinals.length > 1 ? rawFinals.filter((event) => nonempty(event.data?.content)) : rawFinals;
+  requireEvidence(finals.length === 1, "Exactly one unambiguous final assistant response is required");
+  const response = finals[0];
+  requireEvidence(
+    user.data?.content === args.prompt && nonempty(user.data.source) && nonempty(user.data.parentAgentTaskId) && nonempty(user.data.interactionId) && nonempty(user.data.turnId) && turnStart.data.turnId === user.data.turnId && responses.every(
+      (event) => event.data.toolRequests === void 0 || Array.isArray(event.data.toolRequests) && event.data.toolRequests.every((request) => object2(request))
+    ),
+    "Worker interaction lacks exact linked identity or final response"
+  );
+  const ordered = [
+    start,
+    configured,
+    user,
+    ...turns.flatMap((turn) => [turn.start, ...turn.responses, turn.end]),
+    completed
+  ];
+  const parentOrdered = rootHookBounds ? events.indexOf(rootHookBounds[0]) < events.indexOf(rootHookBounds[1]) && events.indexOf(rootHookBounds[1]) < events.indexOf(start) && events.indexOf(completed) < events.indexOf(rootHookBounds[2]) && events.indexOf(rootHookBounds[2]) < events.indexOf(rootHookBounds[3]) : events.indexOf(dispatch) < events.indexOf(finished);
+  requireEvidence(
+    ordered.every((event, index) => index === 0 || events.indexOf(ordered[index - 1]) < events.indexOf(event)) && parentOrdered && responses.at(-1) === response,
+    "Dispatch, complete worker interaction, and completion must be ordered"
+  );
+  const delegate = (name) => typeof name === "string" && /(?:^|[./_-])(task|write_agent|create_session|send_message)$/.test(name);
+  requireEvidence(
+    !events.some((event) => event.type === "subagent.started" && event.data?.parentId === workerId) && !worker.some(
+      (event) => delegate(event.data?.toolName) || event.data?.toolRequests?.some(
+        (request) => delegate(request.name ?? request.toolName ?? request.function?.name)
+      )
+    ),
+    "Nested delegation is not allowed"
+  );
+  for (const event of [...worker, ...parentBoundaryEvents]) {
+    if (event.type === "tool.execution_complete" && event !== finished) continue;
+    requireEvidence(
+      !/(?:^|[._])(?:error|failed|cancelled|aborted)$/.test(event.type) && event.data?.success !== false && !event.data?.error && !event.data?.isError && !event.data?.result?.isError && !["failed", "cancelled", "aborted", "error"].includes(event.data?.status),
+      "Review execution contains an error or failed operation"
+    );
+  }
+  const toolEvents = worker.filter(
+    (event) => ["tool.execution_start", "tool.execution_complete", "external_tool.requested", "external_tool.completed"].includes(
+      event.type
+    )
+  );
+  const recoveredReads = /* @__PURE__ */ new Set();
+  let correctedPrivateRead;
+  for (const event of toolEvents) {
+    const turn = turns.find(
+      (candidate) => events.indexOf(candidate.start) < events.indexOf(event) && events.indexOf(event) < events.indexOf(candidate.end)
+    );
+    requireEvidence(
+      turn && (event.data?.turnId === void 0 || event.data.turnId === turn.start.data.turnId) && (event.data?.interactionId === void 0 || event.data.interactionId === user.data.interactionId) && (event.data?.parentToolCallId === void 0 || event.data.parentToolCallId === call),
+      "Worker tool activity must be linked to its completed turn"
+    );
+    const external = event.type.startsWith("external_tool.");
+    const linkedTool = worker.filter((candidate) => candidate.data?.toolCallId === event.data?.toolCallId);
+    const toolStart = exactly(linkedTool, external ? "external_tool.requested" : "tool.execution_start");
+    const toolFinish = exactly(linkedTool, external ? "external_tool.completed" : "tool.execution_complete");
+    const successful = (finish) => finish.data?.success === true && !finish.data.error && !finish.data.isError && !finish.data.result?.isError;
+    let recovered = false;
+    if (!external && !successful(toolFinish)) {
+      const readPath = toolStart.data?.arguments?.path;
+      const message = toolFinish.data?.error?.message ?? toolFinish.data?.result?.message;
+      const errorCode = toolFinish.data?.error?.code ?? toolFinish.data?.result?.code;
+      const privateInput = nonempty(readPath) && path13.isAbsolute(readPath) && Array.isArray(input2.private_inputs) && input2.private_inputs.find(
+        (entry) => object2(entry) && isPrivatePolicyReference(entry.reference) && nonempty(entry.read_path) && path13.isAbsolute(entry.read_path) && readPath === path13.join(path13.dirname(path13.dirname(entry.read_path)), path13.basename(entry.read_path))
+      );
+      const privateCorrection = privateInput && (errorCode === void 0 || ["failure", "ENOENT"].includes(errorCode)) && [
+        "File not found",
+        `File not found: ${readPath}`,
+        `Path ${readPath} does not exist. Please provide a valid path.`,
+        `ENOENT: no such file or directory, open '${readPath}'`
+      ].includes(message) && (correctedPrivateRead === void 0 || correctedPrivateRead === toolFinish.data.toolCallId);
+      const retryPath = privateCorrection ? privateInput.read_path : readPath;
+      const isSearchTool = ["rg", "grep"].includes(toolStart.data?.toolName);
+      const searchScope = toolStart.data?.arguments?.paths ?? toolStart.data?.arguments?.path ?? null;
+      const validSearchScope = searchScope === null || nonempty(searchScope) || Array.isArray(searchScope) && searchScope.length > 0 && searchScope.every(nonempty);
+      const recoveredView = toolStart.data?.toolName === "view" && nonempty(readPath) && (message === "view_range out of bounds" || privateCorrection) && worker.some(
+        (retry) => retry.type === "tool.execution_start" && retry.data?.toolName === "view" && retry.data?.arguments?.path === retryPath && events.indexOf(retry) > events.indexOf(toolFinish) && worker.some(
+          (finish) => finish.type === "tool.execution_complete" && finish.data?.toolCallId === retry.data.toolCallId && successful(finish) && events.indexOf(finish) > events.indexOf(retry) && events.indexOf(finish) < events.indexOf(response)
+        )
+      );
+      const recoveredSearch = isSearchTool && validSearchScope && typeof message === "string" && /^(?:rg:\s*)?regex parse error\b/i.test(message.trim()) && worker.some(
+        (retry) => retry.type === "tool.execution_start" && ["rg", "grep"].includes(retry.data?.toolName) && isDeepStrictEqual2(retry.data?.arguments?.paths ?? retry.data?.arguments?.path ?? null, searchScope) && events.indexOf(retry) > events.indexOf(toolFinish) && worker.some(
+          (finish) => finish.type === "tool.execution_complete" && finish.data?.toolCallId === retry.data.toolCallId && successful(finish) && events.indexOf(finish) > events.indexOf(retry) && events.indexOf(finish) < events.indexOf(response)
+        )
+      );
+      recovered = Boolean(recoveredView || recoveredSearch);
+      if (recovered) {
+        recoveredReads.add(toolFinish.data.toolCallId);
+        if (privateCorrection) correctedPrivateRead = toolFinish.data.toolCallId;
+      }
+    }
+    requireEvidence(
+      nonempty(event.data?.toolCallId) && events.indexOf(turn.start) < events.indexOf(toolStart) && events.indexOf(toolStart) < events.indexOf(toolFinish) && events.indexOf(toolFinish) < events.indexOf(turn.end) && (successful(toolFinish) || recovered),
+      "Worker tool calls must complete successfully"
+    );
+  }
+  const doc = parseReviewJson(response.data?.content);
+  if (reviewer === STRUCTURED_REVIEWER && doc?.status === "FAILED") {
+    requireEvidence(nonempty(doc.stage) && nonempty(doc.error), "Reviewer execution failure requires stage and error");
+    throw new Error(`Reviewer execution failed at ${doc.stage}: ${doc.error}`);
+  }
+  requireEvidence(
+    object2(doc) && !Object.hasOwn(doc, "review_execution"),
+    "Expected raw review JSON without provenance"
+  );
+  return {
+    input: input2,
+    doc,
+    execution: {
+      reviewer,
+      worker_id: workerId,
+      parent_id: parentId,
+      tool_call_id: call,
+      completed_at: completed.timestamp,
+      request_id: input2.request_id,
+      step: input2.step,
+      review_depth: input2.review_depth,
+      project_name: input2.project_name,
+      ...recoveredReads.size ? { recovered_read_calls: [...recoveredReads] } : {}
+    }
+  };
+}
 function outputPath(root, project, output2) {
   requireEvidence(nonempty(project) && /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(project), "Invalid project_name");
   requireEvidence(nonempty(output2), "Missing output path");
   requireEvidence(!output2.split(/[\\/]/).includes(".."), "Output traversal is forbidden");
-  const resolved = path12.resolve(root, output2);
-  const projectRoot = path12.join(root, "agent-output", project);
+  const resolved = path13.resolve(root, output2);
+  const projectRoot = path13.join(root, "agent-output", project);
   requireEvidence(
-    resolved.startsWith(`${projectRoot}${path12.sep}`) && resolved.endsWith(".json"),
+    resolved.startsWith(`${projectRoot}${path13.sep}`) && resolved.endsWith(".json"),
     "Output must be JSON within agent-output/<project_name>/"
   );
-  const relative = path12.relative(root, resolved);
+  const relative = path13.relative(root, resolved);
   let current = root;
-  for (const part of relative.split(path12.sep)) {
-    current = path12.join(current, part);
+  for (const part of relative.split(path13.sep)) {
+    current = path13.join(current, part);
     try {
       requireEvidence(!fs13.lstatSync(current).isSymbolicLink(), "Output symlink escape is forbidden");
     } catch (error62) {
       if (error62.code !== "ENOENT") throw error62;
     }
   }
-  requireEvidence(fs13.statSync(path12.dirname(resolved)).isDirectory(), "Output directory must already exist");
+  requireEvidence(fs13.statSync(path13.dirname(resolved)).isDirectory(), "Output directory must already exist");
   return resolved;
 }
 function preflightReviewRequest(input2, root = process.cwd()) {
@@ -50531,9 +51504,9 @@ function preflightReviewRequest(input2, root = process.cwd()) {
     !isPrivatePolicyReference(input2.artifact_path),
     "Private policy evidence must be supporting input; the review primary remains the public summary"
   );
-  const artifact = path12.resolve(root, input2.artifact_path);
+  const artifact = path13.resolve(root, input2.artifact_path);
   requireEvidence(
-    artifact.startsWith(`${path12.resolve(root)}${path12.sep}`) && !input2.artifact_path.split(/[\\/]/).includes("..") && target !== artifact && !target.startsWith(`${artifact}${path12.sep}`),
+    artifact.startsWith(`${path13.resolve(root)}${path13.sep}`) && !input2.artifact_path.split(/[\\/]/).includes("..") && target !== artifact && !target.startsWith(`${artifact}${path13.sep}`),
     "Review artifact must remain in the workspace and output cannot be a reviewed input"
   );
   requireEvidence(!fs13.existsSync(target) || input2.overwrite === true, "Output exists without explicit overwrite:true");
@@ -50556,11 +51529,11 @@ function preflightReviewRequest(input2, root = process.cwd()) {
         "Invalid supporting input record"
       );
       const privateInput = isPrivatePolicyReference(support.path);
-      const resolved = privateInput ? resolvePrivatePolicyReference(root, support.path, input2.project_name) : path12.resolve(root, support.path);
+      const resolved = privateInput ? resolvePrivatePolicyReference(root, support.path, input2.project_name) : path13.resolve(root, support.path);
       const mutableProblem = mutableInputProblem(support.path);
       requireEvidence(!mutableProblem, mutableProblem);
       requireEvidence(
-        (privateInput || resolved.startsWith(`${path12.resolve(root)}${path12.sep}`)) && !support.path.split(/[\\/]/).includes("..") && !seen.has(resolved) && resolved !== target,
+        (privateInput || resolved.startsWith(`${path13.resolve(root)}${path13.sep}`)) && !support.path.split(/[\\/]/).includes("..") && !seen.has(resolved) && resolved !== target,
         "Supporting input must be unique, immutable and within the workspace"
       );
       seen.add(resolved);
@@ -50596,12 +51569,155 @@ function preflightReviewRequest(input2, root = process.cwd()) {
     ...privateInputs.length ? { private_inputs: privateInputs } : {}
   };
 }
+function checkReview(input2, doc, root) {
+  const { lenses, batch } = preflightReviewRequest(input2, root);
+  const expectedCache = cacheInputs(input2.artifact_path, root, input2.cache_inputs.reviewer);
+  const cacheCompat = reviewCompatibility(input2.cache_inputs, expectedCache, root);
+  requireEvidence(
+    isRecordedReviewer(input2.cache_inputs.reviewer) && input2.cache_inputs.reviewer === doc.review_execution?.reviewer && (cacheCompat === "exact" || cacheCompat === "editorial-compatible"),
+    "Dispatched cache snapshot does not match current artifact or reviewer contract bytes"
+  );
+  const entries = batch ? doc.batch_results : [doc];
+  requireEvidence(
+    Array.isArray(entries) && entries.length === lenses.length && (batch || !Object.hasOwn(doc, "batch_results")),
+    "Returned review does not match requested batch"
+  );
+  for (const [index, entry] of entries.entries()) {
+    requireEvidence(
+      object2(entry) && !Object.hasOwn(entry, "batch_results") && (!batch || !Object.hasOwn(entry, "review_execution")) && entry.challenged_artifact === input2.artifact_path && entry.artifact_type === input2.artifact_type && entry.review_focus === lenses[index].review_focus && entry.pass_number === lenses[index].pass_number && isDeepStrictEqual2(entry.cache_inputs, input2.cache_inputs) && isDeepStrictEqual2(entry.supporting_inputs, input2.supporting_inputs),
+      "Returned artifact, lens, pass, cache snapshot or supporting inputs differ from dispatch"
+    );
+    for (const key of ["request_id", "step", "review_depth", "project_name"]) {
+      requireEvidence(!Object.hasOwn(entry, key) || entry[key] === input2[key], `Returned ${key} differs from dispatch`);
+    }
+  }
+  const errors = validateReview(doc, { root, verifyCurrent: true });
+  requireEvidence(errors.length === 0, errors.join("\n"));
+}
+function hasFlushedParentCompletion(events, start) {
+  const call = start.data.toolCallId;
+  if (["tool.execution_start", "tool.execution_complete"].every(
+    (type) => events.some((event) => event.type === type && event.data?.toolCallId === call)
+  )) {
+    return true;
+  }
+  if (start.data?.parentId !== void 0) return false;
+  const postStart = events.find(
+    (event) => event.type === "hook.start" && event.data?.hookType === "postToolUse" && (event.agentId ?? "root") === "root" && event.data?.input?.toolCallId === call && nonempty(event.data?.hookInvocationId)
+  );
+  return Boolean(
+    postStart && events.some(
+      (event) => event.type === "hook.end" && event.data?.hookType === "postToolUse" && event.data?.hookInvocationId === postStart.data.hookInvocationId
+    )
+  );
+}
+function loadEventsWithFlushWait(eventsPath, workerId, { allowTrailingPartial = false } = {}) {
+  let events = parseEvents2(eventsPath, { allowTrailingPartial });
+  const start = events.find(
+    (event) => event.agentId === workerId && event.type === "subagent.started" && event.data?.executionMode === "sync" && event.data?.resumable === false && nonempty(event.data?.toolCallId)
+  );
+  const sleepBuf = new Int32Array(new SharedArrayBuffer(4));
+  const deadline = Date.now() + 25e3;
+  if (start) {
+    while ((!events.some((event) => event.agentId === workerId && event.type === "subagent.completed") || !hasFlushedParentCompletion(events, start)) && Date.now() < deadline) {
+      Atomics.wait(sleepBuf, 0, 0, 500);
+      events = parseEvents2(eventsPath, { allowTrailingPartial: true });
+    }
+  }
+  while (allowTrailingPartial && Date.now() < deadline) {
+    try {
+      return parseEvents2(eventsPath, { allowTrailingPartial: false });
+    } catch {
+      Atomics.wait(sleepBuf, 0, 0, 200);
+    }
+  }
+  return parseEvents2(eventsPath, { allowTrailingPartial: false });
+}
+function recordReview({
+  events: eventsPath,
+  eventsDir,
+  workerId,
+  parentId,
+  requestId,
+  output: output2,
+  root = process.cwd(),
+  refreshContractCache = false
+}) {
+  requireEvidence(!refreshContractCache, "Review metadata cannot be refreshed after dispatch");
+  requireEvidence(!(nonempty(eventsPath) && nonempty(eventsDir)), "Supply either --events or --events-dir, not both");
+  if (nonempty(eventsDir)) {
+    eventsPath = resolveEventsFromDir(eventsDir, requestId, { allowTrailingPartial: true });
+  }
+  requireEvidence(nonempty(eventsPath), "Explicit --events is required; newest-session discovery is not supported");
+  root = fs13.realpathSync(root);
+  const events = parseEvents2(eventsPath, { allowTrailingPartial: nonempty(eventsDir) });
+  if (requestId !== void 0) {
+    requireEvidence(nonempty(requestId), "Request ID must be nonempty");
+    const resolved = resolveReviewer(events, requestId);
+    requireEvidence(workerId === void 0 || workerId === resolved.workerId, "Worker differs from request ID");
+    requireEvidence(parentId === void 0 || parentId === resolved.parentId, "Parent differs from request ID");
+    workerId = resolved.workerId;
+    parentId = resolved.parentId;
+  }
+  requireEvidence(nonempty(workerId) && nonempty(parentId), "Supply --request-id or both --worker-id and --parent-id");
+  const ready = loadEventsWithFlushWait(eventsPath, workerId, { allowTrailingPartial: nonempty(eventsDir) });
+  if (nonempty(eventsDir)) {
+    requireEvidence(
+      resolveEventsFromDir(eventsDir, requestId, { allowTrailingPartial: false }) === eventsPath,
+      "Session log identity changed or became ambiguous while waiting for native records"
+    );
+  }
+  if (requestId !== void 0) {
+    const resolved = resolveReviewer(ready, requestId);
+    requireEvidence(
+      resolved.workerId === workerId && resolved.parentId === parentId,
+      "Review identity changed while waiting for native records"
+    );
+  }
+  const { input: input2, doc, execution } = extractReview(ready, workerId, parentId, { root });
+  requireEvidence(
+    execution.reviewer === STRUCTURED_REVIEWER,
+    "New recordings require rubber-duck; historical challenger-review-subagent receipts are read-only compatibility"
+  );
+  normalizeReviewDoc(doc, input2, root);
+  const target = outputPath(root, input2.project_name, output2);
+  requireEvidence(
+    outputPath(root, input2.project_name, input2.output_path) === target,
+    "--output must equal dispatched output_path"
+  );
+  const artifact = path13.resolve(root, input2.artifact_path);
+  requireEvidence(
+    target !== artifact && !target.startsWith(`${artifact}${path13.sep}`),
+    "Output cannot be a reviewed input"
+  );
+  const before = fs13.existsSync(target) ? fs13.readFileSync(target) : null;
+  requireEvidence(before === null || input2.overwrite === true, "Output exists without explicit overwrite:true");
+  doc.review_execution = execution;
+  checkReview(input2, doc, root);
+  const scratch = path13.join(path13.dirname(target), `.${path13.basename(target)}.${randomUUID3()}.scratch`);
+  try {
+    fs13.writeFileSync(scratch, `${JSON.stringify(doc, null, 2)}
+`, { flag: "wx" });
+    checkReview(input2, JSON.parse(fs13.readFileSync(scratch, "utf8")), root);
+    outputPath(root, input2.project_name, output2);
+    const current = fs13.existsSync(target) ? fs13.readFileSync(target) : null;
+    requireEvidence(isDeepStrictEqual2(current, before), "Output changed while recording review");
+    if (input2.overwrite) fs13.renameSync(scratch, target);
+    else {
+      fs13.linkSync(scratch, target);
+      fs13.unlinkSync(scratch);
+    }
+  } finally {
+    if (fs13.existsSync(scratch)) fs13.unlinkSync(scratch);
+  }
+  return { output: target, review_execution: execution };
+}
 if (false) {
   process.exitCode = runRecorder();
 }
 
 // tools/scripts/requirements-discovery.mjs
-import { randomUUID as randomUUID3 } from "node:crypto";
+import { randomUUID as randomUUID4 } from "node:crypto";
 var choice = (title, description, options) => ({
   type: "string",
   title,
@@ -50779,7 +51895,7 @@ function discoveryEnvelope(stage, answers, properties, message) {
     stage,
     complete: pending.length === 0,
     ...pending.length ? {
-      request_id: `requirements-${randomUUID3()}`,
+      request_id: `requirements-${randomUUID4()}`,
       request_id_source: "apex-local",
       context: {
         answers: structuredClone(answers),
@@ -51225,7 +52341,7 @@ if (false) {
 
 // tools/scripts/validate-challenge-findings-decisions.mjs
 import fs15 from "node:fs";
-import path14 from "node:path";
+import path15 from "node:path";
 import { fileURLToPath as fileURLToPath7 } from "node:url";
 
 // tools/scripts/_lib/ajv-validator.mjs
@@ -51249,20 +52365,20 @@ function loadValidator(schemaOrPath) {
 
 // tools/scripts/_lib/schema-loader.mjs
 import fs14 from "node:fs";
-import path13 from "node:path";
+import path14 from "node:path";
 import { fileURLToPath as fileURLToPath6 } from "node:url";
-var DEFAULT_SCHEMAS_DIR = path13.resolve(path13.dirname(fileURLToPath6(import.meta.url)), "../../schemas");
+var DEFAULT_SCHEMAS_DIR = path14.resolve(path14.dirname(fileURLToPath6(import.meta.url)), "../../schemas");
 function resolveSchemaPath(schemaFileName, options = {}) {
-  if (options.schemaPath) return path13.resolve(options.schemaPath);
-  if (options.schemaDir) return path13.resolve(options.schemaDir, schemaFileName);
+  if (options.schemaPath) return path14.resolve(options.schemaPath);
+  if (options.schemaDir) return path14.resolve(options.schemaDir, schemaFileName);
   const pluginRoot = (process.env.APEX_PLUGIN_ROOT || process.env.PLUGIN_ROOT || "").trim();
   if (pluginRoot) {
     for (const relDir of ["server/schemas", "tools/schemas"]) {
-      const candidate = path13.resolve(pluginRoot, relDir, schemaFileName);
+      const candidate = path14.resolve(pluginRoot, relDir, schemaFileName);
       if (fs14.existsSync(candidate)) return candidate;
     }
   }
-  return path13.resolve(DEFAULT_SCHEMAS_DIR, schemaFileName);
+  return path14.resolve(DEFAULT_SCHEMAS_DIR, schemaFileName);
 }
 function loadSchema(schemaFileName, options = {}) {
   if (options.schema && typeof options.schema === "object") {
@@ -51273,8 +52389,8 @@ function loadSchema(schemaFileName, options = {}) {
 }
 
 // tools/scripts/validate-challenge-findings-decisions.mjs
-var HERE = path14.dirname(fileURLToPath7(import.meta.url));
-var ROOT3 = path14.resolve(HERE, "../..");
+var HERE = path15.dirname(fileURLToPath7(import.meta.url));
+var ROOT3 = path15.resolve(HERE, "../..");
 function loadValidator2(options = {}) {
   return loadValidator(loadSchema("challenge-findings-decisions.schema.json", options));
 }
@@ -51283,16 +52399,16 @@ function validateFile(validate2, file2, { root = ROOT3, quiet = false } = {}) {
   try {
     data = JSON.parse(fs15.readFileSync(file2, "utf8"));
   } catch (err) {
-    if (!quiet) console.error(`\u274C ${path14.relative(root, file2)}: cannot read or parse JSON \u2014 ${err.message}`);
+    if (!quiet) console.error(`\u274C ${path15.relative(root, file2)}: cannot read or parse JSON \u2014 ${err.message}`);
     return false;
   }
   const ok = validate2(data);
   if (ok) {
-    if (!quiet) console.log(`\u2705 ${path14.relative(root, file2)}: valid`);
+    if (!quiet) console.log(`\u2705 ${path15.relative(root, file2)}: valid`);
     return true;
   }
   if (!quiet) {
-    console.error(`\u274C ${path14.relative(root, file2)}: schema violation`);
+    console.error(`\u274C ${path15.relative(root, file2)}: schema violation`);
     for (const err of validate2.errors ?? []) {
       console.error(`   - ${err.instancePath || "/"}: ${err.message}`);
     }
@@ -51307,7 +52423,7 @@ function* walkDecisionsFiles(dir) {
     return;
   }
   for (const entry of entries) {
-    const full = path14.join(dir, entry.name);
+    const full = path15.join(dir, entry.name);
     if (entry.isDirectory()) {
       yield* walkDecisionsFiles(full);
     } else if (entry.isFile() && entry.name.startsWith("challenge-findings-") && entry.name.endsWith("-decisions.json")) {
@@ -51316,14 +52432,14 @@ function* walkDecisionsFiles(dir) {
   }
 }
 function validateDecisionSidecars({ files = [], all = false, root = ROOT3, schema = null, quiet = false } = {}) {
-  const workspaceRoot = path14.resolve(root);
+  const workspaceRoot = path15.resolve(root);
   const validate2 = loadValidator2({ schema });
   const targets = [];
   if (all) {
-    const base = path14.join(workspaceRoot, "agent-output");
+    const base = path15.join(workspaceRoot, "agent-output");
     for (const f of walkDecisionsFiles(base)) targets.push(f);
   } else {
-    for (const f of files) targets.push(path14.resolve(workspaceRoot, f));
+    for (const f of files) targets.push(path15.resolve(workspaceRoot, f));
   }
   const results = targets.map((file2) => ({
     file: file2,
@@ -51341,7 +52457,7 @@ function main2(argv = process.argv.slice(2)) {
   let all = false;
   const files = [];
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--root") root = path14.resolve(argv[++i]);
+    if (argv[i] === "--root") root = path15.resolve(argv[++i]);
     else if (argv[i] === "--all") all = true;
     else files.push(argv[i]);
   }
@@ -51359,7 +52475,7 @@ if (invokedAsScript) {
 
 // tools/scripts/validate-iac-contract-consistency.mjs
 import fs16 from "node:fs";
-import path15 from "node:path";
+import path16 from "node:path";
 import { fileURLToPath as fileURLToPath8 } from "node:url";
 import { globSync as globSync2 } from "node:fs";
 
@@ -51375,7 +52491,7 @@ function createAvmTerraformReferenceRegex(flags = "gi") {
 }
 
 // tools/scripts/validate-iac-contract-consistency.mjs
-var ROOT4 = path15.resolve(path15.dirname(fileURLToPath8(import.meta.url)), "../..");
+var ROOT4 = path16.resolve(path16.dirname(fileURLToPath8(import.meta.url)), "../..");
 var AVM_BICEP_RE = createAvmBicepReferenceRegex("g");
 var AVM_TF_RE = createAvmTerraformReferenceRegex("g");
 var HEADING_RE = /^##+\s+([A-Z][a-zA-Z0-9.]+\/[a-zA-Z0-9.]+)\s*:\s*([a-z][a-z0-9-]+)\s*$/gm;
@@ -51405,12 +52521,12 @@ function defaultGlobs() {
   return ["agent-output/*/04-iac-contract.json", "agent-output/*/contracts/04-iac-contract.json"];
 }
 function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = [] } = {}) {
-  const workspaceRoot = path15.resolve(root);
+  const workspaceRoot = path16.resolve(root);
   const r2 = new Reporter("IaC Contract \u2194 Plan Consistency Validator");
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync2(pat, { cwd: workspaceRoot }).map((m) => path15.resolve(workspaceRoot, m));
+    const matched = globSync2(pat, { cwd: workspaceRoot }).map((m) => path16.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -51418,7 +52534,7 @@ function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = []
   }
   files = [...new Set(files)];
   for (const contractPath of files) {
-    const contractRel = path15.relative(workspaceRoot, contractPath);
+    const contractRel = path16.relative(workspaceRoot, contractPath);
     r2.tick();
     let contract;
     try {
@@ -51428,7 +52544,7 @@ function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = []
       continue;
     }
     const errorsBefore = r2.errors;
-    let planPath = path15.resolve(path15.dirname(contractPath), contract.plan_ref?.path ?? "");
+    let planPath = path16.resolve(path16.dirname(contractPath), contract.plan_ref?.path ?? "");
     if (!fs16.existsSync(planPath) && contract.plan_ref?.path) {
       planPath = resolveProjectFile(projectDirFromPath(contractPath), contract.plan_ref.path);
     }
@@ -51513,10 +52629,10 @@ if (false) {
 
 // tools/scripts/validate-iac-contract.mjs
 import fs17 from "node:fs";
-import path16 from "node:path";
+import path17 from "node:path";
 import { fileURLToPath as fileURLToPath9 } from "node:url";
 import { globSync as globSync3 } from "node:fs";
-var ROOT5 = path16.resolve(path16.dirname(fileURLToPath9(import.meta.url)), "../..");
+var ROOT5 = path17.resolve(path17.dirname(fileURLToPath9(import.meta.url)), "../..");
 var STAGES = ["deploy", "post-deploy", "go-live"];
 function checkUniqueLogicalNames(data, fileRel, r2) {
   const seen = /* @__PURE__ */ new Set();
@@ -51700,13 +52816,13 @@ function checkNsgRuleUniqueness(data, fileRel, r2, root = ROOT5) {
     const rules = res.inputs?.securityRules ?? res.properties?.securityRules ?? res.parameters?.securityRules;
     validateSecurityRuleNames(rules, `resources["${res.logical_name}"]`, fileRel, r2);
   }
-  const contractDir = projectDirFromPath(path16.join(root, fileRel));
+  const contractDir = projectDirFromPath(path17.join(root, fileRel));
   for (const candidateRel of [
     "04-resource-specifications.json",
     "_meta/04-resource-specifications.json",
     "_meta/scratch/04-resource-specifications.json"
   ]) {
-    const specPath = path16.join(contractDir, candidateRel);
+    const specPath = path17.join(contractDir, candidateRel);
     if (!fs17.existsSync(specPath)) continue;
     try {
       const spec = readJson(specPath);
@@ -51719,7 +52835,7 @@ function checkNsgRuleUniqueness(data, fileRel, r2, root = ROOT5) {
   }
   const planRef = data.plan_ref?.path;
   if (planRef) {
-    let planPath = path16.resolve(path16.dirname(path16.join(root, fileRel)), planRef);
+    let planPath = path17.resolve(path17.dirname(path17.join(root, fileRel)), planRef);
     if (!fs17.existsSync(planPath)) planPath = resolveProjectFile(contractDir, planRef);
     if (fs17.existsSync(planPath)) {
       const planText = fs17.readFileSync(planPath, "utf8");
@@ -51817,12 +52933,12 @@ function detectCycles(graph, fileRel, r2) {
   }
 }
 function checkRefHashes(data, fileRel, r2, root = ROOT5) {
-  const fileDir = path16.dirname(path16.join(root, fileRel));
+  const fileDir = path17.dirname(path17.join(root, fileRel));
   const pdir = projectDirFromPath(fileDir);
   for (const refKey of ["plan_ref", "l1m_ref"]) {
     const ref = data[refKey];
     if (!ref || !ref.sha256) continue;
-    let refPath = path16.resolve(fileDir, ref.path);
+    let refPath = path17.resolve(fileDir, ref.path);
     if (!fs17.existsSync(refPath)) refPath = resolveProjectFile(pdir, ref.path);
     if (!fs17.existsSync(refPath)) {
       r2.warn(fileRel, `${refKey}.path not found on disk: ${ref.path} (skipping hash check)`);
@@ -51841,7 +52957,7 @@ function defaultGlobs2() {
   return ["agent-output/*/04-iac-contract.json", "agent-output/*/contracts/04-iac-contract.json"];
 }
 function validateIacContracts({ root = ROOT5, patterns: patterns2 = [], readiness = false, stage = "deploy", schema = null } = {}) {
-  const workspaceRoot = path16.resolve(root);
+  const workspaceRoot = path17.resolve(root);
   const r2 = new Reporter("IaC Contract Validator");
   if (!STAGES.includes(stage)) {
     r2.error("--stage", `must be one of ${STAGES.join(", ")}`);
@@ -51851,7 +52967,7 @@ function validateIacContracts({ root = ROOT5, patterns: patterns2 = [], readines
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs2();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync3(pat, { cwd: workspaceRoot }).map((m) => path16.resolve(workspaceRoot, m));
+    const matched = globSync3(pat, { cwd: workspaceRoot }).map((m) => path17.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -51859,7 +52975,7 @@ function validateIacContracts({ root = ROOT5, patterns: patterns2 = [], readines
   }
   files = [...new Set(files)];
   for (const filePath of files) {
-    const fileRel = path16.relative(workspaceRoot, filePath);
+    const fileRel = path17.relative(workspaceRoot, filePath);
     r2.tick();
     let data;
     try {
@@ -51902,11 +53018,11 @@ if (false) {
 
 // tools/scripts/validate-iac-handoff.mjs
 import fs18 from "node:fs";
-import path17 from "node:path";
+import path18 from "node:path";
 import crypto4 from "node:crypto";
 import { fileURLToPath as fileURLToPath10 } from "node:url";
 import { globSync as globSync4 } from "node:fs";
-var ROOT6 = path17.resolve(path17.dirname(fileURLToPath10(import.meta.url)), "../..");
+var ROOT6 = path18.resolve(path18.dirname(fileURLToPath10(import.meta.url)), "../..");
 function assertRepositoryPath(candidate, root = ROOT6) {
   try {
     resolveContainedPath(root, candidate, { allowMissing: true });
@@ -51923,7 +53039,7 @@ function walkFiles(dir, files) {
     }
   }
   for (const entry of entries) {
-    const full = path17.join(dir, entry.name);
+    const full = path18.join(dir, entry.name);
     if (entry.isSymbolicLink()) throw new Error(`Symlinks are not valid handoff inputs: ${full}`);
     if (entry.isDirectory()) {
       if (entry.name === ".terraform" || entry.name === "node_modules" || entry.name === ".git") continue;
@@ -51950,7 +53066,7 @@ function computeTreeHash(rootDir) {
   files.sort();
   const h = crypto4.createHash("sha256");
   for (const f of files) {
-    const rel = path17.relative(rootDir, f).split(path17.sep).join("/");
+    const rel = path18.relative(rootDir, f).split(path18.sep).join("/");
     const digest = sha256File(f);
     h.update(`${rel}\0${digest}\0`);
   }
@@ -51961,7 +53077,7 @@ function checkTreeHash(data, fileRel, r2, skip, root = ROOT6) {
     r2.info(fileRel, "(--skip-tree-hash \u2014 recompute skipped)");
     return;
   }
-  const rootDir = path17.resolve(root, data.tree_hash.root);
+  const rootDir = path18.resolve(root, data.tree_hash.root);
   assertRepositoryPath(rootDir, root);
   if (!fs18.existsSync(rootDir)) {
     r2.error(fileRel, `tree_hash.root not found on disk: ${data.tree_hash.root}`);
@@ -52003,8 +53119,8 @@ function checkValidationVerdict(data, fileRel, r2) {
 function checkL1mRefHash(data, fileRel, r2, root = ROOT6) {
   const ref = data.governance_attestation?.l1m_ref;
   if (!ref || !ref.sha256) return;
-  const fileDir = path17.dirname(path17.join(root, fileRel));
-  let refPath = path17.resolve(fileDir, ref.path);
+  const fileDir = path18.dirname(path18.join(root, fileRel));
+  let refPath = path18.resolve(fileDir, ref.path);
   if (!fs18.existsSync(refPath)) refPath = resolveProjectFile(projectDirFromPath(fileDir), ref.path);
   assertRepositoryPath(refPath, root);
   if (!fs18.existsSync(refPath)) {
@@ -52025,10 +53141,10 @@ function checkL1mRefHash(data, fileRel, r2, root = ROOT6) {
 function checkEntrypointExists(data, fileRel, r2, root = ROOT6) {
   const ep = data.entrypoint?.path;
   if (!ep) return;
-  const epPath = path17.resolve(root, ep);
+  const epPath = path18.resolve(root, ep);
   assertRepositoryPath(epPath, root);
-  const relative = path17.relative(path17.resolve(root, data.tree_hash.root), epPath);
-  if (relative === ".." || relative.startsWith(`..${path17.sep}`) || path17.isAbsolute(relative)) {
+  const relative = path18.relative(path18.resolve(root, data.tree_hash.root), epPath);
+  if (relative === ".." || relative.startsWith(`..${path18.sep}`) || path18.isAbsolute(relative)) {
     r2.error(fileRel, "entrypoint.path must be inside tree_hash.root");
   }
   if (!fs18.existsSync(epPath)) {
@@ -52041,13 +53157,13 @@ function defaultGlobs3() {
   return ["agent-output/*/05-iac-handoff.json", "agent-output/*/contracts/05-iac-handoff.json"];
 }
 function validateIacHandoffs({ root = ROOT6, patterns: patterns2 = [], skipTreeHash = false, schema = null } = {}) {
-  const workspaceRoot = path17.resolve(root);
+  const workspaceRoot = path18.resolve(root);
   const r2 = new Reporter("IaC Handoff Validator");
   const validate2 = loadValidator(loadSchema("iac-handoff.schema.json", { schema }));
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs3();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync4(pat, { cwd: workspaceRoot }).map((m) => path17.resolve(workspaceRoot, m));
+    const matched = globSync4(pat, { cwd: workspaceRoot }).map((m) => path18.resolve(workspaceRoot, m));
     files = files.concat(matched);
   }
   files = [...new Set(files)];
@@ -52056,7 +53172,7 @@ function validateIacHandoffs({ root = ROOT6, patterns: patterns2 = [], skipTreeH
     return { ok: true, files: [], errors: 0, warnings: 0, reporter: r2 };
   }
   for (const filePath of files) {
-    const fileRel = path17.relative(workspaceRoot, filePath);
+    const fileRel = path18.relative(workspaceRoot, filePath);
     r2.tick();
     let data;
     try {
@@ -52093,10 +53209,10 @@ if (false) {
 
 // tools/scripts/validate-policy-property-map.mjs
 import fs19 from "node:fs";
-import path18 from "node:path";
+import path19 from "node:path";
 import { fileURLToPath as fileURLToPath11 } from "node:url";
 import { globSync as globSync5 } from "node:fs";
-var ROOT7 = path18.resolve(path18.dirname(fileURLToPath11(import.meta.url)), "../..");
+var ROOT7 = path19.resolve(path19.dirname(fileURLToPath11(import.meta.url)), "../..");
 function resolveJsonPointer(doc, pointer) {
   if (!pointer || pointer === "/") return doc;
   const parts = pointer.replace(/^#/, "").split("/").slice(1).map((part) => part.replace(/~1/g, "/").replace(/~0/g, "~"));
@@ -52146,9 +53262,9 @@ function checkUniquePolicyIds(data, fileRel, r2) {
   }
 }
 function checkDenyCoverage(data, fileRel, r2, root = ROOT7) {
-  const fileDir = path18.dirname(path18.join(root, fileRel));
+  const fileDir = path19.dirname(path19.join(root, fileRel));
   const pdir = projectDirFromPath(fileDir);
-  let sibling = path18.join(fileDir, "04-governance-constraints.json");
+  let sibling = path19.join(fileDir, "04-governance-constraints.json");
   if (!fs19.existsSync(sibling)) sibling = resolveContractPath(pdir, "04-governance-constraints.json");
   if (!fs19.existsSync(sibling)) {
     r2.info(fileRel, "(no sibling 04-governance-constraints.json \u2014 skipping Deny coverage check)");
@@ -52223,7 +53339,7 @@ function checkPolicyStatus(data, fileRel, r2) {
 function checkConstraintsRefHash(data, fileRel, r2, root = ROOT7) {
   const ref = data.constraints_ref;
   if (!ref || !ref.sha256) return;
-  const fileDir = path18.dirname(path18.join(root, fileRel));
+  const fileDir = path19.dirname(path19.join(root, fileRel));
   const pdir = projectDirFromPath(fileDir);
   let refPath = null;
   if (isPrivatePolicyReference(ref.path)) {
@@ -52233,9 +53349,9 @@ function checkConstraintsRefHash(data, fileRel, r2, root = ROOT7) {
       refPath = null;
     }
   } else {
-    refPath = path18.resolve(fileDir, ref.path);
+    refPath = path19.resolve(fileDir, ref.path);
     if (!fs19.existsSync(refPath)) refPath = resolveProjectFile(pdir, ref.path);
-    if (!fs19.existsSync(refPath)) refPath = resolveContractPath(pdir, path18.basename(ref.path));
+    if (!fs19.existsSync(refPath)) refPath = resolveContractPath(pdir, path19.basename(ref.path));
   }
   if (!refPath || !fs19.existsSync(refPath)) {
     r2.error(
@@ -52256,13 +53372,13 @@ function defaultGlobs4() {
   return ["agent-output/*/04-policy-property-map.json", "agent-output/*/contracts/04-policy-property-map.json"];
 }
 function validatePolicyPropertyMaps({ root = ROOT7, patterns: patterns2 = [], schema = null } = {}) {
-  const workspaceRoot = path18.resolve(root);
+  const workspaceRoot = path19.resolve(root);
   const r2 = new Reporter("Policy Property Map Validator (L1m)");
   const validate2 = loadValidator(loadSchema("policy-property-map.schema.json", { schema }));
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs4();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync5(pat, { cwd: workspaceRoot }).map((m) => path18.resolve(workspaceRoot, m));
+    const matched = globSync5(pat, { cwd: workspaceRoot }).map((m) => path19.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -52270,7 +53386,7 @@ function validatePolicyPropertyMaps({ root = ROOT7, patterns: patterns2 = [], sc
   }
   files = [...new Set(files)];
   for (const filePath of files) {
-    const fileRel = path18.relative(workspaceRoot, filePath);
+    const fileRel = path19.relative(workspaceRoot, filePath);
     r2.tick();
     let data;
     try {
@@ -52304,7 +53420,7 @@ if (false) {
 // tools/mcp-servers/apex-mcp/src/launch-azure-mcp.ts
 import { spawn, spawnSync as spawnSync3 } from "node:child_process";
 import fs20 from "node:fs";
-import path19 from "node:path";
+import path20 from "node:path";
 import { fileURLToPath as fileURLToPath12 } from "node:url";
 var PINNED_AZURE_MCP_VERSION = "3.0.0";
 var AZURE_MCP_READ_ONLY_NAMESPACES = [
@@ -52384,7 +53500,7 @@ function resolveAzureMcpLaunch(options = {}) {
   const startArgs = buildServerStartArgs();
   if (pluginDataDir) {
     const binName = platform === "win32" ? "azmcp.exe" : "azmcp";
-    const cachedBin = path19.join(path19.resolve(pluginDataDir), "bin", binName);
+    const cachedBin = path20.join(path20.resolve(pluginDataDir), "bin", binName);
     if (checkExists(cachedBin)) {
       const version2 = checkVersion(cachedBin);
       if (version2 === PINNED_AZURE_MCP_VERSION) {
@@ -52442,7 +53558,7 @@ function launchAzureMcp() {
   });
 }
 var isBundledIntoServer = Boolean(true);
-var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path19.resolve(process.argv[1]) === fileURLToPath12(import.meta.url);
+var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path20.resolve(process.argv[1]) === fileURLToPath12(import.meta.url);
 if (isEntrypoint) {
   launchAzureMcp();
 }
@@ -52450,7 +53566,7 @@ if (isEntrypoint) {
 // tools/mcp-servers/apex-mcp/src/python-bridge.ts
 import { spawnSync as spawnSync4 } from "node:child_process";
 import fs21 from "node:fs";
-import path20 from "node:path";
+import path21 from "node:path";
 function parsePythonVersion(output2) {
   const m = /Python\s+(\d+)\.(\d+)\.(\d+)/i.exec(output2);
   if (!m) return null;
@@ -52487,19 +53603,19 @@ function probePython() {
 }
 function resolveRecallPythonPath(pluginRoot) {
   const candidates = [
-    path20.join(pluginRoot, "server", "python"),
-    path20.join(pluginRoot, "tools", "apex-recall", "src")
+    path21.join(pluginRoot, "server", "python"),
+    path21.join(pluginRoot, "tools", "apex-recall", "src")
   ];
   for (const dir of candidates) {
-    if (fs21.existsSync(path20.join(dir, "apex_recall"))) return dir;
+    if (fs21.existsSync(path21.join(dir, "apex_recall"))) return dir;
   }
   throw new Error(`Bundled apex_recall package not found under ${pluginRoot}`);
 }
 function resolveDiscoverScript2(pluginRoot = getPluginRoot()) {
   const candidates = [
-    path20.join(pluginRoot, "server", "python", "discover.py"),
-    path20.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
-    path20.join(pluginRoot, "apex-legacy", ".github", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
+    path21.join(pluginRoot, "server", "python", "discover.py"),
+    path21.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
+    path21.join(pluginRoot, "apex-legacy", ".github", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
   ];
   for (const script of candidates) {
     if (fs21.existsSync(script)) return script;
@@ -52516,7 +53632,7 @@ function runApexRecall(args, workspaceRoot, options = {}) {
     throw new Error(probe.error || "Python 3.15+ is required for apex-recall");
   }
   const pyArgs = probe.executable === "py" ? ["-3.15", "-m", "apex_recall", ...args] : ["-m", "apex_recall", ...args];
-  const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path20.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
+  const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path21.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
   const res = spawnSync4(probe.executable, pyArgs, {
     cwd: workspaceRoot,
     env: {
@@ -52888,13 +54004,50 @@ function readCachedJson(filePath) {
   }
   return catalogCache.get(filePath);
 }
+var SERVER_VERSION = "1.1.0";
+function assertPricingPayloadPathsContained(realRoot, raw) {
+  for (const key of ["output_path", "manifest_path", "request_path"]) {
+    const val = raw[key];
+    if (typeof val === "string" && val.trim()) {
+      assertWorkspacePath(realRoot, val, { allowMissing: true });
+    }
+  }
+  const recovery = raw.recovery;
+  if (recovery && typeof recovery === "object" && !Array.isArray(recovery)) {
+    const rec = recovery;
+    for (const key of ["prior_attempt", "existing_ledger_path"]) {
+      const val = rec[key];
+      if (typeof val === "string" && val.trim()) {
+        assertWorkspacePath(realRoot, val, { allowMissing: true });
+      }
+    }
+    if (Array.isArray(rec.evidence_paths)) {
+      for (const ep of rec.evidence_paths) {
+        if (typeof ep === "string" && ep.trim()) {
+          assertWorkspacePath(realRoot, ep, { allowMissing: true });
+        }
+      }
+    }
+  }
+  const mcpFailure = raw.mcp_failure;
+  if (mcpFailure && typeof mcpFailure === "object" && !Array.isArray(mcpFailure)) {
+    const attempts = mcpFailure.attempts;
+    if (Array.isArray(attempts)) {
+      for (const att of attempts) {
+        if (att && typeof att === "object" && typeof att.evidence_path === "string") {
+          assertWorkspacePath(realRoot, att.evidence_path);
+        }
+      }
+    }
+  }
+}
 function createApexMcpServer() {
   if (!process.env.APEX_PLUGIN_ROOT) {
     process.env.APEX_PLUGIN_ROOT = getPluginRoot();
   }
   const server = new McpServer({
     name: "apex-mcp",
-    version: "1.0.1"
+    version: SERVER_VERSION
   });
   server.registerTool(
     "apex_session",
@@ -52929,19 +54082,39 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_review",
     {
-      description: "Compute review cache_inputs metadata, preflight review requests, and validate challenger findings sidecars and decision sidecars in-process against an explicit workspace.",
+      description: "Compute review cache_inputs metadata, preflight review requests, record rubber-duck review results from Copilot session events.jsonl, and validate challenger findings sidecars and decision sidecars in-process against an explicit workspace.",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target workspace."),
-        action: external_exports.enum(["metadata", "preflight", "validate", "validate_decisions"]),
+        action: external_exports.enum(["metadata", "preflight", "record", "validate", "validate_decisions"]),
         targetPath: external_exports.string().optional().describe("Workspace-relative or contained absolute file path."),
+        outputPath: external_exports.string().optional().describe("Workspace-relative or contained absolute findings JSON output path for action='record'."),
+        requestId: external_exports.string().optional().describe("Dispatched review request_id for action='record'."),
+        eventsDir: external_exports.string().optional().describe("Copilot session-state directory for action='record' (defaults to ~/.copilot/session-state when neither eventsPath nor eventsDir is set)."),
+        eventsPath: external_exports.string().optional().describe("Explicit events.jsonl file path for action='record' (mutually exclusive with eventsDir)."),
+        workerId: external_exports.string().optional().describe("Optional explicit worker toolCallId for action='record'."),
+        parentId: external_exports.string().optional().describe("Optional explicit parentId for action='record'."),
         supportingInputs: external_exports.array(external_exports.string()).optional().describe("Optional supporting input paths to hash for action='metadata'."),
         reviewer: external_exports.string().optional().describe("Reviewer identity for action='metadata' (defaults to 'rubber-duck')."),
         payload: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Inline JSON payload for preflight or validate."),
         verifyCurrent: external_exports.boolean().optional().describe("Enable strict cache/freshness verification.")
       }),
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true }
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false }
     },
-    async ({ workspace, action, targetPath, supportingInputs = [], reviewer, payload, verifyCurrent = false }) => {
+    async ({
+      workspace,
+      action,
+      targetPath,
+      outputPath: outputPath2,
+      requestId,
+      eventsDir,
+      eventsPath,
+      workerId,
+      parentId,
+      supportingInputs = [],
+      reviewer,
+      payload,
+      verifyCurrent = false
+    }) => {
       const realRoot = assertWorkspaceRoot(workspace);
       if (action === "metadata") {
         if (!targetPath) return jsonResult({ ok: false, error: "targetPath is required for metadata" }, true);
@@ -52951,7 +54124,7 @@ function createApexMcpServer() {
         const supporting_inputs = supportingInputs.map((p) => {
           if (isPrivatePolicyReference(p)) {
             const privFile = resolvePrivatePolicyReference(realRoot, p);
-            const sha2562 = createHash6("sha256").update(fs22.readFileSync(privFile)).digest("hex");
+            const sha2562 = createHash8("sha256").update(fs22.readFileSync(privFile)).digest("hex");
             return { path: p, sha256: sha2562 };
           }
           const sup = assertWorkspacePath(realRoot, p);
@@ -52964,6 +54137,27 @@ function createApexMcpServer() {
         if (!input2) return jsonResult({ ok: false, error: "payload or targetPath is required for preflight" }, true);
         const result2 = preflightReviewRequest(input2, realRoot);
         return jsonResult({ ok: true, result: result2 });
+      }
+      if (action === "record") {
+        const outTarget = outputPath2 || targetPath;
+        if (!outTarget) return jsonResult({ ok: false, error: "outputPath (or targetPath) is required for record" }, true);
+        if (eventsPath && eventsDir) {
+          return jsonResult({ ok: false, error: "Supply either eventsPath or eventsDir, not both" }, true);
+        }
+        const resolvedEventsDir = !eventsPath ? eventsDir ?? path22.join(os5.homedir(), ".copilot", "session-state") : void 0;
+        if (resolvedEventsDir && !requestId) {
+          return jsonResult({ ok: false, error: "requestId is required when recording from eventsDir" }, true);
+        }
+        const containedOut = assertWorkspacePath(realRoot, outTarget, { allowMissing: true });
+        const recorded = recordReview({
+          ...eventsPath ? { events: eventsPath } : { eventsDir: resolvedEventsDir },
+          ...requestId ? { requestId } : {},
+          ...workerId ? { workerId } : {},
+          ...parentId ? { parentId } : {},
+          output: containedOut.relativePosix,
+          root: realRoot
+        });
+        return jsonResult({ ok: true, output: containedOut.relativePosix, review_execution: recorded.review_execution });
       }
       if (action === "validate") {
         const doc = payload ?? (targetPath ? JSON.parse(fs22.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
@@ -53006,12 +54200,15 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_cost",
     {
-      description: "Preflight cost requests, capture native pricing responses (from a response file or Copilot session events.jsonl), publish/validate cost estimates, render sku-manifest.md, or derive SKU allowlist projections in-process.",
+      description: "Preflight cost requests, reserve/issue/capture native pricing queries, execute constrained Retail API fallback fetches, publish/validate cost estimates, render sku-manifest.md, or derive SKU allowlist projections in-process.",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target workspace."),
         action: external_exports.enum([
           "preflight",
+          "reserve_query",
+          "issue_query",
           "capture_response",
+          "fetch_fallback",
           "publish",
           "validate_estimate",
           "render_sku_manifest",
@@ -53022,9 +54219,11 @@ function createApexMcpServer() {
         requestPath: external_exports.string().optional(),
         queryPath: external_exports.string().optional(),
         callId: external_exports.string().optional(),
+        retryOf: external_exports.string().optional(),
         nativeCallId: external_exports.string().optional(),
         responsePath: external_exports.string().optional(),
         eventsDir: external_exports.string().optional(),
+        retryTransient: external_exports.boolean().optional(),
         draftPath: external_exports.string().optional(),
         outputPath: external_exports.string().optional(),
         manifestPath: external_exports.string().optional(),
@@ -53041,9 +54240,11 @@ function createApexMcpServer() {
       requestPath,
       queryPath,
       callId,
+      retryOf,
       nativeCallId,
       responsePath,
       eventsDir,
+      retryTransient = false,
       draftPath,
       outputPath: outputPath2,
       manifestPath,
@@ -53057,9 +54258,60 @@ function createApexMcpServer() {
         if (!reqTarget) return jsonResult({ ok: false, error: "requestPath or targetPath is required for preflight" }, true);
         const contained2 = assertWorkspacePath(realRoot, reqTarget);
         const raw = JSON.parse(fs22.readFileSync(contained2.realPath, "utf8"));
+        assertPricingPayloadPathsContained(realRoot, raw);
         const result2 = validateCostRequest(raw, { cwd: realRoot });
         const binding = result2.ok ? bindCostRequest(raw, { requestPath: contained2.realPath, cwd: realRoot }) : null;
         return jsonResult(binding ? { ...result2, ...binding } : result2, !result2.ok);
+      }
+      if (action === "reserve_query" || action === "issue_query") {
+        if (!requestPath || !queryPath || !outputPath2 || !callId) {
+          return jsonResult(
+            { ok: false, error: `requestPath, queryPath, outputPath, and callId are required for ${action}` },
+            true
+          );
+        }
+        const containedReq = assertWorkspacePath(realRoot, requestPath);
+        const containedQuery = assertWorkspacePath(realRoot, queryPath);
+        const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
+        const raw = JSON.parse(fs22.readFileSync(containedReq.realPath, "utf8"));
+        assertPricingPayloadPathsContained(realRoot, raw);
+        const res = executePricingQueryLifecycle({
+          mode: action === "reserve_query" ? "reserve-query" : "issue-query",
+          requestPath: containedReq.realPath,
+          queryPath: containedQuery.realPath,
+          outputPath: containedOut.realPath,
+          callId,
+          ...retryOf ? { retryOf } : {},
+          cwd: realRoot
+        });
+        return jsonResult({ ok: true, attempt: res });
+      }
+      if (action === "fetch_fallback") {
+        if (!requestPath || !outputPath2) {
+          return jsonResult({ ok: false, error: "requestPath and outputPath are required for fetch_fallback" }, true);
+        }
+        const containedReq = assertWorkspacePath(realRoot, requestPath);
+        const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
+        const raw = JSON.parse(fs22.readFileSync(containedReq.realPath, "utf8"));
+        assertPricingPayloadPathsContained(realRoot, raw);
+        try {
+          const evidence = await fetchRetailEvidence(raw, fetch, {
+            outputPath: containedOut.realPath,
+            retryTransient,
+            cwd: realRoot
+          });
+          return jsonResult({ ok: evidence.status === "COMPLETE", evidence }, evidence.status !== "COMPLETE");
+        } catch (err) {
+          const errorObj = err;
+          return jsonResult(
+            {
+              ok: false,
+              error: errorObj.message,
+              ...errorObj.result ? { failure: errorObj.result } : {}
+            },
+            true
+          );
+        }
       }
       if (action === "capture_response") {
         if (!queryPath || !outputPath2 || !callId) {
@@ -53071,7 +54323,7 @@ function createApexMcpServer() {
         if (responsePath && !resolvedNativeCallId) {
           try {
             const extracted = extractPricingResponseFromEvents({
-              eventsDir: eventsDir ?? path21.join(os5.homedir(), ".copilot", "session-state"),
+              eventsDir: eventsDir ?? path22.join(os5.homedir(), ".copilot", "session-state"),
               query
             });
             resolvedNativeCallId = extracted.native_call_id;
@@ -53089,7 +54341,7 @@ function createApexMcpServer() {
           output: outAbs,
           query,
           call_id: callId,
-          events_dir: eventsDir ?? path21.join(os5.homedir(), ".copilot", "session-state"),
+          events_dir: eventsDir ?? path22.join(os5.homedir(), ".copilot", "session-state"),
           native_call_id: nativeCallId ?? null,
           cwd: realRoot
         });
@@ -53208,12 +54460,12 @@ function createApexMcpServer() {
       if (action === "workflow_graph") {
         const filePath2 = resolveWorkflowGraphFile();
         const graph = readCachedJson(filePath2);
-        return jsonResult({ ok: true, source: path21.basename(filePath2), graph });
+        return jsonResult({ ok: true, source: path22.basename(filePath2), graph });
       }
       if (action === "deprecations_check") {
         const filePath2 = resolveDataFile("azure-deprecations.json");
         const data = readCachedJson(filePath2);
-        if (!query) return jsonResult({ ok: true, source: path21.basename(filePath2), data });
+        if (!query) return jsonResult({ ok: true, source: path22.basename(filePath2), data });
         const q2 = query.toLowerCase();
         const entries = Array.isArray(data) ? data : Array.isArray(data.deprecations) ? data.deprecations : Object.entries(data);
         const matches2 = entries.filter((item) => JSON.stringify(item).toLowerCase().includes(q2)).slice(0, limit);
@@ -53223,7 +54475,7 @@ function createApexMcpServer() {
       const index = readCachedJson(filePath);
       if (!query) {
         const keys = Object.keys(index);
-        return jsonResult({ ok: true, source: path21.basename(filePath), topLevelKeys: keys });
+        return jsonResult({ ok: true, source: path22.basename(filePath), topLevelKeys: keys });
       }
       const q = query.toLowerCase();
       const rawEntries = Array.isArray(index.modules) ? index.modules : Object.entries(index).map(([k, v]) => ({ key: k, value: v }));
@@ -53278,6 +54530,7 @@ function createApexMcpServer() {
       const nodeMeetsMin = nodeParts[0] > 26 || nodeParts[0] === 26 && (nodeParts[1] > 13 || nodeParts[1] === 13 && nodeParts[2] >= 1);
       const payload = {
         ok: nodeMeetsMin && python.meetsMinimum && python.fts5Available,
+        pluginVersion: SERVER_VERSION,
         platform: process.platform,
         arch: process.arch,
         wsl2: isWsl2(),
