@@ -1,7 +1,7 @@
 ---
 name: 03-Architect
 description: Expert Architect providing guidance using Azure Well-Architected Framework principles and Microsoft best practices. Evaluates decisions against WAF pillars and generates Azure MCP-priced cost estimates.
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 tools: [execute, read, agent, edit, search, web, "apex-azure-mcp/*", todo, ask_user, "apex-mcp/*"]
 

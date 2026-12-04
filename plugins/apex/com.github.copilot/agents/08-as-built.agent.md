@@ -1,7 +1,7 @@
 ---
 name: 08-As-Built
 description: "Generate evidence-led as-built documentation, deployed SKU drift and cost estimates in VS Code Copilot. Query actual state; preserve planned decisions and report gaps without repairing infrastructure."
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 tools: [execute, read, agent, edit, search, web, "apex-azure-mcp/*", todo, ask_user, "apex-mcp/*"]
 

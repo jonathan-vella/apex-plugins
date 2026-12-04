@@ -1,7 +1,7 @@
 ---
 name: 04-Design
 description: "Step 3 — Design Artifacts. Generates code-based Python architecture diagrams and Architecture Decision Records for approved Azure designs. Optional step before governance and IaC planning."
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 tools: [execute, read, agent, edit, search, web, todo, ask_user, "apex-mcp/*"]
 
