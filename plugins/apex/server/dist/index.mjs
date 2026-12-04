@@ -52367,7 +52367,11 @@ function loadValidator(schemaOrPath) {
 import fs14 from "node:fs";
 import path14 from "node:path";
 import { fileURLToPath as fileURLToPath6 } from "node:url";
-var DEFAULT_SCHEMAS_DIR = path14.resolve(path14.dirname(fileURLToPath6(import.meta.url)), "../../schemas");
+var HERE = path14.dirname(fileURLToPath6(import.meta.url));
+var DEFAULT_SCHEMAS_DIRS = [
+  path14.resolve(HERE, "../schemas"),
+  path14.resolve(HERE, "../../schemas")
+];
 function resolveSchemaPath(schemaFileName, options = {}) {
   if (options.schemaPath) return path14.resolve(options.schemaPath);
   if (options.schemaDir) return path14.resolve(options.schemaDir, schemaFileName);
@@ -52378,7 +52382,11 @@ function resolveSchemaPath(schemaFileName, options = {}) {
       if (fs14.existsSync(candidate)) return candidate;
     }
   }
-  return path14.resolve(DEFAULT_SCHEMAS_DIR, schemaFileName);
+  for (const dir of DEFAULT_SCHEMAS_DIRS) {
+    const candidate = path14.resolve(dir, schemaFileName);
+    if (fs14.existsSync(candidate)) return candidate;
+  }
+  return path14.resolve(DEFAULT_SCHEMAS_DIRS[1], schemaFileName);
 }
 function loadSchema(schemaFileName, options = {}) {
   if (options.schema && typeof options.schema === "object") {
@@ -52389,8 +52397,8 @@ function loadSchema(schemaFileName, options = {}) {
 }
 
 // tools/scripts/validate-challenge-findings-decisions.mjs
-var HERE = path15.dirname(fileURLToPath7(import.meta.url));
-var ROOT3 = path15.resolve(HERE, "../..");
+var HERE2 = path15.dirname(fileURLToPath7(import.meta.url));
+var ROOT3 = path15.resolve(HERE2, "../..");
 function loadValidator2(options = {}) {
   return loadValidator(loadSchema("challenge-findings-decisions.schema.json", options));
 }

@@ -8291,7 +8291,11 @@ function projectRelativeEvidencePath(projectRoot, reference, workspaceRoot = pat
 import fs3 from "node:fs";
 import path2 from "node:path";
 import { fileURLToPath } from "node:url";
-var DEFAULT_SCHEMAS_DIR = path2.resolve(path2.dirname(fileURLToPath(import.meta.url)), "../../schemas");
+var HERE = path2.dirname(fileURLToPath(import.meta.url));
+var DEFAULT_SCHEMAS_DIRS = [
+  path2.resolve(HERE, "../schemas"),
+  path2.resolve(HERE, "../../schemas")
+];
 function resolveSchemaPath(schemaFileName, options = {}) {
   if (options.schemaPath) return path2.resolve(options.schemaPath);
   if (options.schemaDir) return path2.resolve(options.schemaDir, schemaFileName);
@@ -8302,7 +8306,11 @@ function resolveSchemaPath(schemaFileName, options = {}) {
       if (fs3.existsSync(candidate)) return candidate;
     }
   }
-  return path2.resolve(DEFAULT_SCHEMAS_DIR, schemaFileName);
+  for (const dir of DEFAULT_SCHEMAS_DIRS) {
+    const candidate = path2.resolve(dir, schemaFileName);
+    if (fs3.existsSync(candidate)) return candidate;
+  }
+  return path2.resolve(DEFAULT_SCHEMAS_DIRS[1], schemaFileName);
 }
 function loadSchema(schemaFileName, options = {}) {
   if (options.schema && typeof options.schema === "object") {
@@ -13254,8 +13262,8 @@ var invokedAsScript = !globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && pat
 if (invokedAsScript) process.exit(runAssessmentCostCli());
 
 // tools/scripts/assessment-action-register.mjs
-var HERE = path8.dirname(fileURLToPath7(import.meta.url));
-var SCHEMA2 = path8.resolve(HERE, "../schemas/assessment-action-register.schema.json");
+var HERE2 = path8.dirname(fileURLToPath7(import.meta.url));
+var SCHEMA2 = path8.resolve(HERE2, "../schemas/assessment-action-register.schema.json");
 var validateShape = loadValidator(SCHEMA2);
 var DAY2 = 864e5;
 var ACTION_REGISTER_VERSION = "action-register-v1";
@@ -13384,13 +13392,13 @@ function safeEvidenceUrl(value) {
   return url.href;
 }
 function toolHashes() {
-  return Object.fromEntries(TOOL_FILES.map((file) => [file, digest(fs8.readFileSync(path8.resolve(HERE, file)))]));
+  return Object.fromEntries(TOOL_FILES.map((file) => [file, digest(fs8.readFileSync(path8.resolve(HERE2, file)))]));
 }
 function resolveToolSnapshotPolicy(recorded) {
   if (isDeepStrictEqual2(recorded, toolHashes())) {
     return { compatible: true, readbackMode: "compact" };
   }
-  const registryPath = path8.resolve(HERE, "../registry/register-tool-compatibility.json");
+  const registryPath = path8.resolve(HERE2, "../registry/register-tool-compatibility.json");
   if (!fs8.existsSync(registryPath)) return { compatible: false, readbackMode: null };
   const policy = readJson(registryPath);
   if (policy?.contract !== "register-tool-compatibility-v1" || !Array.isArray(policy.compatible_tool_snapshots)) {
@@ -13893,7 +13901,7 @@ function python(operation, root, input, asOf, payload, { staged = false, require
   const result = spawnSync(
     "python3",
     [
-      path8.join(HERE, "render-assessment-action-register.py"),
+      path8.join(HERE2, "render-assessment-action-register.py"),
       operation,
       "--root",
       root,

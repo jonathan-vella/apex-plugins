@@ -8261,7 +8261,11 @@ function projectRelativeEvidencePath(projectRoot, reference, workspaceRoot = pat
 import fs3 from "node:fs";
 import path2 from "node:path";
 import { fileURLToPath } from "node:url";
-var DEFAULT_SCHEMAS_DIR = path2.resolve(path2.dirname(fileURLToPath(import.meta.url)), "../../schemas");
+var HERE = path2.dirname(fileURLToPath(import.meta.url));
+var DEFAULT_SCHEMAS_DIRS = [
+  path2.resolve(HERE, "../schemas"),
+  path2.resolve(HERE, "../../schemas")
+];
 function resolveSchemaPath(schemaFileName, options = {}) {
   if (options.schemaPath) return path2.resolve(options.schemaPath);
   if (options.schemaDir) return path2.resolve(options.schemaDir, schemaFileName);
@@ -8272,7 +8276,11 @@ function resolveSchemaPath(schemaFileName, options = {}) {
       if (fs3.existsSync(candidate)) return candidate;
     }
   }
-  return path2.resolve(DEFAULT_SCHEMAS_DIR, schemaFileName);
+  for (const dir of DEFAULT_SCHEMAS_DIRS) {
+    const candidate = path2.resolve(dir, schemaFileName);
+    if (fs3.existsSync(candidate)) return candidate;
+  }
+  return path2.resolve(DEFAULT_SCHEMAS_DIRS[1], schemaFileName);
 }
 function loadSchema(schemaFileName, options = {}) {
   if (options.schema && typeof options.schema === "object") {
