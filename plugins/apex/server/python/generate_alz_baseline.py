@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import io
+import os
 import json
 import re
 import sys
@@ -33,7 +34,7 @@ BASELINE_KIND = "alz-corp-default"
 # Synthetic id: the baseline describes a policy set, not a real subscription.
 SYNTHETIC_SUBSCRIPTION_ID = "00000000-0000-0000-0000-00000000a1c0"
 DEFAULT_LOCATION = "swedencentral"
-DEFAULT_OUT = Path(".github/data/alz-corp-policy-baseline.json.gz")
+DEFAULT_OUT = Path(os.environ.get("APEX_DATA_DIR", ".github/data")) / "alz-corp-policy-baseline.json.gz"
 
 # Archetypes a subscription under the Corp management group inherits, outermost first.
 ARCHETYPES: tuple[tuple[str, str], ...] = (

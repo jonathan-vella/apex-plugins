@@ -43349,8 +43349,8 @@ function resolveDataFile(fileName) {
   const pluginRoot = getPluginRoot();
   const candidates = [
     path2.join(pluginRoot, "server", "data", fileName),
-    path2.join(pluginRoot, ".github", "data", fileName),
-    path2.join(pluginRoot, "apex-legacy", ".github", "data", fileName)
+    path2.join(pluginRoot, "plugins", "apex", "server", "data", fileName),
+    path2.join(pluginRoot, ".github", "data", fileName)
   ];
   for (const c of candidates) {
     if (fs2.existsSync(c)) return c;
@@ -43362,8 +43362,8 @@ function resolveWorkflowGraphFile() {
   const candidates = [
     path2.join(pluginRoot, "server", "data", "workflow-graph.json"),
     path2.join(pluginRoot, "skills", "apex-workflow-engine", "templates", "workflow-graph.json"),
-    path2.join(pluginRoot, ".github", "skills", "apex-workflow-engine", "templates", "workflow-graph.json"),
-    path2.join(pluginRoot, "apex-legacy", ".github", "skills", "apex-workflow-engine", "templates", "workflow-graph.json")
+    path2.join(pluginRoot, "plugins", "apex", "skills", "apex-workflow-engine", "templates", "workflow-graph.json"),
+    path2.join(pluginRoot, ".github", "skills", "apex-workflow-engine", "templates", "workflow-graph.json")
   ];
   for (const c of candidates) {
     if (fs2.existsSync(c)) return c;
@@ -53615,7 +53615,7 @@ function resolveDiscoverScript2(pluginRoot = getPluginRoot()) {
   const candidates = [
     path21.join(pluginRoot, "server", "python", "discover.py"),
     path21.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
-    path21.join(pluginRoot, "apex-legacy", ".github", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
+    path21.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
   ];
   for (const script of candidates) {
     if (fs21.existsSync(script)) return script;
