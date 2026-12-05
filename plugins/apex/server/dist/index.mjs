@@ -3261,8 +3261,8 @@ var require_utils2 = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path23) {
-      let input2 = path23;
+    function removeDotSegments(path25) {
+      let input2 = path25;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3336,11 +3336,11 @@ var require_utils2 = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path23) {
-      if (path23 === "" || path23[0] === "/") {
-        return removeDotSegments(path23);
+    function removeDotSegmentsRelative(path25) {
+      if (path25 === "" || path25[0] === "/") {
+        return removeDotSegments(path25);
       }
-      const segments = path23.split("/");
+      const segments = path25.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3703,8 +3703,8 @@ var require_schemes2 = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path23 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path23 && path23 !== "/" ? path23 : void 0;
+        const path25 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path25 && path25 !== "/" ? path25 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -8065,12 +8065,12 @@ var require_dist2 = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats3(ajv, list, fs23, exportName) {
+    function addFormats3(ajv, list, fs25, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs23[f]);
+        ajv.addFormat(f, fs25[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -8952,10 +8952,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path23) {
-  if (!path23)
+function getElementAtPath(obj, path25) {
+  if (!path25)
     return obj;
-  return path23.reduce((acc, key) => acc?.[key], obj);
+  return path25.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -9295,11 +9295,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path23, issues) {
+function prefixIssues(path25, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path23);
+    iss.path.unshift(path25);
     return iss;
   });
 }
@@ -9761,16 +9761,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path23 = []) => {
+  const processError = (error63, path25 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path23, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path25, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path23, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path23, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
       } else {
-        const fullpath = [...path23, ...issue2.path];
+        const fullpath = [...path25, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -9809,17 +9809,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path23 = []) => {
+  const processError = (error63, path25 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path23, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path25, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path23, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path23, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
       } else {
-        const fullpath = [...path23, ...issue2.path];
+        const fullpath = [...path25, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -9858,8 +9858,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path23 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path23) {
+  const path25 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path25) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -26997,13 +26997,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path23 = ref.slice(1).split("/").filter(Boolean);
-  if (path23.length === 0) {
+  const path25 = ref.slice(1).split("/").filter(Boolean);
+  if (path25.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path23[0] === defsKey) {
-    const key = path23[1] === void 0 ? void 0 : decodeJSONPointerSegment(path23[1]);
+  if (path25[0] === defsKey) {
+    const key = path25[1] === void 0 ? void 0 : decodeJSONPointerSegment(path25[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -31431,9 +31431,9 @@ var rev2026Codec = {
     });
     const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(meta3);
     if (!parsed.success) for (const issue2 of parsed.error.issues) {
-      const path23 = issue2.path.map(String);
-      const key = path23.length > 0 ? path23.join(".") : "_meta";
-      if (path23.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
+      const path25 = issue2.path.map(String);
+      const key = path25.length > 0 ? path25.join(".") : "_meta";
+      if (path25.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
       issues.push({
         key,
         problem: issue2.message
@@ -31760,17 +31760,17 @@ function scanXMcpHeaderDeclarations(inputSchema) {
   const declarations = [];
   const seenLower = /* @__PURE__ */ new Map();
   let numberFault;
-  const visit2 = (node2, path23, reachable) => {
+  const visit2 = (node2, path25, reachable) => {
     if (node2 === null || typeof node2 !== "object") return void 0;
     const schema = node2;
     if (X_MCP_HEADER_KEY in schema) {
-      if (!reachable || path23.length === 0) return `${pathName(path23)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
+      if (!reachable || path25.length === 0) return `${pathName(path25)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
       const raw = schema[X_MCP_HEADER_KEY];
-      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path23)}: x-mcp-header MUST be a non-empty string`;
-      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path23)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
+      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path25)}: x-mcp-header MUST be a non-empty string`;
+      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path25)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
       const type = typeof schema.type === "string" ? schema.type : void 0;
       if (type === void 0 || !PERMITTED_X_MCP_HEADER_TYPES.has(type)) {
-        const fault$1 = `${pathName(path23)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
+        const fault$1 = `${pathName(path25)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
         if (type !== "number") return fault$1;
         numberFault ??= fault$1;
       }
@@ -31779,14 +31779,14 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (prior !== void 0) return `x-mcp-header '${raw}' is not case-insensitively unique (also declared as '${prior}')`;
       seenLower.set(lower, raw);
       declarations.push({
-        path: path23,
+        path: path25,
         headerName: raw,
         type
       });
     }
     const properties = schema.properties;
     if (properties !== null && typeof properties === "object") for (const [key, child] of Object.entries(properties)) {
-      const fault$1 = visit2(child, [...path23, key], reachable);
+      const fault$1 = visit2(child, [...path25, key], reachable);
       if (fault$1 !== void 0) return fault$1;
     }
     for (const k of NON_REACHABLE_SUBSCHEMA_KEYWORDS) {
@@ -31794,7 +31794,7 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (sub === void 0) continue;
       const branches = Array.isArray(sub) ? sub : sub !== null && typeof sub === "object" && OBJECT_VALUED_SUBSCHEMA_KEYWORDS.has(k) ? Object.values(sub) : [sub];
       for (const branch of branches) {
-        const fault$1 = visit2(branch, [...path23, `<${k}>`], false);
+        const fault$1 = visit2(branch, [...path25, `<${k}>`], false);
         if (fault$1 !== void 0) return fault$1;
       }
     }
@@ -31839,8 +31839,8 @@ var OBJECT_VALUED_SUBSCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
   "$defs",
   "definitions"
 ]);
-function pathName(path23) {
-  return path23.length === 0 ? "<root>" : path23.join(".");
+function pathName(path25) {
+  return path25.length === 0 ? "<root>" : path25.join(".");
 }
 var HEADER_MISMATCH_ERROR_CODE = -32020;
 var INBOUND_VALIDATION_LADDER = [
@@ -32132,7 +32132,7 @@ var PROPERTY_KEYS_BY_TYPE = {
   array: shapeKeys([UntitledMultiSelectEnumSchemaSchema, TitledMultiSelectEnumSchemaSchema])
 };
 var SUPPORTED_STRING_FORMATS = new Set(StringSchemaSchema.shape.format.unwrap().options);
-function walkProperty(node2, path23, vendor, unsupported) {
+function walkProperty(node2, path25, vendor, unsupported) {
   if (!isJsonObject(node2)) return node2;
   const allowedKeys = typeof node2.type === "string" && Object.hasOwn(PROPERTY_KEYS_BY_TYPE, node2.type) ? PROPERTY_KEYS_BY_TYPE[node2.type] : void 0;
   if (allowedKeys === void 0) return node2;
@@ -32140,8 +32140,8 @@ function walkProperty(node2, path23, vendor, unsupported) {
   for (const [key, value] of Object.entries(node2)) if (allowedKeys.has(key) || isAnnotationOnlyJsonSchemaKeyword(key)) pruned[key] = value;
   else if (key === "pattern" && node2.type === "string" && typeof node2.format === "string") {
     if (!SUPPORTED_STRING_FORMATS.has(node2.format)) pruned[key] = value;
-    else if (typeof value !== "string" || !isLibraryFormatPattern(node2.format, value, vendor)) unsupported.push(`${path23}.${key}`);
-  } else unsupported.push(`${path23}.${key}`);
+    else if (typeof value !== "string" || !isLibraryFormatPattern(node2.format, value, vendor)) unsupported.push(`${path25}.${key}`);
+  } else unsupported.push(`${path25}.${key}`);
   return pruned;
 }
 function walkRequestedSchema(converted, vendor) {
@@ -32158,11 +32158,11 @@ function describeUnsupportedProperties(pruned, fallback) {
   const offenders = Object.entries(pruned.properties).filter(([, node2]) => !parseSchema(PrimitiveSchemaDefinitionSchema, node2).success).map(([name]) => `properties.${name}`);
   return offenders.length > 0 ? offenders.join(", ") : fallback;
 }
-function findDroppedConstraintPaths(original, parsed, path23 = "") {
-  if (Array.isArray(original) && Array.isArray(parsed)) return original.flatMap((item, index) => findDroppedConstraintPaths(item, parsed[index], `${path23}[${index}]`));
+function findDroppedConstraintPaths(original, parsed, path25 = "") {
+  if (Array.isArray(original) && Array.isArray(parsed)) return original.flatMap((item, index) => findDroppedConstraintPaths(item, parsed[index], `${path25}[${index}]`));
   if (!isJsonObject(original) || !isJsonObject(parsed)) return [];
   return Object.entries(original).flatMap(([key, value]) => {
-    const childPath = path23 ? `${path23}.${key}` : key;
+    const childPath = path25 ? `${path25}.${key}` : key;
     if (!Object.prototype.hasOwnProperty.call(parsed, key)) return isAnnotationOnlyJsonSchemaKeyword(key) ? [] : [childPath];
     return findDroppedConstraintPaths(value, parsed[key], childPath);
   });
@@ -36303,8 +36303,8 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     for (let i = 0; i < str.length; i++) if (str[i] === token) ind++;
     return ind;
   }
-  function removeDotSegments(path23) {
-    let input2 = path23;
+  function removeDotSegments(path25) {
+    let input2 = path25;
     const output2 = [];
     let nextSlash = -1;
     let len = 0;
@@ -36642,8 +36642,8 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     if (wsComponent.resourceName) {
       const queryIndex = wsComponent.resourceName.indexOf("?");
-      const path23 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-      wsComponent.path = path23 && path23 !== "/" ? path23 : void 0;
+      const path25 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+      wsComponent.path = path25 && path25 !== "/" ? path25 : void 0;
       wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
       wsComponent.resourceName = void 0;
     }
@@ -40746,11 +40746,11 @@ var require_dist = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     if (!f) throw new Error(`Unknown format "${name}"`);
     return f;
   };
-  function addFormats3(ajv, list, fs23, exportName) {
+  function addFormats3(ajv, list, fs25, exportName) {
     var _a3;
     var _b;
     (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 || (_b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`);
-    for (const f of list) ajv.addFormat(f, fs23[f]);
+    for (const f of list) ajv.addFormat(f, fs25[f]);
   }
   module.exports = exports = formatsPlugin;
   Object.defineProperty(exports, "__esModule", { value: true });
@@ -43374,9 +43374,9 @@ function resolveWorkflowGraphFile() {
 // tools/mcp-servers/apex-mcp/src/server.ts
 import { createHash as createHash8 } from "node:crypto";
 import { spawnSync as spawnSync5 } from "node:child_process";
-import fs22 from "node:fs";
+import fs24 from "node:fs";
 import os5 from "node:os";
-import path22 from "node:path";
+import path24 from "node:path";
 
 // tools/mcp-servers/apex-mcp/node_modules/@modelcontextprotocol/server/dist/index.mjs
 var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
@@ -53490,11 +53490,463 @@ if (false) {
   main();
 }
 
-// tools/mcp-servers/apex-mcp/src/launch-azure-mcp.ts
-import { spawn, spawnSync as spawnSync3 } from "node:child_process";
+// tools/scripts/validate-sku-manifest.mjs
+import fs21 from "node:fs";
+import path21 from "node:path";
+import { fileURLToPath as fileURLToPath12 } from "node:url";
+
+// tools/scripts/_lib/artifact-index.mjs
 import fs20 from "node:fs";
 import path20 from "node:path";
-import { fileURLToPath as fileURLToPath12 } from "node:url";
+var AGENT_OUTPUT_DIR = "agent-output";
+var artifactFiles;
+function walk(dir, output2) {
+  if (!fs20.existsSync(dir)) return;
+  for (const entry of fs20.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path20.join(dir, entry.name);
+    if (entry.isDirectory()) walk(fullPath, output2);
+    else output2.push(fullPath);
+  }
+}
+function getArtifactFiles() {
+  if (!artifactFiles) {
+    artifactFiles = [];
+    walk(AGENT_OUTPUT_DIR, artifactFiles);
+    artifactFiles.sort();
+  }
+  return artifactFiles;
+}
+function findArtifactFiles(predicate) {
+  return getArtifactFiles().filter(predicate);
+}
+
+// tools/scripts/validate-sku-manifest.mjs
+var HERE3 = path21.dirname(fileURLToPath12(import.meta.url));
+var ROOT8 = path21.resolve(process.env.APEX_ROOT || process.cwd());
+function resolveVnetPlanningRef(root = ROOT8) {
+  return [
+    process.env.APEX_PLUGIN_ROOT && path21.join(process.env.APEX_PLUGIN_ROOT, "skills/apex-azure-defaults/references/vnet-planning.md"),
+    process.env.APEX_PLUGIN_ROOT && path21.join(process.env.APEX_PLUGIN_ROOT, "plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    process.env.PLUGIN_ROOT && path21.join(process.env.PLUGIN_ROOT, "skills/apex-azure-defaults/references/vnet-planning.md"),
+    process.env.PLUGIN_ROOT && path21.join(process.env.PLUGIN_ROOT, "plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    path21.resolve(HERE3, "../../skills/apex-azure-defaults/references/vnet-planning.md"),
+    path21.resolve(HERE3, "../../plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    path21.resolve(HERE3, "../../../../plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    path21.join(root, ".github/skills/apex-azure-defaults/references/vnet-planning.md")
+  ].find((p) => p && fs21.existsSync(p)) || path21.resolve(HERE3, "../../skills/apex-azure-defaults/references/vnet-planning.md");
+}
+var PRICING_TTL_DAYS = Number(process.env.APEX_SKU_PRICING_TTL_DAYS ?? 30);
+var MANIFEST_TTL_DAYS = Number(process.env.APEX_SKU_MANIFEST_TTL_DAYS ?? 90);
+var VNET_REQUIRES_TOKENS = /* @__PURE__ */ new Set(["vnet-integration", "private-endpoints"]);
+var SOURCE_TO_STEP = {
+  "user-pin": "1",
+  "observed-current": "1",
+  "architect-derived": "2",
+  "deploy-substitute": "6"
+};
+function ageDays(iso, now = /* @__PURE__ */ new Date()) {
+  if (!iso) return null;
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return null;
+  return (now.getTime() - t) / (1e3 * 60 * 60 * 24);
+}
+function skuMatches(value, pattern) {
+  if (!pattern) return false;
+  if (value === pattern) return true;
+  const re = new RegExp(
+    `^${pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".")}$`
+  );
+  return re.test(value);
+}
+function checkUniqueIds(data, fileRel, r2) {
+  const seen = /* @__PURE__ */ new Set();
+  for (const svc of data.services ?? []) {
+    if (seen.has(svc.id)) r2.error(fileRel, `Duplicate services[].id: "${svc.id}"`);
+    seen.add(svc.id);
+  }
+}
+function checkRevisions(data, fileRel, r2) {
+  const revs = (data.revisions ?? []).map((rv) => rv.rev);
+  if (revs.length === 0) return;
+  if (revs[0] !== 1) r2.error(fileRel, `revisions[0].rev must be 1 (got ${revs[0]})`);
+  for (let i = 1; i < revs.length; i++) {
+    if (revs[i] <= revs[i - 1]) {
+      r2.error(fileRel, `revisions[${i}].rev (${revs[i]}) must be > revisions[${i - 1}].rev (${revs[i - 1]})`);
+    }
+  }
+  const maxRev = Math.max(...revs);
+  if (data.current_revision !== maxRev) {
+    r2.error(fileRel, `current_revision (${data.current_revision}) must equal max revisions[].rev (${maxRev})`);
+  }
+  const revSet = new Set(revs);
+  for (const svc of data.services ?? []) {
+    if (!revSet.has(svc.last_modified_rev)) {
+      r2.error(fileRel, `services[${svc.id}].last_modified_rev (${svc.last_modified_rev}) not in revisions[]`);
+    }
+  }
+}
+function checkEnvOverrides(data, fileRel, r2) {
+  const envs = new Set(data.environments ?? []);
+  for (const svc of data.services ?? []) {
+    for (const env of Object.keys(svc.environment_overrides ?? {})) {
+      if (!envs.has(env)) {
+        r2.error(fileRel, `services[${svc.id}].environment_overrides has key "${env}" not in environments[]`);
+      }
+    }
+  }
+}
+function checkRegionInfo(data, fileRel, r2) {
+  for (const svc of data.services ?? []) {
+    const regions = svc.regions ?? [];
+    if (regions.length > 0 && regions[0] !== data.default_region) {
+      r2.info(
+        fileRel,
+        `services[${svc.id}].regions[0] = "${regions[0]}" differs from default_region "${data.default_region}" (intentional?)`
+      );
+    }
+  }
+}
+function checkSourceStepCoherence(data, fileRel, r2) {
+  for (const svc of data.services ?? []) {
+    const expected = SOURCE_TO_STEP[svc.source];
+    if (!expected) continue;
+    if (svc.source === "architect-derived") continue;
+    if (svc.source_step !== expected) {
+      r2.error(
+        fileRel,
+        `services[${svc.id}].source "${svc.source}" but source_step "${svc.source_step}" (expected "${expected}")`
+      );
+    }
+  }
+}
+function checkStamps(data, fileRel, r2) {
+  const stamps = data.stamps ?? [];
+  if (stamps.length === 0) return;
+  const seenIds = /* @__PURE__ */ new Set();
+  const serviceIds = new Set((data.services ?? []).map((s) => s.id));
+  const envs = new Set(data.environments ?? []);
+  for (const stamp of stamps) {
+    if (seenIds.has(stamp.id)) r2.error(fileRel, `Duplicate stamps[].id: "${stamp.id}"`);
+    seenIds.add(stamp.id);
+    for (const env of stamp.environments ?? []) {
+      if (!envs.has(env)) {
+        r2.error(fileRel, `stamps[${stamp.id}].environments has "${env}" not in environments[]`);
+      }
+    }
+    for (const overrideId of Object.keys(stamp.service_overrides ?? {})) {
+      if (!serviceIds.has(overrideId)) {
+        r2.error(fileRel, `stamps[${stamp.id}].service_overrides references unknown services[].id "${overrideId}"`);
+      }
+    }
+  }
+}
+function checkSubscriptions(data, fileRel, r2) {
+  const ids = /* @__PURE__ */ new Set();
+  const azureIds = /* @__PURE__ */ new Set();
+  for (const subscription of data.subscriptions ?? []) {
+    if (ids.has(subscription.id)) r2.error(fileRel, `Duplicate subscriptions[].id: "${subscription.id}"`);
+    ids.add(subscription.id);
+    if (subscription.subscription_id) {
+      const azureId = subscription.subscription_id.toLowerCase();
+      if (azureIds.has(azureId)) {
+        r2.error(fileRel, `Duplicate subscriptions[].subscription_id: "${subscription.subscription_id}"`);
+      }
+      azureIds.add(azureId);
+    }
+  }
+  for (const [collection, entries] of [
+    ["services", data.services ?? []],
+    ["stamps", data.stamps ?? []]
+  ]) {
+    for (const entry of entries) {
+      if (entry.subscription && !ids.has(entry.subscription)) {
+        r2.error(
+          fileRel,
+          `${collection}[${entry.id}].subscription references unknown subscriptions[].id "${entry.subscription}"`
+        );
+      }
+    }
+  }
+  for (const stamp of data.stamps ?? []) {
+    for (const service of data.services ?? []) {
+      if (stamp.subscription && service.subscription && stamp.subscription !== service.subscription) {
+        r2.error(
+          fileRel,
+          `stamps[${stamp.id}].subscription "${stamp.subscription}" conflicts with services[${service.id}].subscription "${service.subscription}"; omit the service subscription for cross-subscription stamps`
+        );
+      }
+    }
+  }
+}
+function checkAllowlist(data, fileRel, r2) {
+  const snapshot2 = data.sku_allowlist_snapshot;
+  if (!snapshot2) return;
+  const allowed = snapshot2.allowed_skus ?? {};
+  const denied = snapshot2.denied_skus ?? {};
+  for (const svc of data.services ?? []) {
+    const denyPatterns = denied[svc.service] ?? [];
+    for (const pat of denyPatterns) {
+      if (skuMatches(svc.size, pat)) {
+        r2.error(
+          fileRel,
+          `services[${svc.id}].size "${svc.size}" matches denied SKU pattern "${pat}" for "${svc.service}" (sku_allowlist_snapshot.denied_skus)`
+        );
+        break;
+      }
+    }
+    const allowPatterns = allowed[svc.service];
+    if (!allowPatterns || allowPatterns.length === 0) continue;
+    const ok = allowPatterns.some((p) => skuMatches(svc.size, p));
+    if (!ok) {
+      r2.error(
+        fileRel,
+        `services[${svc.id}].size "${svc.size}" not in governance allowlist for "${svc.service}" (allowed: ${allowPatterns.join(", ")})`
+      );
+    }
+  }
+}
+function checkFreshness(data, fileRel, r2, now = /* @__PURE__ */ new Date()) {
+  const manifestAge = ageDays(data.updated_at, now);
+  if (manifestAge !== null && manifestAge > MANIFEST_TTL_DAYS) {
+    r2.warn(
+      fileRel,
+      `Manifest updated_at is ${manifestAge.toFixed(1)} days old (>${MANIFEST_TTL_DAYS}). Consider refreshing.`
+    );
+  }
+  for (const svc of data.services ?? []) {
+    if (svc.cost_estimate_monthly_usd === void 0) continue;
+    const age = ageDays(svc.cost_estimated_at, now);
+    if (age === null) {
+      r2.warn(
+        fileRel,
+        `services[${svc.id}] has cost_estimate_monthly_usd but no cost_estimated_at \u2014 pricing freshness unknown`
+      );
+      continue;
+    }
+    if (age > PRICING_TTL_DAYS) {
+      r2.warn(
+        fileRel,
+        `services[${svc.id}].cost_estimated_at is ${age.toFixed(1)} days old (>${PRICING_TTL_DAYS}). Re-run cost-estimate-subagent.`
+      );
+    }
+  }
+}
+function checkMdSync(filePath, data, fileRel, r2, root = ROOT8) {
+  let mdPath = filePath.replace(/\.json$/, ".md");
+  if (!fs21.existsSync(mdPath)) {
+    const rootMd = path21.join(projectDirFromPath(filePath), "sku-manifest.md");
+    if (fs21.existsSync(rootMd)) mdPath = rootMd;
+  }
+  const mdRel = path21.relative(root, mdPath);
+  if (!fs21.existsSync(mdPath)) {
+    r2.error(fileRel, `Companion MD missing: ${mdRel} \u2014 run 'node tools/scripts/render-sku-manifest-md.mjs <project>'`);
+    return;
+  }
+  let md;
+  try {
+    md = fs21.readFileSync(mdPath, "utf-8");
+  } catch (err) {
+    r2.error(mdRel, `Failed to read MD companion: ${err.message}`);
+    return;
+  }
+  const m = md.match(/\|\s*Current revision\s*\|\s*`(\d+)`/);
+  if (!m) {
+    r2.error(mdRel, `MD missing 'Current revision' Overview cell \u2014 re-render via render-sku-manifest-md.mjs`);
+    return;
+  }
+  const mdRev = Number(m[1]);
+  if (mdRev !== data.current_revision) {
+    r2.error(
+      mdRel,
+      `MD Current revision (${mdRev}) != JSON current_revision (${data.current_revision}) \u2014 re-render via 'node tools/scripts/render-sku-manifest-md.mjs <project>'`
+    );
+  }
+}
+function loadVnetAttachedWhitelist(root = ROOT8) {
+  const vnetPlanningRef = resolveVnetPlanningRef(root);
+  if (!fs21.existsSync(vnetPlanningRef)) {
+    throw new Error(
+      `vnet-planning.md not found at ${path21.relative(root, vnetPlanningRef)} \u2014 required for vnet-attached service whitelist`
+    );
+  }
+  const text = fs21.readFileSync(vnetPlanningRef, "utf-8");
+  const heading = "## vnet-attached service whitelist";
+  const idx = text.indexOf(heading);
+  if (idx < 0) {
+    throw new Error(`vnet-planning.md missing '${heading}' heading \u2014 cannot load vnet-attached service whitelist`);
+  }
+  const rest = text.slice(idx);
+  const fence = rest.match(/```ya?ml\n([\s\S]*?)\n```/);
+  if (!fence) {
+    throw new Error(`vnet-planning.md '${heading}' has no fenced \`\`\`yaml block \u2014 cannot load whitelist`);
+  }
+  const services = /* @__PURE__ */ new Set();
+  for (const line of fence[1].split("\n")) {
+    const m = line.match(/^\s*-\s+([A-Za-z0-9_-]+)\s*$/);
+    if (m) services.add(m[1]);
+  }
+  if (services.size === 0) {
+    throw new Error(`vnet-planning.md whitelist fenced block parsed but yielded zero entries \u2014 check formatting`);
+  }
+  return services;
+}
+function readVnetMode(manifestPath) {
+  const statePath = resolveSessionStatePath(manifestPath);
+  if (!fs21.existsSync(statePath)) return void 0;
+  try {
+    const state = JSON.parse(fs21.readFileSync(statePath, "utf-8"));
+    return state?.decisions?.vnet_mode;
+  } catch {
+    return void 0;
+  }
+}
+function checkVnetTrigger(filePath, data, fileRel, r2, vnetWhitelist) {
+  if (!vnetWhitelist) return;
+  const services = data.services ?? [];
+  const triggered = services.some((svc) => {
+    if (vnetWhitelist.has(svc?.service_name)) return true;
+    if (Array.isArray(svc?.requires)) {
+      return svc.requires.some((token) => VNET_REQUIRES_TOKENS.has(token));
+    }
+    return false;
+  });
+  if (!triggered) return;
+  const vnetMode = readVnetMode(filePath);
+  if (!vnetMode) {
+    r2.warn(
+      fileRel,
+      `VNet trigger contract holds (vnet-attached service or requires[] token present) but decisions.vnet_mode is absent \u2014 Architect Phase 6b may have been skipped`
+    );
+  }
+}
+function validateFile2(filePath, validate2, r2, vnetWhitelist, root = ROOT8) {
+  const rel = path21.relative(root, filePath).replaceAll("\\", "/");
+  let data;
+  try {
+    data = readJson(filePath);
+  } catch (err) {
+    r2.error(rel, `Failed to parse JSON: ${err.message}`);
+    return;
+  }
+  if (!validate2(data)) {
+    for (const err of validate2.errors ?? []) {
+      r2.error(rel, `${err.instancePath || "/"} ${err.message}`);
+    }
+    return;
+  }
+  const isTemplateOrFixture = /templates\/sku-manifest\.template\.json$|tests\/.+\/sku-manifest\//.test(rel);
+  const before = r2.errors;
+  checkUniqueIds(data, rel, r2);
+  checkRevisions(data, rel, r2);
+  checkEnvOverrides(data, rel, r2);
+  checkRegionInfo(data, rel, r2);
+  checkSourceStepCoherence(data, rel, r2);
+  checkStamps(data, rel, r2);
+  checkSubscriptions(data, rel, r2);
+  checkAllowlist(data, rel, r2);
+  if (!isTemplateOrFixture) checkFreshness(data, rel, r2);
+  if (!isTemplateOrFixture) checkMdSync(filePath, data, rel, r2, root);
+  if (!isTemplateOrFixture) checkVnetTrigger(filePath, data, rel, r2, vnetWhitelist);
+  if (r2.errors === before) r2.ok(rel);
+  r2.tick();
+}
+function findManifests(root = ROOT8) {
+  return findArtifactFiles((file2) => /^agent-output\/[^/]+\/(?:contracts\/)?sku-manifest\.json$/.test(file2), root).map(
+    (file2) => path21.join(root, file2)
+  );
+}
+function resolveTarget(arg, root = ROOT8) {
+  const abs = path21.resolve(root, arg);
+  if (fs21.existsSync(abs)) {
+    const stat = fs21.statSync(abs);
+    if (stat.isDirectory()) return resolveContractPath(abs, "sku-manifest.json");
+    return abs;
+  }
+  if (!arg.includes(path21.sep) && !arg.includes("/") && !arg.endsWith(".json")) {
+    const projectGuess = resolveContractPath(path21.join(root, "agent-output", arg), "sku-manifest.json");
+    if (fs21.existsSync(projectGuess)) return projectGuess;
+  }
+  return abs;
+}
+function createSilentReporter() {
+  const errorList = [];
+  const warningList = [];
+  return {
+    errors: 0,
+    warnings: 0,
+    infos: 0,
+    checked: 0,
+    errorList,
+    warningList,
+    error(location, msg) {
+      errorList.push(msg === void 0 ? String(location) : `${location}: ${msg}`);
+      this.errors++;
+    },
+    warn(location, msg) {
+      warningList.push(msg === void 0 ? String(location) : `${location}: ${msg}`);
+      this.warnings++;
+    },
+    info() {
+      this.infos++;
+    },
+    ok() {
+    },
+    tick() {
+      this.checked++;
+    }
+  };
+}
+function validateSkuManifests({ root = ROOT8, project = null, targetPath = null, quiet = true } = {}) {
+  const workspaceRoot = path21.resolve(root);
+  const r2 = quiet ? createSilentReporter() : new Reporter("SKU Manifest Validator");
+  const validate2 = loadValidator(loadSchema("sku-manifest.schema.json"));
+  let vnetWhitelist;
+  try {
+    vnetWhitelist = loadVnetAttachedWhitelist(workspaceRoot);
+  } catch (err) {
+    r2.error(path21.relative(workspaceRoot, resolveVnetPlanningRef(workspaceRoot)), err.message);
+    return {
+      ok: false,
+      files: [],
+      errors: r2.errorList ?? [err.message],
+      warnings: r2.warningList ?? [],
+      errorCount: r2.errors,
+      warningCount: r2.warnings
+    };
+  }
+  let targets;
+  if (targetPath) {
+    targets = [resolveTarget(targetPath, workspaceRoot)];
+  } else if (project) {
+    targets = [resolveTarget(project, workspaceRoot)];
+  } else {
+    targets = findManifests(workspaceRoot);
+  }
+  for (const t of targets) {
+    if (!fs21.existsSync(t)) {
+      r2.error(path21.relative(workspaceRoot, t).replaceAll("\\", "/"), "File not found");
+      continue;
+    }
+    validateFile2(t, validate2, r2, vnetWhitelist, workspaceRoot);
+  }
+  return {
+    ok: r2.errors === 0,
+    files: targets.map((t) => path21.relative(workspaceRoot, t).replaceAll("\\", "/")),
+    errors: r2.errorList ?? [],
+    warnings: r2.warningList ?? [],
+    errorCount: r2.errors,
+    warningCount: r2.warnings
+  };
+}
+if (false) {
+  main();
+}
+
+// tools/mcp-servers/apex-mcp/src/launch-azure-mcp.ts
+import { spawn, spawnSync as spawnSync3 } from "node:child_process";
+import fs22 from "node:fs";
+import path22 from "node:path";
+import { fileURLToPath as fileURLToPath13 } from "node:url";
 var PINNED_AZURE_MCP_VERSION = "3.0.0";
 var AZURE_MCP_READ_ONLY_NAMESPACES = [
   "documentation",
@@ -53568,12 +54020,12 @@ function resolveAzureMcpLaunch(options = {}) {
   const platform = options.platform ?? process.platform;
   const env = options.env ?? process.env;
   const pluginDataDir = (options.pluginDataDir ?? env.APEX_PLUGIN_DATA ?? env.PLUGIN_DATA ?? "").trim();
-  const checkExists = options.existsSync ?? fs20.existsSync;
+  const checkExists = options.existsSync ?? fs22.existsSync;
   const checkVersion = options.probeVersion ?? ((bin) => probeAzmcpVersion(bin));
   const startArgs = buildServerStartArgs();
   if (pluginDataDir) {
     const binName = platform === "win32" ? "azmcp.exe" : "azmcp";
-    const cachedBin = path20.join(path20.resolve(pluginDataDir), "bin", binName);
+    const cachedBin = path22.join(path22.resolve(pluginDataDir), "bin", binName);
     if (checkExists(cachedBin)) {
       const version2 = checkVersion(cachedBin);
       if (version2 === PINNED_AZURE_MCP_VERSION) {
@@ -53631,15 +54083,15 @@ function launchAzureMcp() {
   });
 }
 var isBundledIntoServer = Boolean(true);
-var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path20.resolve(process.argv[1]) === fileURLToPath12(import.meta.url);
+var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path22.resolve(process.argv[1]) === fileURLToPath13(import.meta.url);
 if (isEntrypoint) {
   launchAzureMcp();
 }
 
 // tools/mcp-servers/apex-mcp/src/python-bridge.ts
 import { spawnSync as spawnSync4 } from "node:child_process";
-import fs21 from "node:fs";
-import path21 from "node:path";
+import fs23 from "node:fs";
+import path23 from "node:path";
 function parsePythonVersion(output2) {
   const m = /Python\s+(\d+)\.(\d+)\.(\d+)/i.exec(output2);
   if (!m) return null;
@@ -53676,22 +54128,22 @@ function probePython() {
 }
 function resolveRecallPythonPath(pluginRoot) {
   const candidates = [
-    path21.join(pluginRoot, "server", "python"),
-    path21.join(pluginRoot, "tools", "apex-recall", "src")
+    path23.join(pluginRoot, "server", "python"),
+    path23.join(pluginRoot, "tools", "apex-recall", "src")
   ];
   for (const dir of candidates) {
-    if (fs21.existsSync(path21.join(dir, "apex_recall"))) return dir;
+    if (fs23.existsSync(path23.join(dir, "apex_recall"))) return dir;
   }
   throw new Error(`Bundled apex_recall package not found under ${pluginRoot}`);
 }
 function resolveDiscoverScript2(pluginRoot = getPluginRoot()) {
   const candidates = [
-    path21.join(pluginRoot, "server", "python", "discover.py"),
-    path21.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
-    path21.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
+    path23.join(pluginRoot, "server", "python", "discover.py"),
+    path23.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
+    path23.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
   ];
   for (const script of candidates) {
-    if (fs21.existsSync(script)) return script;
+    if (fs23.existsSync(script)) return script;
   }
   throw new Error(`Bundled discover.py not found under ${pluginRoot}`);
 }
@@ -53705,7 +54157,7 @@ function runApexRecall(args, workspaceRoot, options = {}) {
     throw new Error(probe.error || "Python 3.15+ is required for apex-recall");
   }
   const pyArgs = probe.executable === "py" ? ["-3.15", "-m", "apex_recall", ...args] : ["-m", "apex_recall", ...args];
-  const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path21.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
+  const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path23.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
   const res = spawnSync4(probe.executable, pyArgs, {
     cwd: workspaceRoot,
     env: {
@@ -53988,6 +54440,10 @@ function validateQuestionPayload(form, context = null, options = {}) {
 }
 
 // tools/mcp-servers/apex-mcp/src/server.ts
+function defaultCopilotSessionStateDir() {
+  const copilotHome = process.env.COPILOT_HOME?.trim();
+  return copilotHome ? path24.join(copilotHome, "session-state") : path24.join(os5.homedir(), ".copilot", "session-state");
+}
 function jsonResult(payload, isError = false) {
   return {
     content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
@@ -53999,7 +54455,7 @@ function isWsl2() {
   if (process.platform !== "linux") return false;
   if (process.env.WSL_DISTRO_NAME || process.env.WSL_INTEROP) return true;
   try {
-    return fs22.readFileSync("/proc/version", "utf8").toLowerCase().includes("microsoft");
+    return fs24.readFileSync("/proc/version", "utf8").toLowerCase().includes("microsoft");
   } catch {
     return false;
   }
@@ -54073,11 +54529,11 @@ var ACTION_TO_SUBCOMMAND = {
 var catalogCache = /* @__PURE__ */ new Map();
 function readCachedJson(filePath) {
   if (!catalogCache.has(filePath)) {
-    catalogCache.set(filePath, JSON.parse(fs22.readFileSync(filePath, "utf8")));
+    catalogCache.set(filePath, JSON.parse(fs24.readFileSync(filePath, "utf8")));
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.1.3";
+var SERVER_VERSION = "1.1.4";
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];
@@ -54197,7 +54653,7 @@ function createApexMcpServer() {
         const supporting_inputs = supportingInputs.map((p) => {
           if (isPrivatePolicyReference(p)) {
             const privFile = resolvePrivatePolicyReference(realRoot, p);
-            const sha2562 = createHash8("sha256").update(fs22.readFileSync(privFile)).digest("hex");
+            const sha2562 = createHash8("sha256").update(fs24.readFileSync(privFile)).digest("hex");
             return { path: p, sha256: sha2562 };
           }
           const sup = assertWorkspacePath(realRoot, p);
@@ -54206,7 +54662,7 @@ function createApexMcpServer() {
         return jsonResult({ ok: true, cache_inputs, ...supporting_inputs.length > 0 ? { supporting_inputs } : {} });
       }
       if (action === "preflight") {
-        const input2 = payload ?? (targetPath ? JSON.parse(fs22.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
+        const input2 = payload ?? (targetPath ? JSON.parse(fs24.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
         if (!input2) return jsonResult({ ok: false, error: "payload or targetPath is required for preflight" }, true);
         const result2 = preflightReviewRequest(input2, realRoot);
         return jsonResult({ ok: true, result: result2 });
@@ -54217,7 +54673,7 @@ function createApexMcpServer() {
         if (eventsPath && eventsDir) {
           return jsonResult({ ok: false, error: "Supply either eventsPath or eventsDir, not both" }, true);
         }
-        const resolvedEventsDir = !eventsPath ? eventsDir ?? path22.join(os5.homedir(), ".copilot", "session-state") : void 0;
+        const resolvedEventsDir = !eventsPath ? eventsDir ?? defaultCopilotSessionStateDir() : void 0;
         if (resolvedEventsDir && !requestId) {
           return jsonResult({ ok: false, error: "requestId is required when recording from eventsDir" }, true);
         }
@@ -54233,7 +54689,7 @@ function createApexMcpServer() {
         return jsonResult({ ok: true, output: containedOut.relativePosix, review_execution: recorded.review_execution });
       }
       if (action === "validate") {
-        const doc = payload ?? (targetPath ? JSON.parse(fs22.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
+        const doc = payload ?? (targetPath ? JSON.parse(fs24.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
         if (!doc) return jsonResult({ ok: false, error: "payload or targetPath is required for validate" }, true);
         const errors = validateReview(doc, { root: realRoot, verifyCurrent });
         return jsonResult({ ok: errors.length === 0, errors }, errors.length > 0);
@@ -54273,7 +54729,7 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_cost",
     {
-      description: "Preflight cost requests, reserve/issue/capture native pricing queries, execute constrained Retail API fallback fetches, publish/validate cost estimates, render sku-manifest.md, or derive SKU allowlist projections in-process.",
+      description: "Preflight cost requests, reserve/issue/capture native pricing queries, execute constrained Retail API fallback fetches, publish/validate cost estimates, render/validate sku-manifest.json, or derive SKU allowlist projections in-process.",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target workspace."),
         action: external_exports.enum([
@@ -54285,6 +54741,7 @@ function createApexMcpServer() {
           "publish",
           "validate_estimate",
           "render_sku_manifest",
+          "validate_sku_manifest",
           "derive_sku_allowlist"
         ]),
         project: external_exports.string().optional(),
@@ -54330,7 +54787,7 @@ function createApexMcpServer() {
         const reqTarget = requestPath || targetPath;
         if (!reqTarget) return jsonResult({ ok: false, error: "requestPath or targetPath is required for preflight" }, true);
         const contained2 = assertWorkspacePath(realRoot, reqTarget);
-        const raw = JSON.parse(fs22.readFileSync(contained2.realPath, "utf8"));
+        const raw = JSON.parse(fs24.readFileSync(contained2.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         const result2 = validateCostRequest(raw, { cwd: realRoot });
         const binding = result2.ok ? bindCostRequest(raw, { requestPath: contained2.realPath, cwd: realRoot }) : null;
@@ -54346,7 +54803,7 @@ function createApexMcpServer() {
         const containedReq = assertWorkspacePath(realRoot, requestPath);
         const containedQuery = assertWorkspacePath(realRoot, queryPath);
         const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
-        const raw = JSON.parse(fs22.readFileSync(containedReq.realPath, "utf8"));
+        const raw = JSON.parse(fs24.readFileSync(containedReq.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         const res = executePricingQueryLifecycle({
           mode: action === "reserve_query" ? "reserve-query" : "issue-query",
@@ -54365,7 +54822,7 @@ function createApexMcpServer() {
         }
         const containedReq = assertWorkspacePath(realRoot, requestPath);
         const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
-        const raw = JSON.parse(fs22.readFileSync(containedReq.realPath, "utf8"));
+        const raw = JSON.parse(fs24.readFileSync(containedReq.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         try {
           const evidence = await fetchRetailEvidence(raw, fetch, {
@@ -54390,13 +54847,13 @@ function createApexMcpServer() {
         if (!queryPath || !outputPath2 || !callId) {
           return jsonResult({ ok: false, error: "queryPath, outputPath, and callId are required for capture_response" }, true);
         }
-        const query = JSON.parse(fs22.readFileSync(assertWorkspacePath(realRoot, queryPath).realPath, "utf8"));
+        const query = JSON.parse(fs24.readFileSync(assertWorkspacePath(realRoot, queryPath).realPath, "utf8"));
         const outAbs = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath;
         let resolvedNativeCallId = nativeCallId ?? null;
         if (responsePath && !resolvedNativeCallId) {
           try {
             const extracted = extractPricingResponseFromEvents({
-              eventsDir: eventsDir ?? path22.join(os5.homedir(), ".copilot", "session-state"),
+              eventsDir: eventsDir ?? defaultCopilotSessionStateDir(),
               query
             });
             resolvedNativeCallId = extracted.native_call_id;
@@ -54414,7 +54871,7 @@ function createApexMcpServer() {
           output: outAbs,
           query,
           call_id: callId,
-          events_dir: eventsDir ?? path22.join(os5.homedir(), ".copilot", "session-state"),
+          events_dir: eventsDir ?? defaultCopilotSessionStateDir(),
           native_call_id: nativeCallId ?? null,
           cwd: realRoot
         });
@@ -54443,9 +54900,19 @@ function createApexMcpServer() {
         });
         return jsonResult({ ok: true, ...res });
       }
+      if (action === "validate_sku_manifest") {
+        const resolvedTarget = targetPath ? assertWorkspacePath(realRoot, targetPath).realPath : null;
+        const res = validateSkuManifests({
+          root: realRoot,
+          project: project ?? null,
+          targetPath: resolvedTarget,
+          quiet: true
+        });
+        return jsonResult(res, !res.ok);
+      }
       if (action === "derive_sku_allowlist") {
         if (targetPath) {
-          const gov = JSON.parse(fs22.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8"));
+          const gov = JSON.parse(fs24.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8"));
           return jsonResult({ ok: true, projection: deriveProjection(gov) });
         }
         const res = runDeriveSkuAllowlist({
@@ -54459,7 +54926,7 @@ function createApexMcpServer() {
       }
       if (!targetPath) return jsonResult({ ok: false, error: "targetPath is required for validate_estimate" }, true);
       const contained = assertWorkspacePath(realRoot, targetPath);
-      const estimate = JSON.parse(fs22.readFileSync(contained.realPath, "utf8"));
+      const estimate = JSON.parse(fs24.readFileSync(contained.realPath, "utf8"));
       const result = validateEstimate(estimate, {
         cwd: realRoot,
         ...requestPath ? { requestPath: assertWorkspacePath(realRoot, requestPath).realPath } : {}
@@ -54533,12 +55000,12 @@ function createApexMcpServer() {
       if (action === "workflow_graph") {
         const filePath2 = resolveWorkflowGraphFile();
         const graph = readCachedJson(filePath2);
-        return jsonResult({ ok: true, source: path22.basename(filePath2), graph });
+        return jsonResult({ ok: true, source: path24.basename(filePath2), graph });
       }
       if (action === "deprecations_check") {
         const filePath2 = resolveDataFile("azure-deprecations.json");
         const data = readCachedJson(filePath2);
-        if (!query) return jsonResult({ ok: true, source: path22.basename(filePath2), data });
+        if (!query) return jsonResult({ ok: true, source: path24.basename(filePath2), data });
         const q2 = query.toLowerCase();
         const entries = Array.isArray(data) ? data : Array.isArray(data.deprecations) ? data.deprecations : Object.entries(data);
         const matches2 = entries.filter((item) => JSON.stringify(item).toLowerCase().includes(q2)).slice(0, limit);
@@ -54548,7 +55015,7 @@ function createApexMcpServer() {
       const index = readCachedJson(filePath);
       if (!query) {
         const keys = Object.keys(index);
-        return jsonResult({ ok: true, source: path22.basename(filePath), topLevelKeys: keys });
+        return jsonResult({ ok: true, source: path24.basename(filePath), topLevelKeys: keys });
       }
       const q = query.toLowerCase();
       const rawEntries = Array.isArray(index.modules) ? index.modules : Object.entries(index).map(([k, v]) => ({ key: k, value: v }));

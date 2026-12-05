@@ -13964,7 +13964,7 @@ function checked(root, input, asOf) {
 }
 function python(operation, root, input, asOf, payload, { staged = false, requireReadback = false, allowLegacyReadback = false } = {}) {
   const result = spawnSync(
-    "python3",
+    process.platform === "win32" ? "python" : "python3",
     [
       path8.join(HERE2, "render-assessment-action-register.py"),
       operation,
