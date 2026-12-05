@@ -3261,8 +3261,8 @@ var require_utils2 = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path25) {
-      let input2 = path25;
+    function removeDotSegments(path26) {
+      let input2 = path26;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3336,11 +3336,11 @@ var require_utils2 = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path25) {
-      if (path25 === "" || path25[0] === "/") {
-        return removeDotSegments(path25);
+    function removeDotSegmentsRelative(path26) {
+      if (path26 === "" || path26[0] === "/") {
+        return removeDotSegments(path26);
       }
-      const segments = path25.split("/");
+      const segments = path26.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3703,8 +3703,8 @@ var require_schemes2 = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path25 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path25 && path25 !== "/" ? path25 : void 0;
+        const path26 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path26 && path26 !== "/" ? path26 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -8065,12 +8065,12 @@ var require_dist2 = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats3(ajv, list, fs25, exportName) {
+    function addFormats3(ajv, list, fs26, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs25[f]);
+        ajv.addFormat(f, fs26[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -8952,10 +8952,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path25) {
-  if (!path25)
+function getElementAtPath(obj, path26) {
+  if (!path26)
     return obj;
-  return path25.reduce((acc, key) => acc?.[key], obj);
+  return path26.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -9295,11 +9295,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path25, issues) {
+function prefixIssues(path26, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path25);
+    iss.path.unshift(path26);
     return iss;
   });
 }
@@ -9761,16 +9761,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path25 = []) => {
+  const processError = (error63, path26 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path25, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path26, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path26, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path26, ...issue2.path]);
       } else {
-        const fullpath = [...path25, ...issue2.path];
+        const fullpath = [...path26, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -9809,17 +9809,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path25 = []) => {
+  const processError = (error63, path26 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path25, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path26, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path26, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path26, ...issue2.path]);
       } else {
-        const fullpath = [...path25, ...issue2.path];
+        const fullpath = [...path26, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -9858,8 +9858,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path25 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path25) {
+  const path26 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path26) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -26997,13 +26997,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path25 = ref.slice(1).split("/").filter(Boolean);
-  if (path25.length === 0) {
+  const path26 = ref.slice(1).split("/").filter(Boolean);
+  if (path26.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path25[0] === defsKey) {
-    const key = path25[1] === void 0 ? void 0 : decodeJSONPointerSegment(path25[1]);
+  if (path26[0] === defsKey) {
+    const key = path26[1] === void 0 ? void 0 : decodeJSONPointerSegment(path26[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -31431,9 +31431,9 @@ var rev2026Codec = {
     });
     const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(meta3);
     if (!parsed.success) for (const issue2 of parsed.error.issues) {
-      const path25 = issue2.path.map(String);
-      const key = path25.length > 0 ? path25.join(".") : "_meta";
-      if (path25.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
+      const path26 = issue2.path.map(String);
+      const key = path26.length > 0 ? path26.join(".") : "_meta";
+      if (path26.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
       issues.push({
         key,
         problem: issue2.message
@@ -31760,17 +31760,17 @@ function scanXMcpHeaderDeclarations(inputSchema) {
   const declarations = [];
   const seenLower = /* @__PURE__ */ new Map();
   let numberFault;
-  const visit2 = (node2, path25, reachable) => {
+  const visit2 = (node2, path26, reachable) => {
     if (node2 === null || typeof node2 !== "object") return void 0;
     const schema = node2;
     if (X_MCP_HEADER_KEY in schema) {
-      if (!reachable || path25.length === 0) return `${pathName(path25)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
+      if (!reachable || path26.length === 0) return `${pathName(path26)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
       const raw = schema[X_MCP_HEADER_KEY];
-      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path25)}: x-mcp-header MUST be a non-empty string`;
-      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path25)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
+      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path26)}: x-mcp-header MUST be a non-empty string`;
+      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path26)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
       const type = typeof schema.type === "string" ? schema.type : void 0;
       if (type === void 0 || !PERMITTED_X_MCP_HEADER_TYPES.has(type)) {
-        const fault$1 = `${pathName(path25)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
+        const fault$1 = `${pathName(path26)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
         if (type !== "number") return fault$1;
         numberFault ??= fault$1;
       }
@@ -31779,14 +31779,14 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (prior !== void 0) return `x-mcp-header '${raw}' is not case-insensitively unique (also declared as '${prior}')`;
       seenLower.set(lower, raw);
       declarations.push({
-        path: path25,
+        path: path26,
         headerName: raw,
         type
       });
     }
     const properties = schema.properties;
     if (properties !== null && typeof properties === "object") for (const [key, child] of Object.entries(properties)) {
-      const fault$1 = visit2(child, [...path25, key], reachable);
+      const fault$1 = visit2(child, [...path26, key], reachable);
       if (fault$1 !== void 0) return fault$1;
     }
     for (const k of NON_REACHABLE_SUBSCHEMA_KEYWORDS) {
@@ -31794,7 +31794,7 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (sub === void 0) continue;
       const branches = Array.isArray(sub) ? sub : sub !== null && typeof sub === "object" && OBJECT_VALUED_SUBSCHEMA_KEYWORDS.has(k) ? Object.values(sub) : [sub];
       for (const branch of branches) {
-        const fault$1 = visit2(branch, [...path25, `<${k}>`], false);
+        const fault$1 = visit2(branch, [...path26, `<${k}>`], false);
         if (fault$1 !== void 0) return fault$1;
       }
     }
@@ -31839,8 +31839,8 @@ var OBJECT_VALUED_SUBSCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
   "$defs",
   "definitions"
 ]);
-function pathName(path25) {
-  return path25.length === 0 ? "<root>" : path25.join(".");
+function pathName(path26) {
+  return path26.length === 0 ? "<root>" : path26.join(".");
 }
 var HEADER_MISMATCH_ERROR_CODE = -32020;
 var INBOUND_VALIDATION_LADDER = [
@@ -32132,7 +32132,7 @@ var PROPERTY_KEYS_BY_TYPE = {
   array: shapeKeys([UntitledMultiSelectEnumSchemaSchema, TitledMultiSelectEnumSchemaSchema])
 };
 var SUPPORTED_STRING_FORMATS = new Set(StringSchemaSchema.shape.format.unwrap().options);
-function walkProperty(node2, path25, vendor, unsupported) {
+function walkProperty(node2, path26, vendor, unsupported) {
   if (!isJsonObject(node2)) return node2;
   const allowedKeys = typeof node2.type === "string" && Object.hasOwn(PROPERTY_KEYS_BY_TYPE, node2.type) ? PROPERTY_KEYS_BY_TYPE[node2.type] : void 0;
   if (allowedKeys === void 0) return node2;
@@ -32140,8 +32140,8 @@ function walkProperty(node2, path25, vendor, unsupported) {
   for (const [key, value] of Object.entries(node2)) if (allowedKeys.has(key) || isAnnotationOnlyJsonSchemaKeyword(key)) pruned[key] = value;
   else if (key === "pattern" && node2.type === "string" && typeof node2.format === "string") {
     if (!SUPPORTED_STRING_FORMATS.has(node2.format)) pruned[key] = value;
-    else if (typeof value !== "string" || !isLibraryFormatPattern(node2.format, value, vendor)) unsupported.push(`${path25}.${key}`);
-  } else unsupported.push(`${path25}.${key}`);
+    else if (typeof value !== "string" || !isLibraryFormatPattern(node2.format, value, vendor)) unsupported.push(`${path26}.${key}`);
+  } else unsupported.push(`${path26}.${key}`);
   return pruned;
 }
 function walkRequestedSchema(converted, vendor) {
@@ -32158,11 +32158,11 @@ function describeUnsupportedProperties(pruned, fallback) {
   const offenders = Object.entries(pruned.properties).filter(([, node2]) => !parseSchema(PrimitiveSchemaDefinitionSchema, node2).success).map(([name]) => `properties.${name}`);
   return offenders.length > 0 ? offenders.join(", ") : fallback;
 }
-function findDroppedConstraintPaths(original, parsed, path25 = "") {
-  if (Array.isArray(original) && Array.isArray(parsed)) return original.flatMap((item, index) => findDroppedConstraintPaths(item, parsed[index], `${path25}[${index}]`));
+function findDroppedConstraintPaths(original, parsed, path26 = "") {
+  if (Array.isArray(original) && Array.isArray(parsed)) return original.flatMap((item, index) => findDroppedConstraintPaths(item, parsed[index], `${path26}[${index}]`));
   if (!isJsonObject(original) || !isJsonObject(parsed)) return [];
   return Object.entries(original).flatMap(([key, value]) => {
-    const childPath = path25 ? `${path25}.${key}` : key;
+    const childPath = path26 ? `${path26}.${key}` : key;
     if (!Object.prototype.hasOwnProperty.call(parsed, key)) return isAnnotationOnlyJsonSchemaKeyword(key) ? [] : [childPath];
     return findDroppedConstraintPaths(value, parsed[key], childPath);
   });
@@ -36303,8 +36303,8 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     for (let i = 0; i < str.length; i++) if (str[i] === token) ind++;
     return ind;
   }
-  function removeDotSegments(path25) {
-    let input2 = path25;
+  function removeDotSegments(path26) {
+    let input2 = path26;
     const output2 = [];
     let nextSlash = -1;
     let len = 0;
@@ -36642,8 +36642,8 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     if (wsComponent.resourceName) {
       const queryIndex = wsComponent.resourceName.indexOf("?");
-      const path25 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-      wsComponent.path = path25 && path25 !== "/" ? path25 : void 0;
+      const path26 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+      wsComponent.path = path26 && path26 !== "/" ? path26 : void 0;
       wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
       wsComponent.resourceName = void 0;
     }
@@ -40746,11 +40746,11 @@ var require_dist = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     if (!f) throw new Error(`Unknown format "${name}"`);
     return f;
   };
-  function addFormats3(ajv, list, fs25, exportName) {
+  function addFormats3(ajv, list, fs26, exportName) {
     var _a3;
     var _b;
     (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 || (_b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`);
-    for (const f of list) ajv.addFormat(f, fs25[f]);
+    for (const f of list) ajv.addFormat(f, fs26[f]);
   }
   module.exports = exports = formatsPlugin;
   Object.defineProperty(exports, "__esModule", { value: true });
@@ -43374,9 +43374,9 @@ function resolveWorkflowGraphFile() {
 // tools/mcp-servers/apex-mcp/src/server.ts
 import { createHash as createHash8 } from "node:crypto";
 import { spawnSync as spawnSync5 } from "node:child_process";
-import fs24 from "node:fs";
+import fs25 from "node:fs";
 import os5 from "node:os";
-import path24 from "node:path";
+import path25 from "node:path";
 
 // tools/mcp-servers/apex-mcp/node_modules/@modelcontextprotocol/server/dist/index.mjs
 var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
@@ -51833,6 +51833,115 @@ if (false) {
   process.exitCode = runRecorder();
 }
 
+// tools/scripts/apex-onboard.mjs
+import fs14 from "node:fs";
+import path14 from "node:path";
+var REGION_RE = /^[a-z0-9]{2,32}$/;
+var PREFIX_RE = /^[a-z0-9-]{0,16}$/;
+function validateRepoDefaults(doc) {
+  const errors = [];
+  if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
+    return ["repo defaults root must be an object"];
+  }
+  const allowed = /* @__PURE__ */ new Set([
+    "schema_version",
+    "iac_tool",
+    "default_region",
+    "naming_prefix",
+    "mandatory_tags",
+    "policy_source_mode",
+    "management_group_id"
+  ]);
+  for (const key of Object.keys(doc)) {
+    if (!allowed.has(key)) errors.push(`unexpected key '${key}'`);
+  }
+  if (doc.schema_version !== "repo-defaults-v1") {
+    errors.push(`schema_version must be 'repo-defaults-v1'`);
+  }
+  if (!["bicep", "terraform", "both"].includes(doc.iac_tool)) {
+    errors.push(`iac_tool must be 'bicep', 'terraform', or 'both'`);
+  }
+  if (typeof doc.default_region !== "string" || !REGION_RE.test(doc.default_region)) {
+    errors.push(`default_region must be a lowercase alphanumeric Azure region (e.g. 'swedencentral')`);
+  }
+  if (doc.naming_prefix !== void 0 && (typeof doc.naming_prefix !== "string" || !PREFIX_RE.test(doc.naming_prefix))) {
+    errors.push(`naming_prefix must match ^[a-z0-9-]{0,16}$`);
+  }
+  if (doc.mandatory_tags !== void 0) {
+    if (!doc.mandatory_tags || typeof doc.mandatory_tags !== "object" || Array.isArray(doc.mandatory_tags)) {
+      errors.push(`mandatory_tags must be an object of string values`);
+    } else {
+      for (const [k, v] of Object.entries(doc.mandatory_tags)) {
+        if (typeof v !== "string") errors.push(`mandatory_tags.${k} must be a string`);
+      }
+    }
+  }
+  if (doc.policy_source_mode !== void 0 && !["target-verified", "assumed-corp", "ask"].includes(doc.policy_source_mode)) {
+    errors.push(`policy_source_mode must be 'target-verified', 'assumed-corp', or 'ask'`);
+  }
+  if (doc.management_group_id !== void 0 && typeof doc.management_group_id !== "string") {
+    errors.push(`management_group_id must be a string`);
+  }
+  return errors;
+}
+function loadRepoDefaults(workspaceRoot) {
+  const filePath = path14.join(path14.resolve(workspaceRoot), ".apex", "defaults.json");
+  if (!fs14.existsSync(filePath)) {
+    return { found: false, path: ".apex/defaults.json", defaults: null, errors: [] };
+  }
+  try {
+    const parsed = JSON.parse(fs14.readFileSync(filePath, "utf8"));
+    const errors = validateRepoDefaults(parsed);
+    return {
+      found: true,
+      path: ".apex/defaults.json",
+      defaults: errors.length === 0 ? parsed : null,
+      errors
+    };
+  } catch (err) {
+    return {
+      found: true,
+      path: ".apex/defaults.json",
+      defaults: null,
+      errors: [`Failed to parse .apex/defaults.json: ${err instanceof Error ? err.message : String(err)}`]
+    };
+  }
+}
+if (false) {
+  const opts = parseCliArgs(process.argv.slice(2));
+  if (opts.help) {
+    console.log(`Usage: node apex-onboard.mjs [options]
+  --workspace <dir>         Target repository directory (default: cwd)
+  --modules <csv>           Comma-separated modules: ${ALL_MODULES.join(",")}
+  --mg-id <id>              Default Azure Management Group ID
+  --iac <bicep|terraform|both>
+  --region <region>         Default Azure region (default: swedencentral)
+  --naming-prefix <prefix>  Optional CAF naming prefix
+  --policy-source <mode>    target-verified | assumed-corp | ask
+  --plugins-ref <tag|sha>   Pinned jonathan-vella/apex-plugins ref
+  --allow-public-repo       Explicitly allow committed baseline in a public repo
+  --no-gh-probe             Skip gh CLI visibility/settings probe
+  --dry-run                 Preview changes without writing files
+  --json                    Emit machine-readable JSON output`);
+    process.exit(0);
+  }
+  const plan = planOnboarding(opts);
+  const result = applyOnboarding(plan, { dryRun: opts.dryRun });
+  if (opts.json) {
+    console.log(JSON.stringify(result, null, 2));
+  } else {
+    if (!result.ok) {
+      for (const b of result.blockers) console.error(`BLOCKED: ${b}`);
+      process.exit(2);
+    }
+    console.log(opts.dryRun ? "APEX Onboarding Plan (dry-run):" : "APEX Onboarding Applied:");
+    for (const w of result.written) console.log(`  [${w.action}] ${w.path}`);
+    for (const u of result.unchanged) console.log(`  [unchanged] ${u}`);
+    for (const warn of result.warnings) console.warn(`  WARNING: ${warn}`);
+  }
+  process.exit(result.ok ? 0 : 2);
+}
+
 // tools/scripts/requirements-discovery.mjs
 import { randomUUID as randomUUID4 } from "node:crypto";
 var choice = (title, description, options) => ({
@@ -52457,8 +52566,8 @@ if (false) {
 }
 
 // tools/scripts/validate-challenge-findings-decisions.mjs
-import fs15 from "node:fs";
-import path15 from "node:path";
+import fs16 from "node:fs";
+import path16 from "node:path";
 import { fileURLToPath as fileURLToPath7 } from "node:url";
 
 // tools/scripts/_lib/ajv-validator.mjs
@@ -52481,59 +52590,59 @@ function loadValidator(schemaOrPath) {
 }
 
 // tools/scripts/_lib/schema-loader.mjs
-import fs14 from "node:fs";
-import path14 from "node:path";
+import fs15 from "node:fs";
+import path15 from "node:path";
 import { fileURLToPath as fileURLToPath6 } from "node:url";
-var HERE = path14.dirname(fileURLToPath6(import.meta.url));
+var HERE = path15.dirname(fileURLToPath6(import.meta.url));
 var DEFAULT_SCHEMAS_DIRS = [
-  path14.resolve(HERE, "../schemas"),
-  path14.resolve(HERE, "../../schemas")
+  path15.resolve(HERE, "../schemas"),
+  path15.resolve(HERE, "../../schemas")
 ];
 function resolveSchemaPath(schemaFileName, options = {}) {
-  if (options.schemaPath) return path14.resolve(options.schemaPath);
-  if (options.schemaDir) return path14.resolve(options.schemaDir, schemaFileName);
+  if (options.schemaPath) return path15.resolve(options.schemaPath);
+  if (options.schemaDir) return path15.resolve(options.schemaDir, schemaFileName);
   const pluginRoot = (process.env.APEX_PLUGIN_ROOT || process.env.PLUGIN_ROOT || "").trim();
   if (pluginRoot) {
     for (const relDir of ["server/schemas", "tools/schemas"]) {
-      const candidate = path14.resolve(pluginRoot, relDir, schemaFileName);
-      if (fs14.existsSync(candidate)) return candidate;
+      const candidate = path15.resolve(pluginRoot, relDir, schemaFileName);
+      if (fs15.existsSync(candidate)) return candidate;
     }
   }
   for (const dir of DEFAULT_SCHEMAS_DIRS) {
-    const candidate = path14.resolve(dir, schemaFileName);
-    if (fs14.existsSync(candidate)) return candidate;
+    const candidate = path15.resolve(dir, schemaFileName);
+    if (fs15.existsSync(candidate)) return candidate;
   }
-  return path14.resolve(DEFAULT_SCHEMAS_DIRS[1], schemaFileName);
+  return path15.resolve(DEFAULT_SCHEMAS_DIRS[1], schemaFileName);
 }
 function loadSchema(schemaFileName, options = {}) {
   if (options.schema && typeof options.schema === "object") {
     return options.schema;
   }
   const fullPath = resolveSchemaPath(schemaFileName, options);
-  return JSON.parse(fs14.readFileSync(fullPath, "utf8"));
+  return JSON.parse(fs15.readFileSync(fullPath, "utf8"));
 }
 
 // tools/scripts/validate-challenge-findings-decisions.mjs
-var HERE2 = path15.dirname(fileURLToPath7(import.meta.url));
-var ROOT3 = path15.resolve(HERE2, "../..");
+var HERE2 = path16.dirname(fileURLToPath7(import.meta.url));
+var ROOT3 = path16.resolve(HERE2, "../..");
 function loadValidator2(options = {}) {
   return loadValidator(loadSchema("challenge-findings-decisions.schema.json", options));
 }
 function validateFile(validate2, file2, { root = ROOT3, quiet = false } = {}) {
   let data;
   try {
-    data = JSON.parse(fs15.readFileSync(file2, "utf8"));
+    data = JSON.parse(fs16.readFileSync(file2, "utf8"));
   } catch (err) {
-    if (!quiet) console.error(`\u274C ${path15.relative(root, file2)}: cannot read or parse JSON \u2014 ${err.message}`);
+    if (!quiet) console.error(`\u274C ${path16.relative(root, file2)}: cannot read or parse JSON \u2014 ${err.message}`);
     return false;
   }
   const ok = validate2(data);
   if (ok) {
-    if (!quiet) console.log(`\u2705 ${path15.relative(root, file2)}: valid`);
+    if (!quiet) console.log(`\u2705 ${path16.relative(root, file2)}: valid`);
     return true;
   }
   if (!quiet) {
-    console.error(`\u274C ${path15.relative(root, file2)}: schema violation`);
+    console.error(`\u274C ${path16.relative(root, file2)}: schema violation`);
     for (const err of validate2.errors ?? []) {
       console.error(`   - ${err.instancePath || "/"}: ${err.message}`);
     }
@@ -52543,12 +52652,12 @@ function validateFile(validate2, file2, { root = ROOT3, quiet = false } = {}) {
 function* walkDecisionsFiles(dir) {
   let entries;
   try {
-    entries = fs15.readdirSync(dir, { withFileTypes: true });
+    entries = fs16.readdirSync(dir, { withFileTypes: true });
   } catch {
     return;
   }
   for (const entry of entries) {
-    const full = path15.join(dir, entry.name);
+    const full = path16.join(dir, entry.name);
     if (entry.isDirectory()) {
       yield* walkDecisionsFiles(full);
     } else if (entry.isFile() && entry.name.startsWith("challenge-findings-") && entry.name.endsWith("-decisions.json")) {
@@ -52557,14 +52666,14 @@ function* walkDecisionsFiles(dir) {
   }
 }
 function validateDecisionSidecars({ files = [], all = false, root = ROOT3, schema = null, quiet = false } = {}) {
-  const workspaceRoot = path15.resolve(root);
+  const workspaceRoot = path16.resolve(root);
   const validate2 = loadValidator2({ schema });
   const targets = [];
   if (all) {
-    const base = path15.join(workspaceRoot, "agent-output");
+    const base = path16.join(workspaceRoot, "agent-output");
     for (const f of walkDecisionsFiles(base)) targets.push(f);
   } else {
-    for (const f of files) targets.push(path15.resolve(workspaceRoot, f));
+    for (const f of files) targets.push(path16.resolve(workspaceRoot, f));
   }
   const results = targets.map((file2) => ({
     file: file2,
@@ -52582,7 +52691,7 @@ function main2(argv = process.argv.slice(2)) {
   let all = false;
   const files = [];
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--root") root = path15.resolve(argv[++i]);
+    if (argv[i] === "--root") root = path16.resolve(argv[++i]);
     else if (argv[i] === "--all") all = true;
     else files.push(argv[i]);
   }
@@ -52599,8 +52708,8 @@ if (invokedAsScript) {
 }
 
 // tools/scripts/validate-iac-contract-consistency.mjs
-import fs16 from "node:fs";
-import path16 from "node:path";
+import fs17 from "node:fs";
+import path17 from "node:path";
 import { fileURLToPath as fileURLToPath8 } from "node:url";
 import { globSync as globSync2 } from "node:fs";
 
@@ -52616,7 +52725,7 @@ function createAvmTerraformReferenceRegex(flags = "gi") {
 }
 
 // tools/scripts/validate-iac-contract-consistency.mjs
-var ROOT4 = path16.resolve(path16.dirname(fileURLToPath8(import.meta.url)), "../..");
+var ROOT4 = path17.resolve(path17.dirname(fileURLToPath8(import.meta.url)), "../..");
 var AVM_BICEP_RE = createAvmBicepReferenceRegex("g");
 var AVM_TF_RE = createAvmTerraformReferenceRegex("g");
 var HEADING_RE = /^##+\s+([A-Z][a-zA-Z0-9.]+\/[a-zA-Z0-9.]+)\s*:\s*([a-z][a-z0-9-]+)\s*$/gm;
@@ -52646,12 +52755,12 @@ function defaultGlobs() {
   return ["agent-output/*/04-iac-contract.json", "agent-output/*/contracts/04-iac-contract.json"];
 }
 function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = [] } = {}) {
-  const workspaceRoot = path16.resolve(root);
+  const workspaceRoot = path17.resolve(root);
   const r2 = new Reporter("IaC Contract \u2194 Plan Consistency Validator");
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync2(pat, { cwd: workspaceRoot }).map((m) => path16.resolve(workspaceRoot, m));
+    const matched = globSync2(pat, { cwd: workspaceRoot }).map((m) => path17.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -52659,7 +52768,7 @@ function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = []
   }
   files = [...new Set(files)];
   for (const contractPath of files) {
-    const contractRel = path16.relative(workspaceRoot, contractPath);
+    const contractRel = path17.relative(workspaceRoot, contractPath);
     r2.tick();
     let contract;
     try {
@@ -52669,11 +52778,11 @@ function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = []
       continue;
     }
     const errorsBefore = r2.errors;
-    let planPath = path16.resolve(path16.dirname(contractPath), contract.plan_ref?.path ?? "");
-    if (!fs16.existsSync(planPath) && contract.plan_ref?.path) {
+    let planPath = path17.resolve(path17.dirname(contractPath), contract.plan_ref?.path ?? "");
+    if (!fs17.existsSync(planPath) && contract.plan_ref?.path) {
       planPath = resolveProjectFile(projectDirFromPath(contractPath), contract.plan_ref.path);
     }
-    if (!contract.plan_ref?.path || !fs16.existsSync(planPath)) {
+    if (!contract.plan_ref?.path || !fs17.existsSync(planPath)) {
       r2.error(contractRel, `plan_ref.path missing or not on disk: ${contract.plan_ref?.path}`);
       continue;
     }
@@ -52686,7 +52795,7 @@ function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = []
       );
       continue;
     }
-    const planText = fs16.readFileSync(planPath, "utf-8");
+    const planText = fs17.readFileSync(planPath, "utf-8");
     const refs = extractPlanReferences(planText);
     const contractLogical = new Set((contract.resources ?? []).map((res) => res.logical_name));
     if (refs.headings.length > 0) {
@@ -52753,11 +52862,11 @@ if (false) {
 }
 
 // tools/scripts/validate-iac-contract.mjs
-import fs17 from "node:fs";
-import path17 from "node:path";
+import fs18 from "node:fs";
+import path18 from "node:path";
 import { fileURLToPath as fileURLToPath9 } from "node:url";
 import { globSync as globSync3 } from "node:fs";
-var ROOT5 = path17.resolve(path17.dirname(fileURLToPath9(import.meta.url)), "../..");
+var ROOT5 = path18.resolve(path18.dirname(fileURLToPath9(import.meta.url)), "../..");
 var STAGES = ["deploy", "post-deploy", "go-live"];
 function checkUniqueLogicalNames(data, fileRel, r2) {
   const seen = /* @__PURE__ */ new Set();
@@ -52941,14 +53050,14 @@ function checkNsgRuleUniqueness(data, fileRel, r2, root = ROOT5) {
     const rules = res.inputs?.securityRules ?? res.properties?.securityRules ?? res.parameters?.securityRules;
     validateSecurityRuleNames(rules, `resources["${res.logical_name}"]`, fileRel, r2);
   }
-  const contractDir = projectDirFromPath(path17.join(root, fileRel));
+  const contractDir = projectDirFromPath(path18.join(root, fileRel));
   for (const candidateRel of [
     "04-resource-specifications.json",
     "_meta/04-resource-specifications.json",
     "_meta/scratch/04-resource-specifications.json"
   ]) {
-    const specPath = path17.join(contractDir, candidateRel);
-    if (!fs17.existsSync(specPath)) continue;
+    const specPath = path18.join(contractDir, candidateRel);
+    if (!fs18.existsSync(specPath)) continue;
     try {
       const spec = readJson(specPath);
       for (const res of spec.resources ?? []) {
@@ -52960,10 +53069,10 @@ function checkNsgRuleUniqueness(data, fileRel, r2, root = ROOT5) {
   }
   const planRef = data.plan_ref?.path;
   if (planRef) {
-    let planPath = path17.resolve(path17.dirname(path17.join(root, fileRel)), planRef);
-    if (!fs17.existsSync(planPath)) planPath = resolveProjectFile(contractDir, planRef);
-    if (fs17.existsSync(planPath)) {
-      const planText = fs17.readFileSync(planPath, "utf8");
+    let planPath = path18.resolve(path18.dirname(path18.join(root, fileRel)), planRef);
+    if (!fs18.existsSync(planPath)) planPath = resolveProjectFile(contractDir, planRef);
+    if (fs18.existsSync(planPath)) {
+      const planText = fs18.readFileSync(planPath, "utf8");
       const regex = /`securityRules`\s*—\s*`array`\s*—\s*`(\[[^\n`]+\])`/g;
       let match;
       let idx = 0;
@@ -53058,14 +53167,14 @@ function detectCycles(graph, fileRel, r2) {
   }
 }
 function checkRefHashes(data, fileRel, r2, root = ROOT5) {
-  const fileDir = path17.dirname(path17.join(root, fileRel));
+  const fileDir = path18.dirname(path18.join(root, fileRel));
   const pdir = projectDirFromPath(fileDir);
   for (const refKey of ["plan_ref", "l1m_ref"]) {
     const ref = data[refKey];
     if (!ref || !ref.sha256) continue;
-    let refPath = path17.resolve(fileDir, ref.path);
-    if (!fs17.existsSync(refPath)) refPath = resolveProjectFile(pdir, ref.path);
-    if (!fs17.existsSync(refPath)) {
+    let refPath = path18.resolve(fileDir, ref.path);
+    if (!fs18.existsSync(refPath)) refPath = resolveProjectFile(pdir, ref.path);
+    if (!fs18.existsSync(refPath)) {
       r2.warn(fileRel, `${refKey}.path not found on disk: ${ref.path} (skipping hash check)`);
       continue;
     }
@@ -53082,7 +53191,7 @@ function defaultGlobs2() {
   return ["agent-output/*/04-iac-contract.json", "agent-output/*/contracts/04-iac-contract.json"];
 }
 function validateIacContracts({ root = ROOT5, patterns: patterns2 = [], readiness = false, stage = "deploy", schema = null } = {}) {
-  const workspaceRoot = path17.resolve(root);
+  const workspaceRoot = path18.resolve(root);
   const r2 = new Reporter("IaC Contract Validator");
   if (!STAGES.includes(stage)) {
     r2.error("--stage", `must be one of ${STAGES.join(", ")}`);
@@ -53092,7 +53201,7 @@ function validateIacContracts({ root = ROOT5, patterns: patterns2 = [], readines
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs2();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync3(pat, { cwd: workspaceRoot }).map((m) => path17.resolve(workspaceRoot, m));
+    const matched = globSync3(pat, { cwd: workspaceRoot }).map((m) => path18.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -53100,7 +53209,7 @@ function validateIacContracts({ root = ROOT5, patterns: patterns2 = [], readines
   }
   files = [...new Set(files)];
   for (const filePath of files) {
-    const fileRel = path17.relative(workspaceRoot, filePath);
+    const fileRel = path18.relative(workspaceRoot, filePath);
     r2.tick();
     let data;
     try {
@@ -53142,12 +53251,12 @@ if (false) {
 }
 
 // tools/scripts/validate-iac-handoff.mjs
-import fs18 from "node:fs";
-import path18 from "node:path";
+import fs19 from "node:fs";
+import path19 from "node:path";
 import crypto4 from "node:crypto";
 import { fileURLToPath as fileURLToPath10 } from "node:url";
 import { globSync as globSync4 } from "node:fs";
-var ROOT6 = path18.resolve(path18.dirname(fileURLToPath10(import.meta.url)), "../..");
+var ROOT6 = path19.resolve(path19.dirname(fileURLToPath10(import.meta.url)), "../..");
 function assertRepositoryPath(candidate, root = ROOT6) {
   try {
     resolveContainedPath(root, candidate, { allowMissing: true });
@@ -53156,7 +53265,7 @@ function assertRepositoryPath(candidate, root = ROOT6) {
   }
 }
 function walkFiles(dir, files) {
-  const entries = fs18.readdirSync(dir, { withFileTypes: true });
+  const entries = fs19.readdirSync(dir, { withFileTypes: true });
   const bicepStems = /* @__PURE__ */ new Set();
   for (const e of entries) {
     if (e.isFile() && e.name.endsWith(".bicep")) {
@@ -53164,7 +53273,7 @@ function walkFiles(dir, files) {
     }
   }
   for (const entry of entries) {
-    const full = path18.join(dir, entry.name);
+    const full = path19.join(dir, entry.name);
     if (entry.isSymbolicLink()) throw new Error(`Symlinks are not valid handoff inputs: ${full}`);
     if (entry.isDirectory()) {
       if (entry.name === ".terraform" || entry.name === "node_modules" || entry.name === ".git") continue;
@@ -53181,8 +53290,8 @@ function walkFiles(dir, files) {
   }
 }
 function computeTreeHash(rootDir) {
-  if (!fs18.existsSync(rootDir)) return null;
-  if (fs18.lstatSync(rootDir).isSymbolicLink() || !fs18.statSync(rootDir).isDirectory()) {
+  if (!fs19.existsSync(rootDir)) return null;
+  if (fs19.lstatSync(rootDir).isSymbolicLink() || !fs19.statSync(rootDir).isDirectory()) {
     throw new Error("Tree root must be a regular directory");
   }
   const files = [];
@@ -53191,7 +53300,7 @@ function computeTreeHash(rootDir) {
   files.sort();
   const h = crypto4.createHash("sha256");
   for (const f of files) {
-    const rel = path18.relative(rootDir, f).split(path18.sep).join("/");
+    const rel = path19.relative(rootDir, f).split(path19.sep).join("/");
     const digest = sha256File(f);
     h.update(`${rel}\0${digest}\0`);
   }
@@ -53202,9 +53311,9 @@ function checkTreeHash(data, fileRel, r2, skip, root = ROOT6) {
     r2.info(fileRel, "(--skip-tree-hash \u2014 recompute skipped)");
     return;
   }
-  const rootDir = path18.resolve(root, data.tree_hash.root);
+  const rootDir = path19.resolve(root, data.tree_hash.root);
   assertRepositoryPath(rootDir, root);
-  if (!fs18.existsSync(rootDir)) {
+  if (!fs19.existsSync(rootDir)) {
     r2.error(fileRel, `tree_hash.root not found on disk: ${data.tree_hash.root}`);
     return;
   }
@@ -53244,11 +53353,11 @@ function checkValidationVerdict(data, fileRel, r2) {
 function checkL1mRefHash(data, fileRel, r2, root = ROOT6) {
   const ref = data.governance_attestation?.l1m_ref;
   if (!ref || !ref.sha256) return;
-  const fileDir = path18.dirname(path18.join(root, fileRel));
-  let refPath = path18.resolve(fileDir, ref.path);
-  if (!fs18.existsSync(refPath)) refPath = resolveProjectFile(projectDirFromPath(fileDir), ref.path);
+  const fileDir = path19.dirname(path19.join(root, fileRel));
+  let refPath = path19.resolve(fileDir, ref.path);
+  if (!fs19.existsSync(refPath)) refPath = resolveProjectFile(projectDirFromPath(fileDir), ref.path);
   assertRepositoryPath(refPath, root);
-  if (!fs18.existsSync(refPath)) {
+  if (!fs19.existsSync(refPath)) {
     r2.error(
       fileRel,
       `governance_attestation.l1m_ref.path not found on disk: ${ref.path}. The L1m artifact is required for the governance attestation chain \u2014 re-run Step 4 to regenerate it before Step 5 handoff can be trusted.`
@@ -53266,15 +53375,15 @@ function checkL1mRefHash(data, fileRel, r2, root = ROOT6) {
 function checkEntrypointExists(data, fileRel, r2, root = ROOT6) {
   const ep = data.entrypoint?.path;
   if (!ep) return;
-  const epPath = path18.resolve(root, ep);
+  const epPath = path19.resolve(root, ep);
   assertRepositoryPath(epPath, root);
-  const relative = path18.relative(path18.resolve(root, data.tree_hash.root), epPath);
-  if (relative === ".." || relative.startsWith(`..${path18.sep}`) || path18.isAbsolute(relative)) {
+  const relative = path19.relative(path19.resolve(root, data.tree_hash.root), epPath);
+  if (relative === ".." || relative.startsWith(`..${path19.sep}`) || path19.isAbsolute(relative)) {
     r2.error(fileRel, "entrypoint.path must be inside tree_hash.root");
   }
-  if (!fs18.existsSync(epPath)) {
+  if (!fs19.existsSync(epPath)) {
     r2.error(fileRel, `entrypoint.path not found on disk: ${ep}`);
-  } else if (fs18.lstatSync(epPath).isSymbolicLink() || !(["terraform-root", "terraform-module"].includes(data.entrypoint.kind) ? fs18.statSync(epPath).isDirectory() : fs18.statSync(epPath).isFile())) {
+  } else if (fs19.lstatSync(epPath).isSymbolicLink() || !(["terraform-root", "terraform-module"].includes(data.entrypoint.kind) ? fs19.statSync(epPath).isDirectory() : fs19.statSync(epPath).isFile())) {
     r2.error(fileRel, "entrypoint.path must be a regular Bicep file or Terraform root directory");
   }
 }
@@ -53282,13 +53391,13 @@ function defaultGlobs3() {
   return ["agent-output/*/05-iac-handoff.json", "agent-output/*/contracts/05-iac-handoff.json"];
 }
 function validateIacHandoffs({ root = ROOT6, patterns: patterns2 = [], skipTreeHash = false, schema = null } = {}) {
-  const workspaceRoot = path18.resolve(root);
+  const workspaceRoot = path19.resolve(root);
   const r2 = new Reporter("IaC Handoff Validator");
   const validate2 = loadValidator(loadSchema("iac-handoff.schema.json", { schema }));
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs3();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync4(pat, { cwd: workspaceRoot }).map((m) => path18.resolve(workspaceRoot, m));
+    const matched = globSync4(pat, { cwd: workspaceRoot }).map((m) => path19.resolve(workspaceRoot, m));
     files = files.concat(matched);
   }
   files = [...new Set(files)];
@@ -53297,7 +53406,7 @@ function validateIacHandoffs({ root = ROOT6, patterns: patterns2 = [], skipTreeH
     return { ok: true, files: [], errors: 0, warnings: 0, reporter: r2 };
   }
   for (const filePath of files) {
-    const fileRel = path18.relative(workspaceRoot, filePath);
+    const fileRel = path19.relative(workspaceRoot, filePath);
     r2.tick();
     let data;
     try {
@@ -53333,11 +53442,11 @@ if (false) {
 }
 
 // tools/scripts/validate-policy-property-map.mjs
-import fs19 from "node:fs";
-import path19 from "node:path";
+import fs20 from "node:fs";
+import path20 from "node:path";
 import { fileURLToPath as fileURLToPath11 } from "node:url";
 import { globSync as globSync5 } from "node:fs";
-var ROOT7 = path19.resolve(path19.dirname(fileURLToPath11(import.meta.url)), "../..");
+var ROOT7 = path20.resolve(path20.dirname(fileURLToPath11(import.meta.url)), "../..");
 function resolveJsonPointer(doc, pointer) {
   if (!pointer || pointer === "/") return doc;
   const parts = pointer.replace(/^#/, "").split("/").slice(1).map((part) => part.replace(/~1/g, "/").replace(/~0/g, "~"));
@@ -53387,11 +53496,11 @@ function checkUniquePolicyIds(data, fileRel, r2) {
   }
 }
 function checkDenyCoverage(data, fileRel, r2, root = ROOT7) {
-  const fileDir = path19.dirname(path19.join(root, fileRel));
+  const fileDir = path20.dirname(path20.join(root, fileRel));
   const pdir = projectDirFromPath(fileDir);
-  let sibling = path19.join(fileDir, "04-governance-constraints.json");
-  if (!fs19.existsSync(sibling)) sibling = resolveContractPath(pdir, "04-governance-constraints.json");
-  if (!fs19.existsSync(sibling)) {
+  let sibling = path20.join(fileDir, "04-governance-constraints.json");
+  if (!fs20.existsSync(sibling)) sibling = resolveContractPath(pdir, "04-governance-constraints.json");
+  if (!fs20.existsSync(sibling)) {
     r2.info(fileRel, "(no sibling 04-governance-constraints.json \u2014 skipping Deny coverage check)");
     return;
   }
@@ -53464,7 +53573,7 @@ function checkPolicyStatus(data, fileRel, r2) {
 function checkConstraintsRefHash(data, fileRel, r2, root = ROOT7) {
   const ref = data.constraints_ref;
   if (!ref || !ref.sha256) return;
-  const fileDir = path19.dirname(path19.join(root, fileRel));
+  const fileDir = path20.dirname(path20.join(root, fileRel));
   const pdir = projectDirFromPath(fileDir);
   let refPath = null;
   if (isPrivatePolicyReference(ref.path)) {
@@ -53474,11 +53583,11 @@ function checkConstraintsRefHash(data, fileRel, r2, root = ROOT7) {
       refPath = null;
     }
   } else {
-    refPath = path19.resolve(fileDir, ref.path);
-    if (!fs19.existsSync(refPath)) refPath = resolveProjectFile(pdir, ref.path);
-    if (!fs19.existsSync(refPath)) refPath = resolveContractPath(pdir, path19.basename(ref.path));
+    refPath = path20.resolve(fileDir, ref.path);
+    if (!fs20.existsSync(refPath)) refPath = resolveProjectFile(pdir, ref.path);
+    if (!fs20.existsSync(refPath)) refPath = resolveContractPath(pdir, path20.basename(ref.path));
   }
-  if (!refPath || !fs19.existsSync(refPath)) {
+  if (!refPath || !fs20.existsSync(refPath)) {
     r2.error(
       fileRel,
       `constraints_ref.path not found on disk: ${ref.path}. Re-run Step 3.5 governance discovery to regenerate 04-governance-constraints.json before proceeding.`
@@ -53497,13 +53606,13 @@ function defaultGlobs4() {
   return ["agent-output/*/04-policy-property-map.json", "agent-output/*/contracts/04-policy-property-map.json"];
 }
 function validatePolicyPropertyMaps({ root = ROOT7, patterns: patterns2 = [], schema = null } = {}) {
-  const workspaceRoot = path19.resolve(root);
+  const workspaceRoot = path20.resolve(root);
   const r2 = new Reporter("Policy Property Map Validator (L1m)");
   const validate2 = loadValidator(loadSchema("policy-property-map.schema.json", { schema }));
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs4();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync5(pat, { cwd: workspaceRoot }).map((m) => path19.resolve(workspaceRoot, m));
+    const matched = globSync5(pat, { cwd: workspaceRoot }).map((m) => path20.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -53511,7 +53620,7 @@ function validatePolicyPropertyMaps({ root = ROOT7, patterns: patterns2 = [], sc
   }
   files = [...new Set(files)];
   for (const filePath of files) {
-    const fileRel = path19.relative(workspaceRoot, filePath);
+    const fileRel = path20.relative(workspaceRoot, filePath);
     r2.tick();
     let data;
     try {
@@ -53543,19 +53652,19 @@ if (false) {
 }
 
 // tools/scripts/validate-sku-manifest.mjs
-import fs21 from "node:fs";
-import path21 from "node:path";
+import fs22 from "node:fs";
+import path22 from "node:path";
 import { fileURLToPath as fileURLToPath12 } from "node:url";
 
 // tools/scripts/_lib/artifact-index.mjs
-import fs20 from "node:fs";
-import path20 from "node:path";
+import fs21 from "node:fs";
+import path21 from "node:path";
 var AGENT_OUTPUT_DIR = "agent-output";
 var artifactFiles;
 function walk(dir, output2) {
-  if (!fs20.existsSync(dir)) return;
-  for (const entry of fs20.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path20.join(dir, entry.name);
+  if (!fs21.existsSync(dir)) return;
+  for (const entry of fs21.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path21.join(dir, entry.name);
     if (entry.isDirectory()) walk(fullPath, output2);
     else output2.push(fullPath);
   }
@@ -53573,19 +53682,19 @@ function findArtifactFiles(predicate) {
 }
 
 // tools/scripts/validate-sku-manifest.mjs
-var HERE3 = path21.dirname(fileURLToPath12(import.meta.url));
-var ROOT8 = path21.resolve(process.env.APEX_ROOT || process.cwd());
+var HERE3 = path22.dirname(fileURLToPath12(import.meta.url));
+var ROOT8 = path22.resolve(process.env.APEX_ROOT || process.cwd());
 function resolveVnetPlanningRef(root = ROOT8) {
   return [
-    process.env.APEX_PLUGIN_ROOT && path21.join(process.env.APEX_PLUGIN_ROOT, "skills/apex-azure-defaults/references/vnet-planning.md"),
-    process.env.APEX_PLUGIN_ROOT && path21.join(process.env.APEX_PLUGIN_ROOT, "plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
-    process.env.PLUGIN_ROOT && path21.join(process.env.PLUGIN_ROOT, "skills/apex-azure-defaults/references/vnet-planning.md"),
-    process.env.PLUGIN_ROOT && path21.join(process.env.PLUGIN_ROOT, "plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
-    path21.resolve(HERE3, "../../skills/apex-azure-defaults/references/vnet-planning.md"),
-    path21.resolve(HERE3, "../../plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
-    path21.resolve(HERE3, "../../../../plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
-    path21.join(root, ".github/skills/apex-azure-defaults/references/vnet-planning.md")
-  ].find((p) => p && fs21.existsSync(p)) || path21.resolve(HERE3, "../../skills/apex-azure-defaults/references/vnet-planning.md");
+    process.env.APEX_PLUGIN_ROOT && path22.join(process.env.APEX_PLUGIN_ROOT, "skills/apex-azure-defaults/references/vnet-planning.md"),
+    process.env.APEX_PLUGIN_ROOT && path22.join(process.env.APEX_PLUGIN_ROOT, "plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    process.env.PLUGIN_ROOT && path22.join(process.env.PLUGIN_ROOT, "skills/apex-azure-defaults/references/vnet-planning.md"),
+    process.env.PLUGIN_ROOT && path22.join(process.env.PLUGIN_ROOT, "plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    path22.resolve(HERE3, "../../skills/apex-azure-defaults/references/vnet-planning.md"),
+    path22.resolve(HERE3, "../../plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    path22.resolve(HERE3, "../../../../plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    path22.join(root, ".github/skills/apex-azure-defaults/references/vnet-planning.md")
+  ].find((p) => p && fs22.existsSync(p)) || path22.resolve(HERE3, "../../skills/apex-azure-defaults/references/vnet-planning.md");
 }
 var PRICING_TTL_DAYS = Number(process.env.APEX_SKU_PRICING_TTL_DAYS ?? 30);
 var MANIFEST_TTL_DAYS = Number(process.env.APEX_SKU_MANIFEST_TTL_DAYS ?? 90);
@@ -53785,18 +53894,18 @@ function checkFreshness(data, fileRel, r2, now = /* @__PURE__ */ new Date()) {
 }
 function checkMdSync(filePath, data, fileRel, r2, root = ROOT8) {
   let mdPath = filePath.replace(/\.json$/, ".md");
-  if (!fs21.existsSync(mdPath)) {
-    const rootMd = path21.join(projectDirFromPath(filePath), "sku-manifest.md");
-    if (fs21.existsSync(rootMd)) mdPath = rootMd;
+  if (!fs22.existsSync(mdPath)) {
+    const rootMd = path22.join(projectDirFromPath(filePath), "sku-manifest.md");
+    if (fs22.existsSync(rootMd)) mdPath = rootMd;
   }
-  const mdRel = path21.relative(root, mdPath);
-  if (!fs21.existsSync(mdPath)) {
+  const mdRel = path22.relative(root, mdPath);
+  if (!fs22.existsSync(mdPath)) {
     r2.error(fileRel, `Companion MD missing: ${mdRel} \u2014 run 'node tools/scripts/render-sku-manifest-md.mjs <project>'`);
     return;
   }
   let md;
   try {
-    md = fs21.readFileSync(mdPath, "utf-8");
+    md = fs22.readFileSync(mdPath, "utf-8");
   } catch (err) {
     r2.error(mdRel, `Failed to read MD companion: ${err.message}`);
     return;
@@ -53816,12 +53925,12 @@ function checkMdSync(filePath, data, fileRel, r2, root = ROOT8) {
 }
 function loadVnetAttachedWhitelist(root = ROOT8) {
   const vnetPlanningRef = resolveVnetPlanningRef(root);
-  if (!fs21.existsSync(vnetPlanningRef)) {
+  if (!fs22.existsSync(vnetPlanningRef)) {
     throw new Error(
-      `vnet-planning.md not found at ${path21.relative(root, vnetPlanningRef)} \u2014 required for vnet-attached service whitelist`
+      `vnet-planning.md not found at ${path22.relative(root, vnetPlanningRef)} \u2014 required for vnet-attached service whitelist`
     );
   }
-  const text = fs21.readFileSync(vnetPlanningRef, "utf-8");
+  const text = fs22.readFileSync(vnetPlanningRef, "utf-8");
   const heading = "## vnet-attached service whitelist";
   const idx = text.indexOf(heading);
   if (idx < 0) {
@@ -53844,9 +53953,9 @@ function loadVnetAttachedWhitelist(root = ROOT8) {
 }
 function readVnetMode(manifestPath) {
   const statePath = resolveSessionStatePath(manifestPath);
-  if (!fs21.existsSync(statePath)) return void 0;
+  if (!fs22.existsSync(statePath)) return void 0;
   try {
-    const state = JSON.parse(fs21.readFileSync(statePath, "utf-8"));
+    const state = JSON.parse(fs22.readFileSync(statePath, "utf-8"));
     return state?.decisions?.vnet_mode;
   } catch {
     return void 0;
@@ -53872,7 +53981,7 @@ function checkVnetTrigger(filePath, data, fileRel, r2, vnetWhitelist) {
   }
 }
 function validateFile2(filePath, validate2, r2, vnetWhitelist, root = ROOT8) {
-  const rel = path21.relative(root, filePath).replaceAll("\\", "/");
+  const rel = path22.relative(root, filePath).replaceAll("\\", "/");
   let data;
   try {
     data = readJson(filePath);
@@ -53904,19 +54013,19 @@ function validateFile2(filePath, validate2, r2, vnetWhitelist, root = ROOT8) {
 }
 function findManifests(root = ROOT8) {
   return findArtifactFiles((file2) => /^agent-output\/[^/]+\/(?:contracts\/)?sku-manifest\.json$/.test(file2), root).map(
-    (file2) => path21.join(root, file2)
+    (file2) => path22.join(root, file2)
   );
 }
 function resolveTarget(arg, root = ROOT8) {
-  const abs = path21.resolve(root, arg);
-  if (fs21.existsSync(abs)) {
-    const stat = fs21.statSync(abs);
+  const abs = path22.resolve(root, arg);
+  if (fs22.existsSync(abs)) {
+    const stat = fs22.statSync(abs);
     if (stat.isDirectory()) return resolveContractPath(abs, "sku-manifest.json");
     return abs;
   }
-  if (!arg.includes(path21.sep) && !arg.includes("/") && !arg.endsWith(".json")) {
-    const projectGuess = resolveContractPath(path21.join(root, "agent-output", arg), "sku-manifest.json");
-    if (fs21.existsSync(projectGuess)) return projectGuess;
+  if (!arg.includes(path22.sep) && !arg.includes("/") && !arg.endsWith(".json")) {
+    const projectGuess = resolveContractPath(path22.join(root, "agent-output", arg), "sku-manifest.json");
+    if (fs22.existsSync(projectGuess)) return projectGuess;
   }
   return abs;
 }
@@ -53949,14 +54058,14 @@ function createSilentReporter() {
   };
 }
 function validateSkuManifests({ root = ROOT8, project = null, targetPath = null, quiet = true } = {}) {
-  const workspaceRoot = path21.resolve(root);
+  const workspaceRoot = path22.resolve(root);
   const r2 = quiet ? createSilentReporter() : new Reporter("SKU Manifest Validator");
   const validate2 = loadValidator(loadSchema("sku-manifest.schema.json"));
   let vnetWhitelist;
   try {
     vnetWhitelist = loadVnetAttachedWhitelist(workspaceRoot);
   } catch (err) {
-    r2.error(path21.relative(workspaceRoot, resolveVnetPlanningRef(workspaceRoot)), err.message);
+    r2.error(path22.relative(workspaceRoot, resolveVnetPlanningRef(workspaceRoot)), err.message);
     return {
       ok: false,
       files: [],
@@ -53975,15 +54084,15 @@ function validateSkuManifests({ root = ROOT8, project = null, targetPath = null,
     targets = findManifests(workspaceRoot);
   }
   for (const t of targets) {
-    if (!fs21.existsSync(t)) {
-      r2.error(path21.relative(workspaceRoot, t).replaceAll("\\", "/"), "File not found");
+    if (!fs22.existsSync(t)) {
+      r2.error(path22.relative(workspaceRoot, t).replaceAll("\\", "/"), "File not found");
       continue;
     }
     validateFile2(t, validate2, r2, vnetWhitelist, workspaceRoot);
   }
   return {
     ok: r2.errors === 0,
-    files: targets.map((t) => path21.relative(workspaceRoot, t).replaceAll("\\", "/")),
+    files: targets.map((t) => path22.relative(workspaceRoot, t).replaceAll("\\", "/")),
     errors: r2.errorList ?? [],
     warnings: r2.warningList ?? [],
     errorCount: r2.errors,
@@ -53996,8 +54105,8 @@ if (false) {
 
 // tools/mcp-servers/apex-mcp/src/launch-azure-mcp.ts
 import { spawn, spawnSync as spawnSync3 } from "node:child_process";
-import fs22 from "node:fs";
-import path22 from "node:path";
+import fs23 from "node:fs";
+import path23 from "node:path";
 import { fileURLToPath as fileURLToPath13 } from "node:url";
 var PINNED_AZURE_MCP_VERSION = "3.0.0";
 var AZURE_MCP_READ_ONLY_NAMESPACES = [
@@ -54072,12 +54181,12 @@ function resolveAzureMcpLaunch(options = {}) {
   const platform = options.platform ?? process.platform;
   const env = options.env ?? process.env;
   const pluginDataDir = (options.pluginDataDir ?? env.APEX_PLUGIN_DATA ?? env.PLUGIN_DATA ?? "").trim();
-  const checkExists = options.existsSync ?? fs22.existsSync;
+  const checkExists = options.existsSync ?? fs23.existsSync;
   const checkVersion = options.probeVersion ?? ((bin) => probeAzmcpVersion(bin));
   const startArgs = buildServerStartArgs();
   if (pluginDataDir) {
     const binName = platform === "win32" ? "azmcp.exe" : "azmcp";
-    const cachedBin = path22.join(path22.resolve(pluginDataDir), "bin", binName);
+    const cachedBin = path23.join(path23.resolve(pluginDataDir), "bin", binName);
     if (checkExists(cachedBin)) {
       const version2 = checkVersion(cachedBin);
       if (version2 === PINNED_AZURE_MCP_VERSION) {
@@ -54135,15 +54244,15 @@ function launchAzureMcp() {
   });
 }
 var isBundledIntoServer = Boolean(true);
-var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path22.resolve(process.argv[1]) === fileURLToPath13(import.meta.url);
+var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path23.resolve(process.argv[1]) === fileURLToPath13(import.meta.url);
 if (isEntrypoint) {
   launchAzureMcp();
 }
 
 // tools/mcp-servers/apex-mcp/src/python-bridge.ts
 import { spawnSync as spawnSync4 } from "node:child_process";
-import fs23 from "node:fs";
-import path23 from "node:path";
+import fs24 from "node:fs";
+import path24 from "node:path";
 function parsePythonVersion(output2) {
   const m = /Python\s+(\d+)\.(\d+)\.(\d+)/i.exec(output2);
   if (!m) return null;
@@ -54180,22 +54289,22 @@ function probePython() {
 }
 function resolveRecallPythonPath(pluginRoot) {
   const candidates = [
-    path23.join(pluginRoot, "server", "python"),
-    path23.join(pluginRoot, "tools", "apex-recall", "src")
+    path24.join(pluginRoot, "server", "python"),
+    path24.join(pluginRoot, "tools", "apex-recall", "src")
   ];
   for (const dir of candidates) {
-    if (fs23.existsSync(path23.join(dir, "apex_recall"))) return dir;
+    if (fs24.existsSync(path24.join(dir, "apex_recall"))) return dir;
   }
   throw new Error(`Bundled apex_recall package not found under ${pluginRoot}`);
 }
 function resolveDiscoverScript2(pluginRoot = getPluginRoot()) {
   const candidates = [
-    path23.join(pluginRoot, "server", "python", "discover.py"),
-    path23.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
-    path23.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
+    path24.join(pluginRoot, "server", "python", "discover.py"),
+    path24.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
+    path24.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
   ];
   for (const script of candidates) {
-    if (fs23.existsSync(script)) return script;
+    if (fs24.existsSync(script)) return script;
   }
   throw new Error(`Bundled discover.py not found under ${pluginRoot}`);
 }
@@ -54209,7 +54318,7 @@ function runApexRecall(args, workspaceRoot, options = {}) {
     throw new Error(probe.error || "Python 3.15+ is required for apex-recall");
   }
   const pyArgs = probe.executable === "py" ? ["-3.15", "-m", "apex_recall", ...args] : ["-m", "apex_recall", ...args];
-  const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path23.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
+  const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path24.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
   const res = spawnSync4(probe.executable, pyArgs, {
     cwd: workspaceRoot,
     env: {
@@ -54494,7 +54603,7 @@ function validateQuestionPayload(form, context = null, options = {}) {
 // tools/mcp-servers/apex-mcp/src/server.ts
 function defaultCopilotSessionStateDir() {
   const copilotHome = process.env.COPILOT_HOME?.trim();
-  return copilotHome ? path24.join(copilotHome, "session-state") : path24.join(os5.homedir(), ".copilot", "session-state");
+  return copilotHome ? path25.join(copilotHome, "session-state") : path25.join(os5.homedir(), ".copilot", "session-state");
 }
 function jsonResult(payload, isError = false) {
   return {
@@ -54507,7 +54616,7 @@ function isWsl2() {
   if (process.platform !== "linux") return false;
   if (process.env.WSL_DISTRO_NAME || process.env.WSL_INTEROP) return true;
   try {
-    return fs24.readFileSync("/proc/version", "utf8").toLowerCase().includes("microsoft");
+    return fs25.readFileSync("/proc/version", "utf8").toLowerCase().includes("microsoft");
   } catch {
     return false;
   }
@@ -54581,11 +54690,11 @@ var ACTION_TO_SUBCOMMAND = {
 var catalogCache = /* @__PURE__ */ new Map();
 function readCachedJson(filePath) {
   if (!catalogCache.has(filePath)) {
-    catalogCache.set(filePath, JSON.parse(fs24.readFileSync(filePath, "utf8")));
+    catalogCache.set(filePath, JSON.parse(fs25.readFileSync(filePath, "utf8")));
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.1.6";
+var SERVER_VERSION = "1.2.0";
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];
@@ -54705,7 +54814,7 @@ function createApexMcpServer() {
         const supporting_inputs = supportingInputs.map((p) => {
           if (isPrivatePolicyReference(p)) {
             const privFile = resolvePrivatePolicyReference(realRoot, p);
-            const sha2562 = createHash8("sha256").update(fs24.readFileSync(privFile)).digest("hex");
+            const sha2562 = createHash8("sha256").update(fs25.readFileSync(privFile)).digest("hex");
             return { path: p, sha256: sha2562 };
           }
           const sup = assertWorkspacePath(realRoot, p);
@@ -54714,7 +54823,7 @@ function createApexMcpServer() {
         return jsonResult({ ok: true, cache_inputs, ...supporting_inputs.length > 0 ? { supporting_inputs } : {} });
       }
       if (action === "preflight") {
-        const input2 = payload ?? (targetPath ? JSON.parse(fs24.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
+        const input2 = payload ?? (targetPath ? JSON.parse(fs25.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
         if (!input2) return jsonResult({ ok: false, error: "payload or targetPath is required for preflight" }, true);
         const result2 = preflightReviewRequest(input2, realRoot);
         return jsonResult({ ok: true, result: result2 });
@@ -54741,7 +54850,7 @@ function createApexMcpServer() {
         return jsonResult({ ok: true, output: containedOut.relativePosix, review_execution: recorded.review_execution });
       }
       if (action === "validate") {
-        const doc = payload ?? (targetPath ? JSON.parse(fs24.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
+        const doc = payload ?? (targetPath ? JSON.parse(fs25.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
         if (!doc) return jsonResult({ ok: false, error: "payload or targetPath is required for validate" }, true);
         const errors = validateReview(doc, { root: realRoot, verifyCurrent });
         return jsonResult({ ok: errors.length === 0, errors }, errors.length > 0);
@@ -54754,9 +54863,10 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_requirements",
     {
-      description: "Validate native ask_user question forms (with optional applicability context) or preflight requirements discovery payloads.",
+      description: "Validate native ask_user question forms (with optional applicability context), preflight requirements discovery payloads, or load validated .apex/defaults.json repository defaults.",
       inputSchema: external_exports.object({
-        action: external_exports.enum(["discovery_form", "validate_question_form"]),
+        action: external_exports.enum(["discovery_form", "validate_question_form", "repo_defaults"]),
+        workspace: external_exports.string().optional().describe("Optional absolute workspace path (required for action='repo_defaults'; attaches repo defaults to discovery_form when present)."),
         form: external_exports.unknown().optional().describe("ask_user payload ({ message, requestedSchema }) to validate."),
         context: external_exports.unknown().optional().describe("Optional applicability context ({ answers, fields })."),
         requireContext: external_exports.boolean().optional(),
@@ -54766,7 +54876,22 @@ function createApexMcpServer() {
       }),
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true }
     },
-    async ({ action, form, context, requireContext = false, stage, answers = {}, evidence }) => {
+    async ({ action, workspace, form, context, requireContext = false, stage, answers = {}, evidence }) => {
+      if (action === "repo_defaults") {
+        if (!workspace) {
+          return jsonResult({ ok: false, error: "workspace is required for repo_defaults" }, true);
+        }
+        const realRoot = assertWorkspaceRoot(workspace);
+        const loaded = loadRepoDefaults(realRoot);
+        return jsonResult(
+          {
+            ok: loaded.errors.length === 0,
+            precedence: "explicit user answers > project state > .apex/defaults.json > APEX built-in defaults",
+            ...loaded
+          },
+          loaded.errors.length > 0
+        );
+      }
       if (action === "validate_question_form") {
         const failures = validateQuestionPayload(form, context ?? null, { requireContext });
         return jsonResult({ ok: failures.length === 0, failures }, failures.length > 0);
@@ -54775,7 +54900,12 @@ function createApexMcpServer() {
         return jsonResult({ ok: false, error: "stage is required for discovery_form" }, true);
       }
       const result = buildDiscoveryForm(stage, answers, evidence);
-      return jsonResult({ ok: true, result });
+      const repoDefaults = workspace ? loadRepoDefaults(assertWorkspaceRoot(workspace)) : null;
+      return jsonResult({
+        ok: true,
+        result,
+        ...repoDefaults?.found ? { repo_defaults: repoDefaults } : {}
+      });
     }
   );
   server.registerTool(
@@ -54839,7 +54969,7 @@ function createApexMcpServer() {
         const reqTarget = requestPath || targetPath;
         if (!reqTarget) return jsonResult({ ok: false, error: "requestPath or targetPath is required for preflight" }, true);
         const contained2 = assertWorkspacePath(realRoot, reqTarget);
-        const raw = JSON.parse(fs24.readFileSync(contained2.realPath, "utf8"));
+        const raw = JSON.parse(fs25.readFileSync(contained2.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         const result2 = validateCostRequest(raw, { cwd: realRoot });
         const binding = result2.ok ? bindCostRequest(raw, { requestPath: contained2.realPath, cwd: realRoot }) : null;
@@ -54855,7 +54985,7 @@ function createApexMcpServer() {
         const containedReq = assertWorkspacePath(realRoot, requestPath);
         const containedQuery = assertWorkspacePath(realRoot, queryPath);
         const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
-        const raw = JSON.parse(fs24.readFileSync(containedReq.realPath, "utf8"));
+        const raw = JSON.parse(fs25.readFileSync(containedReq.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         const res = executePricingQueryLifecycle({
           mode: action === "reserve_query" ? "reserve-query" : "issue-query",
@@ -54874,7 +55004,7 @@ function createApexMcpServer() {
         }
         const containedReq = assertWorkspacePath(realRoot, requestPath);
         const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
-        const raw = JSON.parse(fs24.readFileSync(containedReq.realPath, "utf8"));
+        const raw = JSON.parse(fs25.readFileSync(containedReq.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         try {
           const evidence = await fetchRetailEvidence(raw, fetch, {
@@ -54899,7 +55029,7 @@ function createApexMcpServer() {
         if (!queryPath || !outputPath2 || !callId) {
           return jsonResult({ ok: false, error: "queryPath, outputPath, and callId are required for capture_response" }, true);
         }
-        const query = JSON.parse(fs24.readFileSync(assertWorkspacePath(realRoot, queryPath).realPath, "utf8"));
+        const query = JSON.parse(fs25.readFileSync(assertWorkspacePath(realRoot, queryPath).realPath, "utf8"));
         const outAbs = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath;
         let resolvedNativeCallId = nativeCallId ?? null;
         if (responsePath && !resolvedNativeCallId) {
@@ -54964,7 +55094,7 @@ function createApexMcpServer() {
       }
       if (action === "derive_sku_allowlist") {
         if (targetPath) {
-          const gov = JSON.parse(fs24.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8"));
+          const gov = JSON.parse(fs25.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8"));
           return jsonResult({ ok: true, projection: deriveProjection(gov) });
         }
         const res = runDeriveSkuAllowlist({
@@ -54978,7 +55108,7 @@ function createApexMcpServer() {
       }
       if (!targetPath) return jsonResult({ ok: false, error: "targetPath is required for validate_estimate" }, true);
       const contained = assertWorkspacePath(realRoot, targetPath);
-      const estimate = JSON.parse(fs24.readFileSync(contained.realPath, "utf8"));
+      const estimate = JSON.parse(fs25.readFileSync(contained.realPath, "utf8"));
       const result = validateEstimate(estimate, {
         cwd: realRoot,
         ...requestPath ? { requestPath: assertWorkspacePath(realRoot, requestPath).realPath } : {}
@@ -55052,12 +55182,12 @@ function createApexMcpServer() {
       if (action === "workflow_graph") {
         const filePath2 = resolveWorkflowGraphFile();
         const graph = readCachedJson(filePath2);
-        return jsonResult({ ok: true, source: path24.basename(filePath2), graph });
+        return jsonResult({ ok: true, source: path25.basename(filePath2), graph });
       }
       if (action === "deprecations_check") {
         const filePath2 = resolveDataFile("azure-deprecations.json");
         const data = readCachedJson(filePath2);
-        if (!query) return jsonResult({ ok: true, source: path24.basename(filePath2), data });
+        if (!query) return jsonResult({ ok: true, source: path25.basename(filePath2), data });
         const q2 = query.toLowerCase();
         const entries = Array.isArray(data) ? data : Array.isArray(data.deprecations) ? data.deprecations : Object.entries(data);
         const matches2 = entries.filter((item) => JSON.stringify(item).toLowerCase().includes(q2)).slice(0, limit);
@@ -55067,7 +55197,7 @@ function createApexMcpServer() {
       const index = readCachedJson(filePath);
       if (!query) {
         const keys = Object.keys(index);
-        return jsonResult({ ok: true, source: path24.basename(filePath), topLevelKeys: keys });
+        return jsonResult({ ok: true, source: path25.basename(filePath), topLevelKeys: keys });
       }
       const q = query.toLowerCase();
       const rawEntries = Array.isArray(index.modules) ? index.modules : Object.entries(index).map(([k, v]) => ({ key: k, value: v }));
