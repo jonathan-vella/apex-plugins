@@ -3419,6 +3419,11 @@ function parseReviewJson(content) {
   );
   return candidates[0];
 }
+function stripHexWhitespace(value) {
+  if (typeof value !== "string") return value;
+  const compact = value.replace(/\s+/g, "");
+  return /^[0-9a-f]{64}$/i.test(compact) ? compact : value;
+}
 function normalizeReviewDoc(doc, input, root) {
   const entries = Array.isArray(doc.batch_results) ? doc.batch_results : [doc];
   for (const entry of entries) {
@@ -3428,9 +3433,21 @@ function normalizeReviewDoc(doc, input, root) {
     }
     if (object(input?.cache_inputs) && !Object.hasOwn(entry, "cache_inputs")) {
       entry.cache_inputs = structuredClone(input.cache_inputs);
+    } else if (object(entry.cache_inputs)) {
+      for (const [k, v] of Object.entries(entry.cache_inputs)) {
+        if (/(?:_sha|_hash)$/.test(k) && typeof v === "string") {
+          entry.cache_inputs[k] = stripHexWhitespace(v);
+        }
+      }
     }
     if (Array.isArray(input?.supporting_inputs) && !Object.hasOwn(entry, "supporting_inputs")) {
       entry.supporting_inputs = structuredClone(input.supporting_inputs);
+    } else if (Array.isArray(entry.supporting_inputs)) {
+      for (const item of entry.supporting_inputs) {
+        if (object(item) && typeof item.sha256 === "string") {
+          item.sha256 = stripHexWhitespace(item.sha256);
+        }
+      }
     }
     if (!Array.isArray(entry.findings)) continue;
     for (const finding of entry.findings) {
@@ -3454,20 +3471,54 @@ function normalizeReviewDoc(doc, input, root) {
     }
   }
 }
+function parseLeadingJsonObject(text) {
+  const trimmed = String(text ?? "").trimStart();
+  if (!trimmed.startsWith("{")) return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < trimmed.length; i++) {
+    const ch = trimmed[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === "{") {
+      depth++;
+    } else if (ch === "}") {
+      depth--;
+      if (depth === 0) {
+        const parsed = JSON.parse(trimmed.slice(0, i + 1));
+        return object(parsed) ? parsed : null;
+      }
+    }
+  }
+  return null;
+}
 function parseReviewEnvelopeHeader(prompt) {
   if (typeof prompt !== "string") return null;
-  if (prompt.startsWith("APEX_REVIEW\n")) {
+  const inlineMatch = prompt.match(/^APEX_REVIEW\r?\n/);
+  if (inlineMatch) {
     try {
-      const parsed = JSON.parse(prompt.slice("APEX_REVIEW\n".length));
-      return object(parsed) ? { kind: "inline", payload: parsed } : null;
+      const parsed = parseLeadingJsonObject(prompt.slice(inlineMatch[0].length));
+      return parsed ? { kind: "inline", payload: parsed } : null;
     } catch {
       return null;
     }
   }
-  if (prompt.startsWith("APEX_REVIEW_FILE\n")) {
+  const fileMatch = prompt.match(/^APEX_REVIEW_FILE\r?\n/);
+  if (fileMatch) {
     try {
-      const parsed = JSON.parse(prompt.slice("APEX_REVIEW_FILE\n".length));
-      return object(parsed) ? { kind: "file", payload: parsed } : null;
+      const parsed = parseLeadingJsonObject(prompt.slice(fileMatch[0].length));
+      return parsed ? { kind: "file", payload: parsed } : null;
     } catch {
       return null;
     }
@@ -3720,11 +3771,12 @@ function extractReview(events, workerId, parentId, { root = process.cwd() } = {}
       "Exactly one successful matching parent task dispatch without caller overrides is required"
     );
   }
+  const envelopeHeader = parseReviewEnvelopeHeader(args.prompt);
   requireEvidence(
-    typeof args.prompt === "string" && (args.prompt.startsWith("APEX_REVIEW\n") || args.prompt.startsWith("APEX_REVIEW_FILE\n")),
+    Boolean(envelopeHeader),
     "Task prompt must be APEX_REVIEW or APEX_REVIEW_FILE followed by one JSON object"
   );
-  const input = args.prompt.startsWith("APEX_REVIEW_FILE\n") ? loadVerifiedReviewFileEnvelope(JSON.parse(args.prompt.slice("APEX_REVIEW_FILE\n".length)), root) : JSON.parse(args.prompt.slice("APEX_REVIEW\n".length));
+  const input = envelopeHeader.kind === "file" ? loadVerifiedReviewFileEnvelope(envelopeHeader.payload, root) : envelopeHeader.payload;
   requireEvidence(object(input), "Review input must be an object");
   requireEvidence(
     nonempty(input.request_id) && nonempty(input.step) && ["default", "deep"].includes(input.review_depth),
@@ -4238,6 +4290,8 @@ if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path4.basename(proces
 }
 export {
   extractReview,
+  normalizeReviewDoc,
+  parseReviewEnvelopeHeader,
   preflightReviewRequest,
   recordReview,
   resolveEventsFromDir,
