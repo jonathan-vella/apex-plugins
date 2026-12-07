@@ -52263,6 +52263,9 @@ if (false) {
   --oidc-trust-mode <mode>  environment | branch (default: environment)
   --init-git                Initialize a Git repository if workspace is a plain folder
   --default-branch <name>   Default branch name when initializing Git (default: main)
+  --create-github-repo      Create a GitHub repository from the local folder via gh CLI
+  --repo-visibility <vis>   private | public for --create-github-repo (default: private)
+  --repo-name <name>        Optional GitHub repository name (default: folder name)
   --plugins-ref <tag|sha>   Pinned jonathan-vella/apex-plugins ref
   --allow-public-repo       Explicitly allow committed baseline in a public repo
   --no-gh-probe             Skip gh CLI visibility/settings probe
@@ -52283,6 +52286,11 @@ if (false) {
     if (result.gitInitPlanned) {
       console.log(
         opts.dryRun ? `  [git init] initialize Git repository on branch '${plan.defaultBranch}'` : `  [git init] initialized Git repository on branch '${plan.defaultBranch}'`
+      );
+    }
+    if (result.githubRepoCreatePlanned) {
+      console.log(
+        opts.dryRun ? `  [gh repo create] create ${plan.githubRepoCreate.visibility} GitHub repo '${plan.githubRepoCreate.name}' and set origin` : `  [gh repo create] created ${plan.githubRepoCreate.visibility} GitHub repo '${plan.githubRepoCreate.name}'${result.githubRepoUrl ? ` (${result.githubRepoUrl})` : ""}`
       );
     }
     for (const w of result.written) console.log(`  [${w.action}] ${w.path}`);
