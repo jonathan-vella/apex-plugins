@@ -52260,6 +52260,9 @@ if (false) {
   --region <region>         Default Azure region (default: swedencentral)
   --naming-prefix <prefix>  Optional CAF naming prefix
   --policy-source <mode>    target-verified | assumed-corp | ask
+  --oidc-trust-mode <mode>  environment | branch (default: environment)
+  --init-git                Initialize a Git repository if workspace is a plain folder
+  --default-branch <name>   Default branch name when initializing Git (default: main)
   --plugins-ref <tag|sha>   Pinned jonathan-vella/apex-plugins ref
   --allow-public-repo       Explicitly allow committed baseline in a public repo
   --no-gh-probe             Skip gh CLI visibility/settings probe
@@ -52277,6 +52280,11 @@ if (false) {
       process.exit(2);
     }
     console.log(opts.dryRun ? "APEX Onboarding Plan (dry-run):" : "APEX Onboarding Applied:");
+    if (result.gitInitPlanned) {
+      console.log(
+        opts.dryRun ? `  [git init] initialize Git repository on branch '${plan.defaultBranch}'` : `  [git init] initialized Git repository on branch '${plan.defaultBranch}'`
+      );
+    }
     for (const w of result.written) console.log(`  [${w.action}] ${w.path}`);
     for (const u of result.unchanged) console.log(`  [unchanged] ${u}`);
     for (const warn of result.warnings) console.warn(`  WARNING: ${warn}`);

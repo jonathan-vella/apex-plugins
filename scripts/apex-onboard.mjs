@@ -33,6 +33,7 @@ var END_MARKER = "# END APEX MANAGED";
 var DEFAULT_PLUGINS_REF = "v1.2.0";
 var REGION_RE = /^[a-z0-9]{2,32}$/;
 var PREFIX_RE = /^[a-z0-9-]{0,16}$/;
+var BRANCH_RE = /^[A-Za-z0-9._/-]{1,100}$/;
 function normalizeLf(text) {
   return String(text).replace(/\r\n/g, "\n");
 }
@@ -910,10 +911,21 @@ function planOnboarding(options) {
   if (!["environment", "branch"].includes(oidcTrustMode)) {
     throw new Error(`Invalid oidcTrustMode '${oidcTrustMode}'. Expected 'environment' or 'branch'.`);
   }
+  const initGit = Boolean(options.initGit);
+  const defaultBranch = options.defaultBranch || inspection.defaultBranch || "main";
+  if (!BRANCH_RE.test(defaultBranch) || defaultBranch.startsWith("-") || defaultBranch.includes("..")) {
+    throw new Error(`Invalid defaultBranch '${defaultBranch}'.`);
+  }
   const pluginsRef = options.pluginsRef || DEFAULT_PLUGINS_REF;
   const allowPublicRepo = Boolean(options.allowPublicRepo);
   const warnings = [];
   const blockers = [];
+  const gitInit = { needed: !inspection.isGitRepo && initGit, branch: defaultBranch };
+  if (!inspection.isGitRepo && !initGit) {
+    warnings.push(
+      `Workspace is not a Git repository yet. Pass --init-git (or confirm Git initialization in /apex-onboard) to initialize it with 'git init -b ${defaultBranch}'.`
+    );
+  }
   if (modules.includes("governance-baseline") && inspection.visibility === "public" && !allowPublicRepo) {
     blockers.push(
       "Repository visibility is PUBLIC. Refusing to enable committed governance baseline without explicit --allow-public-repo override (baselines contain subscription IDs and policy assignments)."
@@ -938,15 +950,15 @@ function planOnboarding(options) {
   if (modules.includes("governance-baseline") && blockers.length === 0) {
     addFile(
       ".github/workflows/apex-governance-baseline.yml",
-      renderGovernanceWorkflow({ pluginsRef, defaultBranch: inspection.defaultBranch, allowPublicRepo, oidcTrustMode })
+      renderGovernanceWorkflow({ pluginsRef, defaultBranch, allowPublicRepo, oidcTrustMode })
     );
     addFile(
       "scripts/setup-apex-governance-oidc.sh",
-      renderOidcBootstrapBash({ mgId, defaultBranch: inspection.defaultBranch, oidcTrustMode })
+      renderOidcBootstrapBash({ mgId, defaultBranch, oidcTrustMode })
     );
     addFile(
       "scripts/setup-apex-governance-oidc.ps1",
-      renderOidcBootstrapPs1({ mgId, defaultBranch: inspection.defaultBranch, oidcTrustMode })
+      renderOidcBootstrapPs1({ mgId, defaultBranch, oidcTrustMode })
     );
   }
   if (modules.includes("git-hooks")) {
@@ -985,6 +997,8 @@ function planOnboarding(options) {
     modules,
     iacTool,
     defaultRegion,
+    defaultBranch,
+    gitInit,
     warnings,
     blockers,
     files
@@ -995,11 +1009,39 @@ function applyOnboarding(plan, { dryRun = false } = {}) {
     return {
       ok: false,
       dryRun,
+      gitInitialized: false,
+      gitInitPlanned: false,
       blockers: plan.blockers,
       warnings: plan.warnings,
       written: [],
       unchanged: []
     };
+  }
+  let gitInitialized = false;
+  const gitInitPlanned = Boolean(plan.gitInit?.needed);
+  if (gitInitPlanned && !dryRun) {
+    fs.mkdirSync(plan.workspace, { recursive: true });
+    const branch = plan.gitInit.branch || "main";
+    let res = runCmd("git", ["init", "-b", branch], plan.workspace);
+    if (!res.ok) {
+      res = runCmd("git", ["init"], plan.workspace);
+      if (res.ok) {
+        runCmd("git", ["symbolic-ref", "HEAD", `refs/heads/${branch}`], plan.workspace);
+      }
+    }
+    if (!res.ok) {
+      return {
+        ok: false,
+        dryRun,
+        gitInitialized: false,
+        gitInitPlanned: true,
+        blockers: [`Failed to initialize Git repository in ${plan.workspace}: ${res.stderr || res.stdout || "git init failed"}`],
+        warnings: plan.warnings,
+        written: [],
+        unchanged: []
+      };
+    }
+    gitInitialized = true;
   }
   const written = [];
   const unchanged = [];
@@ -1018,6 +1060,8 @@ function applyOnboarding(plan, { dryRun = false } = {}) {
   return {
     ok: true,
     dryRun,
+    gitInitialized,
+    gitInitPlanned,
     warnings: plan.warnings,
     blockers: [],
     written,
@@ -1044,6 +1088,8 @@ function parseCliArgs(argv) {
     else if (arg === "--naming-prefix") opts.namingPrefix = argv[++i];
     else if (arg === "--policy-source") opts.policySourceMode = argv[++i];
     else if (arg === "--oidc-trust-mode") opts.oidcTrustMode = argv[++i];
+    else if (arg === "--default-branch") opts.defaultBranch = argv[++i];
+    else if (arg === "--init-git") opts.initGit = true;
     else if (arg === "--plugins-ref") opts.pluginsRef = argv[++i];
     else if (arg === "--allow-public-repo") opts.allowPublicRepo = true;
     else if (arg === "--no-gh-probe") opts.probeGh = false;
@@ -1064,6 +1110,9 @@ if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path.basename(process
   --region <region>         Default Azure region (default: swedencentral)
   --naming-prefix <prefix>  Optional CAF naming prefix
   --policy-source <mode>    target-verified | assumed-corp | ask
+  --oidc-trust-mode <mode>  environment | branch (default: environment)
+  --init-git                Initialize a Git repository if workspace is a plain folder
+  --default-branch <name>   Default branch name when initializing Git (default: main)
   --plugins-ref <tag|sha>   Pinned jonathan-vella/apex-plugins ref
   --allow-public-repo       Explicitly allow committed baseline in a public repo
   --no-gh-probe             Skip gh CLI visibility/settings probe
@@ -1081,6 +1130,11 @@ if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path.basename(process
       process.exit(2);
     }
     console.log(opts.dryRun ? "APEX Onboarding Plan (dry-run):" : "APEX Onboarding Applied:");
+    if (result.gitInitPlanned) {
+      console.log(
+        opts.dryRun ? `  [git init] initialize Git repository on branch '${plan.defaultBranch}'` : `  [git init] initialized Git repository on branch '${plan.defaultBranch}'`
+      );
+    }
     for (const w of result.written) console.log(`  [${w.action}] ${w.path}`);
     for (const u of result.unchanged) console.log(`  [unchanged] ${u}`);
     for (const warn of result.warnings) console.warn(`  WARNING: ${warn}`);
