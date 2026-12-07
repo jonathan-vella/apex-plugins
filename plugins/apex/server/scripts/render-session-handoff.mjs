@@ -2737,7 +2737,7 @@ function renderHandoff(view, { owner, operation }) {
     if (result.status !== "current" || result.gate_status === "blocked" && !Object.keys(session.risk_authorizations || {}).length)
       throw new Error("Required current review is invalid or unresolved; return to its owner");
   }
-  const action = /CodeGen$/.test(owner) ? "codegen" : /Deploy$/.test(owner) ? "deploy" : owner === "08-As-Built" ? "deployment-complete" : "plan-complete";
+  const action = /CodeGen$/.test(owner) ? "codegen" : /Deploy$/.test(owner) ? "deploy" : owner === "As-Built" || owner === "08-As-Built" ? "deployment-complete" : "plan-complete";
   const readiness = session.gate_readiness?.[action];
   if (readiness?.status === "blocked") throw new Error(`Requested ${action} gate is blocked: ${readiness.error}`);
   if (Object.keys(session.risk_authorizations || {}).length && !readiness)
