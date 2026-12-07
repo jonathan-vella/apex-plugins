@@ -56055,8 +56055,16 @@ function validateExample(example, checkCompanions) {
   }
   const message = example.message;
   const schema = example.requestedSchema;
-  if (typeof message !== "string" || message.trim() === "" || !isPlainObject4(schema)) {
+  if (typeof message !== "string" || message.trim() === "") {
     throw new Error("message and requestedSchema are required");
+  }
+  if (!isPlainObject4(schema)) {
+    if (schema === void 0 || schema === null) {
+      throw new Error("message and requestedSchema are required");
+    }
+    throw new Error(
+      `requestedSchema must be an object { properties: { ... } }, got ${Array.isArray(schema) ? "array" : typeof schema}`
+    );
   }
   if (!sameKeys(schema, ["properties"])) {
     throw new Error("native requestedSchema supports only properties; validate additional constraints separately");
@@ -56324,7 +56332,7 @@ function readCachedJson(filePath) {
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.2.1";
+var SERVER_VERSION = "1.2.2";
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];
@@ -56596,7 +56604,9 @@ function createApexMcpServer() {
       inputSchema: external_exports.object({
         action: external_exports.enum(["discovery_form", "validate_question_form", "repo_defaults"]),
         workspace: external_exports.string().optional().describe("Optional absolute workspace path (required for action='repo_defaults'; attaches repo defaults to discovery_form when present)."),
-        form: external_exports.unknown().optional().describe("ask_user payload ({ message, requestedSchema }) to validate."),
+        form: external_exports.unknown().optional().describe(
+          "ask_user payload object: { message: string, requestedSchema: { properties: { <fieldName>: { type, title, ... } } } }."
+        ),
         context: external_exports.unknown().optional().describe("Optional applicability context ({ answers, fields })."),
         requireContext: external_exports.boolean().optional(),
         stage: external_exports.string().optional().describe("Discovery stage for discovery_form (e.g. business, migration, workload, access)."),
@@ -56982,8 +56992,8 @@ function createApexMcpServer() {
     }) => {
       const realRoot = assertWorkspaceRoot(workspace);
       if (action === "check_h2_order") {
-        const isPathLike = Boolean(artifact && (artifact.includes("/") || artifact.includes("\\")));
-        const res2 = artifact && (!project || isPathLike) ? checkH2Order({ filePath: assertWorkspacePath(realRoot, artifact).realPath, root: realRoot }) : checkH2Order({ project: project ?? null, artifact: artifact ?? null, root: realRoot });
+        const pathArg = targetPath ?? (artifact && (artifact.includes("/") || artifact.includes("\\") || !project) ? artifact : null);
+        const res2 = pathArg ? checkH2Order({ filePath: assertWorkspacePath(realRoot, pathArg).realPath, root: realRoot }) : checkH2Order({ project: project ?? null, artifact: artifact ?? null, root: realRoot });
         return jsonResult(res2, res2.exitCode !== 0);
       }
       if (action === "format_bicep") {
