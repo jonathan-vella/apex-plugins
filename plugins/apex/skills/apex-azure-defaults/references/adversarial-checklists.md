@@ -2,7 +2,7 @@
 
 # Adversarial Review Checklists
 
-Detailed checklists used by the `challenger-review-subagent` during adversarial passes.
+Detailed checklists used by `rubber-duck` during adversarial review passes.
 
 ## Azure Infrastructure Skepticism Surfaces
 
@@ -15,9 +15,9 @@ When challenging artifacts, be skeptical about:
 - **Region Availability**: Are all planned SKUs and services actually available in the target region?
 - **WAF Balance**: Does the architecture over-optimize one WAF pillar at the expense of others?
 - **Cost Estimates**: Are prices worker-verified under the
-      [pricing evidence contract](pricing-guidance.md#constrained-direct-api-fallback), rather than parametric guesses?
+      [pricing evidence contract](pricing-guidance-advanced.md#constrained-direct-api-fallback), rather than parametric guesses?
 - **Security Baseline**: Apply the
-      [canonical security contract](../../../instructions/references/iac-security-baseline.md#private-networking-and-dns).
+      [canonical security contract](iac-security-baseline.md#private-networking-and-dns).
       Verify endpoint coverage, public-access posture, application boundary and DNS ownership in every environment.
 - **Deployment Strategy**: Is a single deployment assumed for >5 resources? (Should be phased.)
 - **Dependency Ordering**: Are resource dependencies acyclic and correct?

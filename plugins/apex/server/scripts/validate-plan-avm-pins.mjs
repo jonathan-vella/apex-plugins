@@ -3,6 +3,7 @@
 // tools/scripts/validate-plan-avm-pins.mjs
 import fs2 from "node:fs";
 import path2 from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // tools/scripts/_lib/reporter.mjs
 var Reporter = class {
@@ -466,6 +467,72 @@ async function scanPlan(r, opts, planPath) {
     r.error(where, `unclassified_pin_result: ${cls.result} (${cls.message ?? "no message"})`);
   }
 }
+async function validatePlanAvmPins({ root = ROOT2, patterns = [], mode = "freeze", allowNetwork = true } = {}) {
+  const workspaceRoot = path2.resolve(root);
+  if (!["local", "ci", "freeze"].includes(mode)) {
+    throw new Error(`mode must be local|ci|freeze (got ${mode})`);
+  }
+  const plans = Array.isArray(patterns) && patterns.length > 0 ? patterns.map((p) => path2.isAbsolute(p) ? path2.resolve(p) : path2.resolve(workspaceRoot, p)) : (() => {
+    const out = [];
+    const aoRoot = path2.join(workspaceRoot, "agent-output");
+    if (!fs2.existsSync(aoRoot)) return out;
+    for (const entry of fs2.readdirSync(aoRoot, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const candidate = path2.join(aoRoot, entry.name, "04-implementation-plan.md");
+      if (fs2.existsSync(candidate)) out.push(candidate);
+    }
+    return out;
+  })();
+  const errors = [];
+  const infos = [];
+  const passed = [];
+  for (const planPath of plans) {
+    const rel = path2.relative(workspaceRoot, planPath).split(path2.sep).join("/");
+    if (!fs2.existsSync(planPath)) {
+      errors.push({ file: rel, message: `Plan markdown not found at ${planPath}` });
+      continue;
+    }
+    const text = fs2.readFileSync(planPath, "utf-8");
+    const pins = [...extractPins(text)];
+    if (pins.length === 0) {
+      infos.push({ file: rel, message: "No AVM pins found in plan \u2014 skipping." });
+      continue;
+    }
+    for (const pin of pins) {
+      const where = `${rel}:${pin.line} (${pin.source})`;
+      const resolved = await resolveLatest({ tool: "bicep", source: pin.source, mode, allowNetwork });
+      const cls = classifyPin({ pinned: pin.version, resolved });
+      if (cls.result === "ok") {
+        passed.push({ where, pinned: pin.version, source: resolved.source });
+      } else if (cls.result === "prerelease_ignored") {
+        infos.push({ where, message: cls.message });
+      } else if (cls.result === "stale") {
+        errors.push({
+          where,
+          message: `stale_pin: ${cls.message}. Bump to ${resolved.latest} or document an exception in 04-iac-contract.json modules[].pin_policy.`
+        });
+      } else if (cls.result === "missing_version") {
+        errors.push({ where, message: `missing_version: ${cls.message}` });
+      } else if (cls.result === "lookup_unavailable") {
+        if (mode === "ci" || mode === "freeze") {
+          errors.push({ where, message: `lookup_unavailable in ${mode} mode: ${cls.message}` });
+        } else {
+          infos.push({ where, message: `lookup_unavailable (mode=local): ${cls.message}` });
+        }
+      } else {
+        errors.push({ where, message: `unclassified_pin_result: ${cls.result} (${cls.message ?? "no message"})` });
+      }
+    }
+  }
+  return {
+    ok: errors.length === 0,
+    files: plans.map((p) => path2.relative(workspaceRoot, p).split(path2.sep).join("/")),
+    passed,
+    infos,
+    errors,
+    errorCount: errors.length
+  };
+}
 async function main() {
   const r = new Reporter("Plan AVM Pin Validator");
   const opts = parseArgs(process.argv.slice(2));
@@ -480,7 +547,12 @@ async function main() {
   }
   r.exitOnError("Plan AVM pins all match latest stable.", "Plan AVM pin validation failed.");
 }
-main().catch((err) => {
-  console.error(err.stack ?? err);
-  process.exit(2);
-});
+if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path2.basename(process.argv[1]) === "validate-plan-avm-pins.mjs" && path2.resolve(process.argv[1]) === fileURLToPath2(import.meta.url)) {
+  main().catch((err) => {
+    console.error(err.stack ?? err);
+    process.exit(2);
+  });
+}
+export {
+  validatePlanAvmPins
+};

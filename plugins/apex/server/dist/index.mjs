@@ -3261,8 +3261,8 @@ var require_utils2 = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path26) {
-      let input2 = path26;
+    function removeDotSegments(path33) {
+      let input2 = path33;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3336,11 +3336,11 @@ var require_utils2 = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path26) {
-      if (path26 === "" || path26[0] === "/") {
-        return removeDotSegments(path26);
+    function removeDotSegmentsRelative(path33) {
+      if (path33 === "" || path33[0] === "/") {
+        return removeDotSegments(path33);
       }
-      const segments = path26.split("/");
+      const segments = path33.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3703,8 +3703,8 @@ var require_schemes2 = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path26 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path26 && path26 !== "/" ? path26 : void 0;
+        const path33 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path33 && path33 !== "/" ? path33 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -8065,12 +8065,12 @@ var require_dist2 = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats3(ajv, list, fs26, exportName) {
+    function addFormats3(ajv, list, fs32, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs26[f]);
+        ajv.addFormat(f, fs32[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -8952,10 +8952,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path26) {
-  if (!path26)
+function getElementAtPath(obj, path33) {
+  if (!path33)
     return obj;
-  return path26.reduce((acc, key) => acc?.[key], obj);
+  return path33.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -9295,11 +9295,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path26, issues) {
+function prefixIssues(path33, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path26);
+    iss.path.unshift(path33);
     return iss;
   });
 }
@@ -9761,16 +9761,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path26 = []) => {
+  const processError = (error63, path33 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path26, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path33, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path26, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path26, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else {
-        const fullpath = [...path26, ...issue2.path];
+        const fullpath = [...path33, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -9809,17 +9809,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path26 = []) => {
+  const processError = (error63, path33 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path26, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path33, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path26, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path26, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
       } else {
-        const fullpath = [...path26, ...issue2.path];
+        const fullpath = [...path33, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -9858,8 +9858,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path26 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path26) {
+  const path33 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path33) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -11697,7 +11697,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     return propValues;
   });
-  const isObject2 = isObject;
+  const isObject3 = isObject;
   const catchall = def.catchall;
   let value;
   const memo3 = globalConfig.memoizer;
@@ -11705,7 +11705,7 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject2(input2)) {
+    if (!isObject3(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -11841,7 +11841,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     return doc.compile();
   };
   let fastpass;
-  const isObject2 = isObject;
+  const isObject3 = isObject;
   const jit = !globalConfig.jitless;
   const allowsEval2 = allowsEval;
   const fastEnabled = jit && allowsEval2.value;
@@ -11850,7 +11850,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   inst._zod.parse = (payload, ctx) => {
     value ?? (value = _normalized.value);
     const input2 = payload.value;
-    if (!isObject2(input2)) {
+    if (!isObject3(input2)) {
       payload.issues.push({
         expected: "object",
         code: "invalid_type",
@@ -26997,13 +26997,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path26 = ref.slice(1).split("/").filter(Boolean);
-  if (path26.length === 0) {
+  const path33 = ref.slice(1).split("/").filter(Boolean);
+  if (path33.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path26[0] === defsKey) {
-    const key = path26[1] === void 0 ? void 0 : decodeJSONPointerSegment(path26[1]);
+  if (path33[0] === defsKey) {
+    const key = path33[1] === void 0 ? void 0 : decodeJSONPointerSegment(path33[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -31431,9 +31431,9 @@ var rev2026Codec = {
     });
     const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(meta3);
     if (!parsed.success) for (const issue2 of parsed.error.issues) {
-      const path26 = issue2.path.map(String);
-      const key = path26.length > 0 ? path26.join(".") : "_meta";
-      if (path26.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
+      const path33 = issue2.path.map(String);
+      const key = path33.length > 0 ? path33.join(".") : "_meta";
+      if (path33.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
       issues.push({
         key,
         problem: issue2.message
@@ -31760,17 +31760,17 @@ function scanXMcpHeaderDeclarations(inputSchema) {
   const declarations = [];
   const seenLower = /* @__PURE__ */ new Map();
   let numberFault;
-  const visit2 = (node2, path26, reachable) => {
+  const visit2 = (node2, path33, reachable) => {
     if (node2 === null || typeof node2 !== "object") return void 0;
     const schema = node2;
     if (X_MCP_HEADER_KEY in schema) {
-      if (!reachable || path26.length === 0) return `${pathName(path26)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
+      if (!reachable || path33.length === 0) return `${pathName(path33)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
       const raw = schema[X_MCP_HEADER_KEY];
-      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path26)}: x-mcp-header MUST be a non-empty string`;
-      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path26)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
+      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path33)}: x-mcp-header MUST be a non-empty string`;
+      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path33)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
       const type = typeof schema.type === "string" ? schema.type : void 0;
       if (type === void 0 || !PERMITTED_X_MCP_HEADER_TYPES.has(type)) {
-        const fault$1 = `${pathName(path26)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
+        const fault$1 = `${pathName(path33)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
         if (type !== "number") return fault$1;
         numberFault ??= fault$1;
       }
@@ -31779,14 +31779,14 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (prior !== void 0) return `x-mcp-header '${raw}' is not case-insensitively unique (also declared as '${prior}')`;
       seenLower.set(lower, raw);
       declarations.push({
-        path: path26,
+        path: path33,
         headerName: raw,
         type
       });
     }
     const properties = schema.properties;
     if (properties !== null && typeof properties === "object") for (const [key, child] of Object.entries(properties)) {
-      const fault$1 = visit2(child, [...path26, key], reachable);
+      const fault$1 = visit2(child, [...path33, key], reachable);
       if (fault$1 !== void 0) return fault$1;
     }
     for (const k of NON_REACHABLE_SUBSCHEMA_KEYWORDS) {
@@ -31794,7 +31794,7 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (sub === void 0) continue;
       const branches = Array.isArray(sub) ? sub : sub !== null && typeof sub === "object" && OBJECT_VALUED_SUBSCHEMA_KEYWORDS.has(k) ? Object.values(sub) : [sub];
       for (const branch of branches) {
-        const fault$1 = visit2(branch, [...path26, `<${k}>`], false);
+        const fault$1 = visit2(branch, [...path33, `<${k}>`], false);
         if (fault$1 !== void 0) return fault$1;
       }
     }
@@ -31839,8 +31839,8 @@ var OBJECT_VALUED_SUBSCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
   "$defs",
   "definitions"
 ]);
-function pathName(path26) {
-  return path26.length === 0 ? "<root>" : path26.join(".");
+function pathName(path33) {
+  return path33.length === 0 ? "<root>" : path33.join(".");
 }
 var HEADER_MISMATCH_ERROR_CODE = -32020;
 var INBOUND_VALIDATION_LADDER = [
@@ -32132,7 +32132,7 @@ var PROPERTY_KEYS_BY_TYPE = {
   array: shapeKeys([UntitledMultiSelectEnumSchemaSchema, TitledMultiSelectEnumSchemaSchema])
 };
 var SUPPORTED_STRING_FORMATS = new Set(StringSchemaSchema.shape.format.unwrap().options);
-function walkProperty(node2, path26, vendor, unsupported) {
+function walkProperty(node2, path33, vendor, unsupported) {
   if (!isJsonObject(node2)) return node2;
   const allowedKeys = typeof node2.type === "string" && Object.hasOwn(PROPERTY_KEYS_BY_TYPE, node2.type) ? PROPERTY_KEYS_BY_TYPE[node2.type] : void 0;
   if (allowedKeys === void 0) return node2;
@@ -32140,8 +32140,8 @@ function walkProperty(node2, path26, vendor, unsupported) {
   for (const [key, value] of Object.entries(node2)) if (allowedKeys.has(key) || isAnnotationOnlyJsonSchemaKeyword(key)) pruned[key] = value;
   else if (key === "pattern" && node2.type === "string" && typeof node2.format === "string") {
     if (!SUPPORTED_STRING_FORMATS.has(node2.format)) pruned[key] = value;
-    else if (typeof value !== "string" || !isLibraryFormatPattern(node2.format, value, vendor)) unsupported.push(`${path26}.${key}`);
-  } else unsupported.push(`${path26}.${key}`);
+    else if (typeof value !== "string" || !isLibraryFormatPattern(node2.format, value, vendor)) unsupported.push(`${path33}.${key}`);
+  } else unsupported.push(`${path33}.${key}`);
   return pruned;
 }
 function walkRequestedSchema(converted, vendor) {
@@ -32158,11 +32158,11 @@ function describeUnsupportedProperties(pruned, fallback) {
   const offenders = Object.entries(pruned.properties).filter(([, node2]) => !parseSchema(PrimitiveSchemaDefinitionSchema, node2).success).map(([name]) => `properties.${name}`);
   return offenders.length > 0 ? offenders.join(", ") : fallback;
 }
-function findDroppedConstraintPaths(original, parsed, path26 = "") {
-  if (Array.isArray(original) && Array.isArray(parsed)) return original.flatMap((item, index) => findDroppedConstraintPaths(item, parsed[index], `${path26}[${index}]`));
+function findDroppedConstraintPaths(original, parsed, path33 = "") {
+  if (Array.isArray(original) && Array.isArray(parsed)) return original.flatMap((item, index) => findDroppedConstraintPaths(item, parsed[index], `${path33}[${index}]`));
   if (!isJsonObject(original) || !isJsonObject(parsed)) return [];
   return Object.entries(original).flatMap(([key, value]) => {
-    const childPath = path26 ? `${path26}.${key}` : key;
+    const childPath = path33 ? `${path33}.${key}` : key;
     if (!Object.prototype.hasOwnProperty.call(parsed, key)) return isAnnotationOnlyJsonSchemaKeyword(key) ? [] : [childPath];
     return findDroppedConstraintPaths(value, parsed[key], childPath);
   });
@@ -36303,8 +36303,8 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     for (let i = 0; i < str.length; i++) if (str[i] === token) ind++;
     return ind;
   }
-  function removeDotSegments(path26) {
-    let input2 = path26;
+  function removeDotSegments(path33) {
+    let input2 = path33;
     const output2 = [];
     let nextSlash = -1;
     let len = 0;
@@ -36642,8 +36642,8 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     if (wsComponent.resourceName) {
       const queryIndex = wsComponent.resourceName.indexOf("?");
-      const path26 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-      wsComponent.path = path26 && path26 !== "/" ? path26 : void 0;
+      const path33 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+      wsComponent.path = path33 && path33 !== "/" ? path33 : void 0;
       wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
       wsComponent.resourceName = void 0;
     }
@@ -40746,11 +40746,11 @@ var require_dist = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     if (!f) throw new Error(`Unknown format "${name}"`);
     return f;
   };
-  function addFormats3(ajv, list, fs26, exportName) {
+  function addFormats3(ajv, list, fs32, exportName) {
     var _a3;
     var _b;
     (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 || (_b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`);
-    for (const f of list) ajv.addFormat(f, fs26[f]);
+    for (const f of list) ajv.addFormat(f, fs32[f]);
   }
   module.exports = exports = formatsPlugin;
   Object.defineProperty(exports, "__esModule", { value: true });
@@ -43372,11 +43372,11 @@ function resolveWorkflowGraphFile() {
 }
 
 // tools/mcp-servers/apex-mcp/src/server.ts
-import { createHash as createHash8 } from "node:crypto";
+import { createHash as createHash9 } from "node:crypto";
 import { spawnSync as spawnSync5 } from "node:child_process";
-import fs25 from "node:fs";
+import fs31 from "node:fs";
 import os5 from "node:os";
-import path25 from "node:path";
+import path32 from "node:path";
 
 // tools/mcp-servers/apex-mcp/node_modules/@modelcontextprotocol/server/dist/index.mjs
 var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
@@ -44237,6 +44237,165 @@ function updateAttempt(output2, callId, changes) {
     return structuredClone(attempt);
   });
 }
+function resolveBatchQueryPath(directory, callId, rawQueryPath, cwd) {
+  if (rawQueryPath) {
+    const resolved = safePath(path5.isAbsolute(rawQueryPath) ? rawQueryPath : path5.resolve(cwd, rawQueryPath));
+    const norm = (p) => process.platform === "win32" ? p.toLowerCase() : p;
+    const dirPrefix = norm(directory.endsWith(path5.sep) ? directory : `${directory}${path5.sep}`);
+    if (!norm(resolved).startsWith(dirPrefix)) {
+      throw new Error(`Batch query path must remain inside pricing evidence directory: ${rawQueryPath}`);
+    }
+    return resolved;
+  }
+  const safeId = callId.replace(/[^A-Za-z0-9_.-]/g, "_").replace(/^\.+/, "") || "query";
+  return safePath(path5.join(directory, `${safeId}-query.json`));
+}
+function prepareQueriesBatch({
+  output: output2,
+  items,
+  source = "mcp",
+  remaining_requests = 20,
+  request_binding_path,
+  cwd = process.cwd()
+}) {
+  if (!Array.isArray(items) || items.length === 0)
+    throw new Error("prepare_queries requires a non-empty queries array");
+  if (!["mcp", "direct"].includes(source))
+    throw new Error("Unsupported pricing query source");
+  const seenCallIds = /* @__PURE__ */ new Set();
+  const seenQueryHashes = /* @__PURE__ */ new Set();
+  for (const item of items) {
+    if (!item || typeof item !== "object") throw new Error("Each batch query entry must be an object");
+    if (!item.call_id || typeof item.call_id !== "string" || !item.call_id.trim())
+      throw new Error("Each batch query entry requires a non-empty call_id");
+    if (!item.query || typeof item.query !== "object" || Array.isArray(item.query))
+      throw new Error(`Batch query '${item.call_id}' requires a query object`);
+    if (seenCallIds.has(item.call_id)) throw new Error(`Duplicate call_id in batch: '${item.call_id}'`);
+    seenCallIds.add(item.call_id);
+    const qh = digestObject(item.query);
+    if (seenQueryHashes.has(qh)) throw new Error(`Duplicate query in batch for call_id '${item.call_id}'`);
+    seenQueryHashes.add(qh);
+  }
+  return withLedger(output2, (ledger, directory) => {
+    let binding;
+    let maxBudget = 20;
+    if (request_binding_path) {
+      const snapshot2 = readSnapshot(request_binding_path, void 0, cwd);
+      const record2 = JSON.parse(snapshot2.bytes);
+      if (record2.schema_version !== "pricing-request-binding-v1" || digestObject(record2.request_snapshot) !== record2.request_sha256)
+        throw new Error("Invalid immutable preflight request binding");
+      binding = { request_binding_path, request_binding_sha256: snapshot2.sha256 };
+      if (record2.request_snapshot?.budget_tier === "portfolio") maxBudget = 60;
+    }
+    if (ledger.budget_tier === "portfolio") maxBudget = 60;
+    else if (maxBudget === 60) ledger.budget_tier = "portfolio";
+    if (!Number.isInteger(remaining_requests) || remaining_requests < 1 || remaining_requests > maxBudget)
+      throw new Error("Invalid remaining pricing request allowance");
+    ledger.external_requests_used ??= maxBudget - remaining_requests;
+    const planned = [];
+    const seenQueryPaths = /* @__PURE__ */ new Set();
+    const normPath = (p) => process.platform === "win32" ? p.toLowerCase() : p;
+    let newReservations = 0;
+    for (const item of items) {
+      const query_hash = digestObject(item.query);
+      const query_path = resolveBatchQueryPath(directory, item.call_id, item.query_path ?? null, cwd);
+      const pathKey = normPath(query_path);
+      if (seenQueryPaths.has(pathKey)) {
+        throw new Error(`Duplicate resolved query_path in batch for '${item.call_id}': ${query_path}`);
+      }
+      seenQueryPaths.add(pathKey);
+      if (fs6.existsSync(query_path)) {
+        const existingQuery = JSON.parse(readSnapshot(query_path, void 0, cwd).bytes);
+        if (digestObject(existingQuery) !== query_hash) {
+          throw new Error(`Existing query file content conflict at ${query_path}`);
+        }
+      }
+      const existing = ledger.attempts.find((attempt) => attempt.call_id === item.call_id);
+      if (existing) {
+        if (existing.query_hash !== query_hash || existing.source !== source || binding && (existing.request_binding_path !== binding.request_binding_path || existing.request_binding_sha256 !== binding.request_binding_sha256)) {
+          throw new Error(`Call identity or authoritative request binding conflict for '${item.call_id}'`);
+        }
+        planned.push({ item, query_hash, query_path, existing });
+        continue;
+      }
+      const prior = ledger.attempts.filter((attempt) => attempt.query_hash === query_hash && attempt.source === source);
+      if (prior.length) {
+        const previous = prior.at(-1);
+        const retryableError = previous.state === "error" && ([408, 429, 500, 502, 503, 504].includes(previous.http_status) || isFailedOffloadNoticeAttempt(previous, cwd));
+        if (!item.retry_of || previous.call_id !== item.retry_of || prior.length !== 1 || !retryableError) {
+          throw new Error(
+            `Unchanged query already reserved for '${item.call_id}'; replay evidence or resolve its existing reservation`
+          );
+        }
+      }
+      newReservations += 1;
+      planned.push({ item, query_hash, query_path, existing: null });
+    }
+    if (ledger.attempts.length + ledger.external_requests_used + newReservations > maxBudget) {
+      throw new Error("Shared pricing request budget exhausted");
+    }
+    const createdFiles = [];
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const results = [];
+    const portablePath = (filename) => path5.relative(cwd, filename).replaceAll(path5.sep, "/");
+    try {
+      for (const entry of planned) {
+        if (!fs6.existsSync(entry.query_path)) {
+          writeExclusive(entry.query_path, `${JSON.stringify(entry.item.query, null, 2)}
+`);
+          createdFiles.push(entry.query_path);
+        }
+      }
+    } catch (error62) {
+      for (const f of createdFiles) {
+        try {
+          fs6.unlinkSync(f);
+        } catch {
+        }
+      }
+      throw error62;
+    }
+    for (const entry of planned) {
+      let attempt;
+      let dispatch = false;
+      if (entry.existing) {
+        attempt = entry.existing;
+        if (attempt.state === "planned") {
+          attempt.state = "issued";
+          attempt.issued_at = now;
+          dispatch = true;
+        }
+      } else {
+        attempt = {
+          call_id: entry.item.call_id,
+          source,
+          query: entry.item.query,
+          query_hash: entry.query_hash,
+          state: "issued",
+          planned_at: now,
+          issued_at: now,
+          ...entry.item.retry_of ? { retry_of: entry.item.retry_of } : {},
+          ...binding
+        };
+        ledger.attempts.push(attempt);
+        dispatch = true;
+      }
+      results.push({
+        call_id: attempt.call_id,
+        query_path: portablePath(entry.query_path),
+        dispatch,
+        attempt: structuredClone(attempt)
+      });
+    }
+    return {
+      prepared: results,
+      dispatchable_call_ids: results.filter((r2) => r2.dispatch).map((r2) => r2.call_id),
+      already_issued_call_ids: results.filter((r2) => !r2.dispatch).map((r2) => r2.call_id),
+      counts: ledgerCounts(ledger),
+      remaining_requests: Math.max(0, maxBudget - ledger.attempts.length - ledger.external_requests_used)
+    };
+  });
+}
 function ledgerCounts(ledger) {
   return {
     issued_requests: ledger.attempts.filter((attempt) => attempt.issued_confirmed).length,
@@ -44385,33 +44544,84 @@ function discoverEventFiles(eventsDir) {
   }
   return found.sort((a, b) => b.mtimeMs - a.mtimeMs);
 }
-function matchesPricingQuery(content, toolArgs, query) {
+function matchesPricingQuery(content, toolArgs, query, { requireArgs = false } = {}) {
   if (!query || typeof query !== "object") return true;
-  const params = toolArgs?.parameters ?? toolArgs ?? {};
-  const filterStr = typeof params.filter === "string" ? params.filter : "";
-  if (query.currencyCode && params.currency && String(params.currency).toUpperCase() !== String(query.currencyCode).toUpperCase())
-    return false;
-  if (query.priceType && params["price-type"] && String(params["price-type"]).toLowerCase() !== String(query.priceType).toLowerCase())
-    return false;
-  if (query.serviceName && filterStr && !filterStr.toLowerCase().includes(String(query.serviceName).toLowerCase()))
-    return false;
-  if (query.armRegionName && filterStr && !filterStr.toLowerCase().includes(String(query.armRegionName).toLowerCase()))
-    return false;
+  const params = toolArgs?.parameters ?? toolArgs ?? null;
+  if (requireArgs && (!params || typeof params !== "object")) return false;
+  const p = params && typeof params === "object" ? params : {};
+  const filterStr = typeof p.filter === "string" ? p.filter : "";
+  const filterLower = filterStr.toLowerCase();
+  const hasArg = (val) => typeof val === "string" && val.trim().length > 0;
+  const matchField = (expectedRaw, dedicatedVal, { allowFilter = true } = {}) => {
+    const expected = String(expectedRaw).toLowerCase();
+    const hasDedicated = hasArg(dedicatedVal);
+    const dedicatedMatch = hasDedicated && dedicatedVal.trim().toLowerCase() === expected;
+    const filterMatch = allowFilter && Boolean(filterLower) && filterLower.includes(expected);
+    if (hasDedicated && !dedicatedMatch) return false;
+    if (requireArgs) return dedicatedMatch || filterMatch;
+    if (filterLower && !hasDedicated && !filterMatch) return false;
+    return true;
+  };
+  if (query.currencyCode) {
+    const expected = String(query.currencyCode).toUpperCase();
+    const hasCur = hasArg(p.currency);
+    const inFilter = Boolean(filterLower) && filterLower.includes(expected.toLowerCase());
+    if (hasCur && p.currency.trim().toUpperCase() !== expected) return false;
+    if (requireArgs && !hasCur && !inFilter) return false;
+  }
+  if (query.priceType) {
+    const expected = String(query.priceType).toLowerCase();
+    const hasPt = hasArg(p["price-type"]);
+    const inFilter = Boolean(filterLower) && filterLower.includes(expected);
+    if (hasPt && p["price-type"].trim().toLowerCase() !== expected) return false;
+    if (requireArgs && !hasPt && !inFilter) return false;
+  }
+  if (query.serviceName && !matchField(query.serviceName, p.service)) return false;
+  if (query.armRegionName && !matchField(query.armRegionName, p.region)) return false;
+  if (query.armSkuName && !matchField(query.armSkuName, p.sku)) return false;
+  if (query.skuName && !matchField(query.skuName, null)) return false;
+  if (query.productName && !matchField(query.productName, null)) return false;
+  if (query.meterName && !matchField(query.meterName, null)) return false;
+  if (query.filter) {
+    const normFilter = (s) => String(s).trim().replace(/\s+/g, " ").toLowerCase();
+    if (filterLower) {
+      if (normFilter(filterStr) !== normFilter(query.filter)) return false;
+    } else if (requireArgs) {
+      return false;
+    }
+  }
   try {
     const parsed = JSON.parse(content);
     const rows = parsed?.results?.prices ?? parsed?.prices ?? parsed?.Items;
     if (Array.isArray(rows) && rows.length > 0) {
-      const first = rows[0];
-      if (query.serviceName && first.serviceName && first.serviceName !== query.serviceName) return false;
-      if (query.armRegionName && (first.armRegionName ?? first.region) && (first.armRegionName ?? first.region) !== query.armRegionName)
-        return false;
-      if (query.currencyCode && first.currencyCode && first.currencyCode !== query.currencyCode) return false;
+      const rowMatches = (row) => {
+        if (query.serviceName && row.serviceName && row.serviceName !== query.serviceName) return false;
+        const rowRegion = row.armRegionName ?? row.region;
+        if (query.armRegionName && rowRegion && rowRegion !== query.armRegionName) return false;
+        if (query.currencyCode && row.currencyCode && row.currencyCode !== query.currencyCode) return false;
+        if (query.armSkuName && row.armSkuName && row.armSkuName.toLowerCase() !== String(query.armSkuName).toLowerCase())
+          return false;
+        if (query.skuName && row.skuName && row.skuName.toLowerCase() !== String(query.skuName).toLowerCase())
+          return false;
+        if (query.productName && row.productName && row.productName.toLowerCase() !== String(query.productName).toLowerCase())
+          return false;
+        if (query.meterName && row.meterName && row.meterName.toLowerCase() !== String(query.meterName).toLowerCase())
+          return false;
+        return true;
+      };
+      if (!rows.some(rowMatches)) return false;
     }
   } catch {
   }
   return true;
 }
-function extractPricingResponseFromEvents({ eventsDir, nativeCallId = null, query = null, issuedAt = null } = {}) {
+function extractPricingResponseFromEvents({
+  eventsDir,
+  nativeCallId = null,
+  query = null,
+  issuedAt = null,
+  strictQueryMatch = false
+} = {}) {
   const files = discoverEventFiles(eventsDir);
   if (!files.length) throw new Error("No events.jsonl files found under events directory");
   const minTs = issuedAt && Number.isFinite(Date.parse(issuedAt)) ? Date.parse(issuedAt) - 5e3 : -Infinity;
@@ -44443,13 +44653,26 @@ function extractPricingResponseFromEvents({ eventsDir, nativeCallId = null, quer
         const rawContent = ev.data?.result?.content;
         if (typeof rawContent !== "string" || !rawContent.length) continue;
         const content = resolveOffloadedContent(rawContent);
+        const meta3 = callMeta.get(callId);
         if (nativeCallId) {
           if (callId === nativeCallId) {
+            if (strictQueryMatch) {
+              const isPricingTool2 = Boolean(meta3?.toolName && /pricing/i.test(meta3.toolName));
+              if (!isPricingTool2) {
+                throw new Error(
+                  `Native call ID '${nativeCallId}' is missing pricing tool metadata (toolName=${meta3?.toolName ?? "unknown"})`
+                );
+              }
+              if (query && !matchesPricingQuery(content, meta3?.toolArgs, query, { requireArgs: true })) {
+                throw new Error(
+                  `Native call ID '${nativeCallId}' arguments or response do not match canonical query`
+                );
+              }
+            }
             return { native_call_id: callId, content, event_file: file2, timestamp: ev.timestamp ?? ev.occurredAt ?? null };
           }
           continue;
         }
-        const meta3 = callMeta.get(callId);
         const isPricingTool = Boolean(meta3?.toolName && /pricing/i.test(meta3.toolName));
         if (!isPricingTool) continue;
         const evTs = Date.parse(ev.timestamp ?? ev.occurredAt ?? "");
@@ -44616,7 +44839,8 @@ function captureMcpResponseFromEvents({
     eventsDir: events_dir,
     nativeCallId: native_call_id,
     query,
-    issuedAt: attempt.issued_at
+    issuedAt: attempt.issued_at,
+    strictQueryMatch: Boolean(native_call_id)
   });
   return captureMcpResponse({
     output: output2,
@@ -44626,6 +44850,81 @@ function captureMcpResponseFromEvents({
     response_bytes: Buffer.from(extracted.content, "utf8"),
     cwd
   });
+}
+function captureMcpResponsesBatch({ output: output2, items, events_dir = null, cwd = process.cwd() }) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error("capture_responses requires a non-empty captures array");
+  }
+  const seenCallIds = /* @__PURE__ */ new Set();
+  const seenNativeCallIds = /* @__PURE__ */ new Set();
+  for (const item of items) {
+    if (!item || typeof item !== "object") throw new Error("Each capture entry must be an object");
+    if (!item.call_id || typeof item.call_id !== "string" || !item.call_id.trim()) {
+      throw new Error("Each capture entry requires a non-empty call_id");
+    }
+    if (!item.native_call_id || typeof item.native_call_id !== "string" || !item.native_call_id.trim()) {
+      throw new Error(`Batch capture for '${item.call_id}' requires an exact native_call_id`);
+    }
+    if (!item.query || typeof item.query !== "object" || Array.isArray(item.query)) {
+      throw new Error(`Batch capture for '${item.call_id}' requires a query object`);
+    }
+    if (seenCallIds.has(item.call_id)) throw new Error(`Duplicate call_id in capture batch: '${item.call_id}'`);
+    seenCallIds.add(item.call_id);
+    if (seenNativeCallIds.has(item.native_call_id)) {
+      throw new Error(`Duplicate native_call_id in capture batch: '${item.native_call_id}'`);
+    }
+    seenNativeCallIds.add(item.native_call_id);
+  }
+  const captured = [];
+  const failed = [];
+  for (const item of items) {
+    try {
+      let evidence;
+      if (item.response_path) {
+        const snap = readSnapshot(item.response_path);
+        const rawText = snap.bytes.toString("utf8");
+        if (!matchesPricingQuery(rawText, null, item.query)) {
+          throw new Error(`Response file for '${item.call_id}' does not match canonical query`);
+        }
+        if (events_dir && fs6.existsSync(events_dir)) {
+          const extracted = extractPricingResponseFromEvents({
+            eventsDir: events_dir,
+            nativeCallId: item.native_call_id,
+            query: item.query,
+            strictQueryMatch: true
+          });
+          if (sha256(Buffer.from(extracted.content, "utf8")) !== snap.sha256) {
+            throw new Error(`Response file hash for '${item.call_id}' does not match native call '${item.native_call_id}'`);
+          }
+        }
+        evidence = captureMcpResponse({
+          output: output2,
+          query: item.query,
+          call_id: item.call_id,
+          native_call_id: item.native_call_id,
+          response_path: item.response_path,
+          cwd
+        });
+      } else {
+        evidence = captureMcpResponseFromEvents({
+          output: output2,
+          query: item.query,
+          call_id: item.call_id,
+          events_dir,
+          native_call_id: item.native_call_id,
+          cwd
+        });
+      }
+      if (evidence.status === "FAILED") {
+        failed.push({ call_id: item.call_id, native_call_id: item.native_call_id, evidence, error: evidence.failure ?? "FAILED" });
+      } else {
+        captured.push({ call_id: item.call_id, native_call_id: item.native_call_id, evidence });
+      }
+    } catch (error62) {
+      failed.push({ call_id: item.call_id, native_call_id: item.native_call_id, error: error62.message });
+    }
+  }
+  return { ok: failed.length === 0, captured, failed };
 }
 function verifyCapturedFailure(failure2, readEvidenceFile, cwd = process.cwd(), expectedLedgerPath) {
   const snapshots = [];
@@ -47643,6 +47942,65 @@ function publishLocked(options) {
   const summary = buildCompactSummary(estimate, outputPath2, cwd);
   return { estimate, summary };
 }
+function assertQueryAppliesToPreflight(preflight, query) {
+  const queryGroup = normalizeQueryGroupService(query.serviceName);
+  const matchingLines = preflight.normalized.lines.filter((line) => {
+    const lineGroup = normalizeQueryGroupService(line.service_name);
+    const serviceOk = lineGroup === queryGroup || queryGroup === "Bandwidth" && hasEgressUsage(line);
+    if (!serviceOk) return false;
+    const regionOk = !query.armRegionName || query.armRegionName === (line.billing_region ?? line.region) || query.armRegionName === "Global";
+    if (!regionOk) return false;
+    if (query.armSkuName && lineGroup === queryGroup) {
+      return query.armSkuName === line.sku || skuMatchesNative(line.sku, { skuName: query.armSkuName, armSkuName: query.armSkuName }, query.serviceName);
+    }
+    return true;
+  });
+  const expectedPriceTypes = new Set(
+    matchingLines.map((line) => line.commitment?.type === "reservation" ? "Reservation" : "Consumption")
+  );
+  if (matchingLines.length === 0 || query.currencyCode !== preflight.normalized.currency || !["Consumption", "Reservation"].includes(query.priceType) || !expectedPriceTypes.has(query.priceType))
+    throw new Error("Query must apply to the preflight request");
+}
+function executePricingQueryBatch({
+  requestPath,
+  outputPath: outputPath2,
+  items,
+  cwd = process.cwd()
+}) {
+  if (!requestPath || !outputPath2) {
+    throw new Error("prepare_queries requires requestPath and outputPath");
+  }
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error("prepare_queries requires a non-empty queries array");
+  }
+  const resolvedRequest = resolveWorkspacePath(requestPath, cwd);
+  const output2 = resolveWorkspacePath(outputPath2, cwd);
+  const raw = JSON.parse(readSnapshot(resolvedRequest, void 0, cwd).bytes);
+  const preflight = validateCostRequest(raw, { cwd });
+  if (!preflight.ok) throw new Error(`Preflight failed: ${preflight.unresolved_items.join("; ")}`);
+  if (path8.dirname(output2) !== path8.dirname(preflight.normalized.output_path))
+    throw new Error("Output must share request evidence directory");
+  const normalizedItems = items.map((entry) => {
+    if (!entry || typeof entry !== "object") throw new Error("Each batch query entry must be an object");
+    const call_id = entry.callId ?? entry.call_id;
+    const query = entry.query;
+    const query_path = entry.queryPath ?? entry.query_path ?? null;
+    const retry_of = entry.retryOf ?? entry.retry_of ?? null;
+    if (!query || typeof query !== "object" || Array.isArray(query)) {
+      throw new Error(`Batch query '${call_id ?? ""}' requires a query object`);
+    }
+    assertQueryAppliesToPreflight(preflight, query);
+    return { call_id, query, query_path, retry_of };
+  });
+  const binding = bindCostRequest(raw, { requestPath: resolvedRequest, cwd });
+  return prepareQueriesBatch({
+    output: output2,
+    items: normalizedItems,
+    request_binding_path: binding.request_binding_path,
+    remaining_requests: preflight.normalized.remaining_requests,
+    cwd
+  });
+}
 function executePricingQueryLifecycle({
   mode,
   requestPath,
@@ -47670,23 +48028,7 @@ function executePricingQueryLifecycle({
   const query = JSON.parse(readSnapshot(resolvedQuery, void 0, cwd).bytes);
   if (path8.dirname(output2) !== path8.dirname(preflight.normalized.output_path))
     throw new Error("Output must share request evidence directory");
-  const queryGroup = normalizeQueryGroupService(query.serviceName);
-  const matchingLines = preflight.normalized.lines.filter((line) => {
-    const lineGroup = normalizeQueryGroupService(line.service_name);
-    const serviceOk = lineGroup === queryGroup || queryGroup === "Bandwidth" && hasEgressUsage(line);
-    if (!serviceOk) return false;
-    const regionOk = !query.armRegionName || query.armRegionName === (line.billing_region ?? line.region) || query.armRegionName === "Global";
-    if (!regionOk) return false;
-    if (query.armSkuName && lineGroup === queryGroup) {
-      return query.armSkuName === line.sku || skuMatchesNative(line.sku, { skuName: query.armSkuName, armSkuName: query.armSkuName }, query.serviceName);
-    }
-    return true;
-  });
-  const expectedPriceTypes = new Set(
-    matchingLines.map((line) => line.commitment?.type === "reservation" ? "Reservation" : "Consumption")
-  );
-  if (matchingLines.length === 0 || query.currencyCode !== preflight.normalized.currency || !["Consumption", "Reservation"].includes(query.priceType) || !expectedPriceTypes.has(query.priceType))
-    throw new Error("Query must apply to the preflight request");
+  assertQueryAppliesToPreflight(preflight, query);
   const binding = bindCostRequest(raw, { requestPath: resolvedRequest, cwd });
   const reservation = reserveQuery({
     output: output2,
@@ -54103,11 +54445,1271 @@ if (false) {
   main();
 }
 
-// tools/mcp-servers/apex-mcp/src/launch-azure-mcp.ts
-import { spawn, spawnSync as spawnSync3 } from "node:child_process";
+// tools/scripts/validate-iac-security-baseline.mjs
 import fs23 from "node:fs";
 import path23 from "node:path";
+var BICEP_VIOLATIONS = [
+  [/minimumTlsVersion\s*:\s*'TLS1_0'/i, "TLS 1.0 is NOT allowed \u2014 MUST be TLS1_2 or higher"],
+  [/minimumTlsVersion\s*:\s*'TLS1_1'/i, "TLS 1.1 is NOT allowed \u2014 MUST be TLS1_2 or higher"],
+  [/minTlsVersion\s*:\s*'TLS1_0'/i, "TLS 1.0 is NOT allowed \u2014 MUST be TLS1_2 or higher"],
+  [/minTlsVersion\s*:\s*'TLS1_1'/i, "TLS 1.1 is NOT allowed \u2014 MUST be TLS1_2 or higher"],
+  [/(?:minimumTlsVersion|minTlsVersion)\s*:\s*'1[._][01]'/i, "TLS 1.0/1.1 is NOT allowed \u2014 MUST be 1.2 or higher"],
+  [/minimalTlsVersion\s*:\s*'(?:TLS)?1[._][01]'/i, "TLS 1.0/1.1 is NOT allowed \u2014 MUST be 1.2 or higher"],
+  [/supportsHttpsTrafficOnly\s*:\s*false/i, "HTTPS-only traffic MUST be true"],
+  [/allowBlobPublicAccess\s*:\s*true/i, "Public blob access MUST be disabled (false)"],
+  [
+    /publicNetworkAccess\s*:\s*'Enabled'/i,
+    "Public network access MUST be disabled except for explicitly reviewed public-facing web applications"
+  ],
+  [/httpsOnly\s*:\s*false/i, "HTTPS-only MUST be enabled"],
+  [/azureADOnlyAuthentication\s*:\s*false/i, "SQL Entra-only auth required (azureADOnlyAuthentication must be true)"],
+  [/enableNonSslPort\s*:\s*true/i, "Redis non-SSL port NOT allowed (enableNonSslPort must be false)"],
+  [/ftpsState\s*:\s*'AllAllowed'/i, "FTPS must be Disabled or FtpsOnly (AllAllowed not permitted)"],
+  [/remoteDebuggingEnabled\s*:\s*true/i, "Remote debugging NOT allowed in production"],
+  [/disableLocalAuth\s*:\s*false/i, "Cosmos DB local auth must be disabled (disableLocalAuth must be true)"],
+  [/sslEnforcement\s*:\s*'Disabled'/i, "MySQL/PostgreSQL SSL enforcement required (sslEnforcement must be Enabled)"],
+  [
+    /allowSharedKeyAccess\s*:\s*true/i,
+    "Storage shared key access must be disabled (allowSharedKeyAccess must be false) \u2014 use Entra ID auth"
+  ],
+  [/http20Enabled\s*:\s*false/i, "App Service HTTP/2 should be enabled (http20Enabled must be true)"],
+  [/adminUserEnabled\s*:\s*true/i, "Container Registry admin user must be disabled \u2014 use managed identity"],
+  [/enableRbacAuthorization\s*:\s*false/i, "ALZ Corp: Key Vault must use the Azure RBAC permission model"],
+  [/enableSoftDelete\s*:\s*false/i, "ALZ Corp: Key Vault soft delete must be enabled"],
+  [/enablePurgeProtection\s*:\s*false/i, "ALZ Corp: Key Vault purge protection must be enabled"],
+  [/enableIPForwarding\s*:\s*true/i, "ALZ Corp: network interface IP forwarding must be disabled"],
+  [/Microsoft\.Classic(?:Compute|Network|Storage)\//i, "ALZ Corp: classic resource types are denied"],
+  [
+    /Microsoft\.Network\/(?:expressRoute(?:Circuits|Gateways|Ports)|virtualWans|virtualHubs|vpnGateways|p2svpnGateways|vpnSites|virtualNetworkGateways)\b/i,
+    "ALZ Corp: hybrid networking resource types are denied in the project"
+  ],
+  [
+    /avm\/res\/network\/(?:express-route-circuit|virtual-network-gateway|vpn-gateway|p2s-vpn-gateway|virtual-wan|virtual-hub)\b/i,
+    "ALZ Corp: hybrid networking resource types are denied in the project"
+  ]
+];
+var BICEP_WARNINGS = [
+  [
+    /networkAcls\s*:\s*\{[^}]*defaultAction\s*:\s*'Allow'/i,
+    "Key Vault network ACLs default action should be Deny, not Allow"
+  ],
+  [/allowedOrigins\s*:\s*\[\s*'\*'\s*\]/i, "Wildcard CORS origin (*) should be restricted to specific domains"],
+  [
+    /defaultToOAuthAuthentication\s*:\s*false/i,
+    "Storage should default to Entra ID auth (defaultToOAuthAuthentication should be true)"
+  ]
+];
+var BICEPPARAM_VIOLATIONS = BICEP_VIOLATIONS.map(([pattern, message]) => [
+  new RegExp(pattern.source.replaceAll("\\s*:\\s*", "\\s*=\\s*"), pattern.flags),
+  message
+]);
+var TERRAFORM_VIOLATIONS = [
+  [/min_tls_version\s*=\s*"1\.0"/i, "TLS 1.0 is NOT allowed \u2014 MUST be 1.2 or higher"],
+  [/min_tls_version\s*=\s*"1\.1"/i, "TLS 1.1 is NOT allowed \u2014 MUST be 1.2 or higher"],
+  [/minimum_tls_version\s*=\s*"1\.0"/i, "TLS 1.0 is NOT allowed \u2014 MUST be 1.2 or higher"],
+  [/minimum_tls_version\s*=\s*"1\.1"/i, "TLS 1.1 is NOT allowed \u2014 MUST be 1.2 or higher"],
+  [
+    /(?:min_tls_version|minimum_tls_version|minimal_tls_version)\s*=\s*"TLS1_[01]"/i,
+    "TLS 1.0/1.1 is NOT allowed \u2014 MUST be TLS1_2 or higher"
+  ],
+  [/minimal_tls_version\s*=\s*"1\.[01]"/i, "TLS 1.0/1.1 is NOT allowed \u2014 MUST be 1.2 or higher"],
+  [/https_traffic_only_enabled\s*=\s*false/i, "HTTPS-only traffic MUST be true"],
+  [/enable_https_traffic_only\s*=\s*false/i, "HTTPS-only traffic MUST be true (legacy attribute)"],
+  [/allow_nested_items_to_be_public\s*=\s*true/i, "Public blob access MUST be disabled (false)"],
+  [
+    /public_network_access_enabled\s*=\s*true/i,
+    "Public network access MUST be disabled except for explicitly reviewed public-facing web applications"
+  ],
+  [/allow_blob_public_access\s*=\s*true/i, "Public blob access MUST be disabled (legacy attribute)"],
+  [/https_only\s*=\s*false/i, "HTTPS-only MUST be enabled"],
+  [
+    /azuread_authentication_only\s*=\s*false/i,
+    "SQL Entra-only auth required (azuread_authentication_only must be true)"
+  ],
+  [/enable_non_ssl_port\s*=\s*true/i, "Redis non-SSL port NOT allowed (enable_non_ssl_port must be false)"],
+  [/ftps_state\s*=\s*"AllAllowed"/i, "FTPS must be Disabled or FtpsOnly (AllAllowed not permitted)"],
+  [/remote_debugging_enabled\s*=\s*true/i, "Remote debugging NOT allowed in production"],
+  [
+    /local_authentication_disabled\s*=\s*false/i,
+    "Cosmos DB local auth must be disabled (local_authentication_disabled must be true)"
+  ],
+  [
+    /ssl_enforcement_enabled\s*=\s*false/i,
+    "MySQL/PostgreSQL SSL enforcement required (ssl_enforcement_enabled must be true)"
+  ],
+  [/shared_access_key_enabled\s*=\s*true/i, "Storage shared key access must be disabled \u2014 use Entra ID auth"],
+  [/http2_enabled\s*=\s*false/i, "App Service HTTP/2 should be enabled (http2_enabled must be true)"],
+  [/admin_enabled\s*=\s*true/i, "Container Registry admin user must be disabled \u2014 use managed identity"],
+  [
+    /(?:rbac_authorization_enabled|enable_rbac_authorization)\s*=\s*false/i,
+    "ALZ Corp: Key Vault must use the Azure RBAC permission model"
+  ],
+  [/purge_protection_enabled\s*=\s*false/i, "ALZ Corp: Key Vault purge protection must be enabled"],
+  [/ip_forwarding_enabled\s*=\s*true/i, "ALZ Corp: network interface IP forwarding must be disabled"],
+  [
+    /resource\s+"azurerm_(?:express_route_circuit|express_route_port|virtual_network_gateway|vpn_gateway|point_to_site_vpn_gateway|virtual_wan|virtual_hub)"/i,
+    "ALZ Corp: hybrid networking resource types are denied in the project"
+  ],
+  [
+    /Azure\/avm-res-network-(?:expressroutecircuit|virtualnetworkgateway|vpngateway|virtualwan|virtualhub)\//i,
+    "ALZ Corp: hybrid networking resource types are denied in the project"
+  ]
+];
+var TERRAFORM_WARNINGS = [
+  [/default_action\s*=\s*"Allow"/i, "Key Vault network ACLs default action should be Deny, not Allow"],
+  [/allowed_origins\s*=\s*\[\s*"\*"\s*\]/i, "Wildcard CORS origin (*) should be restricted to specific domains"],
+  [
+    /default_to_oauth_authentication\s*=\s*false/i,
+    "Storage should default to Entra ID auth (default_to_oauth_authentication should be true)"
+  ]
+];
+function walkFiles2(dir, ext) {
+  const results = [];
+  if (!fs23.existsSync(dir)) return results;
+  for (const entry of fs23.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    if (entry.name === ".terraform" || entry.name === "node_modules" || entry.name === ".git") continue;
+    const full = path23.join(dir, entry.name);
+    if (entry.isDirectory()) results.push(...walkFiles2(full, ext));
+    else if (entry.isFile() && entry.name.endsWith(ext)) results.push(full);
+  }
+  return results;
+}
+function isDedicatedWebApp(content, filePath) {
+  const declarations = content.match(/^\s*(?:resource|module)\s+[^\n]+/gm) ?? [];
+  if (declarations.length !== 1) return false;
+  const declaration = declarations[0];
+  if (filePath.endsWith(".bicep")) {
+    return /^\s*resource\s+\w+\s+'Microsoft\.Web\/sites@[^']+'\s*=/i.test(declaration) || /^\s*module\s+\w+\s+'br\/public:avm\/res\/web\/site:[^']+'\s*=/.test(declaration);
+  }
+  if (/^\s*resource\s+"azurerm_(linux|windows)_web_app"\s+"[^"]+"\s*\{/.test(declaration)) return true;
+  return /^\s*module\s+"[^"]+"\s*\{/.test(declaration) && /^\s*source\s*=\s*"Azure\/avm-res-web-site\/azurerm"\s*$/m.test(content);
+}
+function validateIacSecurityBaseline({ root = process.cwd(), projectDir = null, publicWebApps = [] } = {}) {
+  const workspaceRoot = path23.resolve(root);
+  const violations = [];
+  const warnings = [];
+  const scannedFiles = [];
+  const publicWebFiles = /* @__PURE__ */ new Set();
+  for (const file2 of publicWebApps) {
+    const resolved = path23.isAbsolute(file2) ? path23.resolve(file2) : path23.resolve(workspaceRoot, file2);
+    if (!fs23.existsSync(resolved) || !fs23.statSync(resolved).isFile() || !/\.(bicep|tf)$/.test(resolved)) {
+      violations.push({
+        file: String(file2),
+        line: null,
+        message: `Public web exception requires an existing Bicep or Terraform file: ${file2}`
+      });
+      continue;
+    }
+    publicWebFiles.add(resolved);
+  }
+  function scanFile(filePath, rules, warnRules) {
+    const relPath = path23.relative(workspaceRoot, filePath).split(path23.sep).join("/");
+    scannedFiles.push(relPath);
+    const content = fs23.readFileSync(filePath, "utf-8");
+    const lines = content.split(/\r?\n/);
+    const resolvedPath = path23.resolve(filePath);
+    const publicWebRequested = publicWebFiles.delete(resolvedPath);
+    const publicWebAllowed = publicWebRequested && isDedicatedWebApp(content, filePath);
+    if (publicWebRequested && !publicWebAllowed) {
+      violations.push({
+        file: relPath,
+        line: null,
+        message: "Public web exception requires a dedicated known Web App resource/module file; mixed or unknown files are blocked"
+      });
+    }
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      for (const [pattern, message] of rules) {
+        if (pattern.test(line)) {
+          if (publicWebAllowed && message.startsWith("Public network access MUST")) continue;
+          violations.push({ file: relPath, line: i + 1, message });
+        }
+      }
+      for (const [pattern, message] of warnRules) {
+        if (pattern.test(line)) {
+          warnings.push({ file: relPath, line: i + 1, message });
+        }
+      }
+    }
+    const tagKeyPattern = /['"]?(Environment|ManagedBy|Project|Owner|environment|managedby|managedBy|project|owner)['"]?\s*[:=]/gi;
+    const seen = /* @__PURE__ */ new Map();
+    for (const match of content.matchAll(tagKeyPattern)) {
+      const key = match[1];
+      const lower = key.toLowerCase();
+      if (seen.has(lower) && seen.get(lower) !== key) {
+        violations.push({
+          file: relPath,
+          line: null,
+          message: `Tag casing conflict: both '${seen.get(lower)}' and '${key}' found \u2014 use lowercase only (APEX standard).`
+        });
+      }
+      if (!seen.has(lower)) seen.set(lower, key);
+    }
+  }
+  if (projectDir) {
+    const targetDir = path23.isAbsolute(projectDir) ? path23.resolve(projectDir) : path23.resolve(workspaceRoot, projectDir);
+    if (!fs23.existsSync(targetDir)) {
+      violations.push({ file: projectDir, line: null, message: `Target directory not found: ${projectDir}` });
+    } else {
+      for (const f of walkFiles2(targetDir, ".bicepparam")) scanFile(f, BICEPPARAM_VIOLATIONS, []);
+      for (const f of walkFiles2(targetDir, ".bicep")) scanFile(f, BICEP_VIOLATIONS, BICEP_WARNINGS);
+      for (const f of walkFiles2(targetDir, ".tf")) scanFile(f, TERRAFORM_VIOLATIONS, TERRAFORM_WARNINGS);
+    }
+  } else {
+    const infraDir = path23.join(workspaceRoot, "infra");
+    if (fs23.existsSync(infraDir)) {
+      for (const entry of fs23.readdirSync(infraDir, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        if (entry.name.endsWith(".bicep")) scanFile(path23.join(infraDir, entry.name), BICEP_VIOLATIONS, BICEP_WARNINGS);
+        else if (entry.name.endsWith(".tf"))
+          scanFile(path23.join(infraDir, entry.name), TERRAFORM_VIOLATIONS, TERRAFORM_WARNINGS);
+      }
+    }
+    for (const f of walkFiles2(path23.join(infraDir, "bicep"), ".bicepparam")) scanFile(f, BICEPPARAM_VIOLATIONS, []);
+    for (const f of walkFiles2(path23.join(infraDir, "bicep"), ".bicep")) scanFile(f, BICEP_VIOLATIONS, BICEP_WARNINGS);
+    for (const f of walkFiles2(path23.join(infraDir, "terraform"), ".tf"))
+      scanFile(f, TERRAFORM_VIOLATIONS, TERRAFORM_WARNINGS);
+  }
+  for (const file2 of publicWebFiles) {
+    violations.push({
+      file: path23.relative(workspaceRoot, file2).split(path23.sep).join("/"),
+      line: null,
+      message: "Public web exception file was not scanned in target scope"
+    });
+  }
+  return {
+    ok: violations.length === 0,
+    files: scannedFiles,
+    violations,
+    warnings,
+    errorCount: violations.length,
+    warningCount: warnings.length,
+    note: "Source checks do not prove private endpoint coverage or DNS resolution. Verify the approved plan and connectivity evidence."
+  };
+}
+if (false) {
+  runCli();
+}
+
+// tools/scripts/validate-policy-precheck.mjs
+import fs25 from "node:fs";
+import path25 from "node:path";
+import { fileURLToPath as fileURLToPath14 } from "node:url";
+
+// tools/scripts/summarize-deployment-preview.mjs
+import fs24 from "node:fs";
+import path24 from "node:path";
 import { fileURLToPath as fileURLToPath13 } from "node:url";
+import { parseArgs as parseArgs2 } from "node:util";
+import { createHash as createHash8 } from "node:crypto";
+function verifyIgnoredResources(changes, expected, records, tool) {
+  if (!Array.isArray(records)) throw new Error("Ignored evidence resources must be an array");
+  if (records.length && (tool !== "bicep" || !expected))
+    throw new Error("Ignored evidence requires Bicep expected IDs");
+  const verified = /* @__PURE__ */ new Map();
+  const lower = (value) => typeof value === "string" ? value.toLowerCase() : "";
+  for (const record2 of records) {
+    const id = lower(record2?.resource_id);
+    const owner = lower(record2?.owner_id);
+    const change = changes.find((item) => lower(item.id) === id);
+    if (!id || !owner || /[*?]/.test(id + owner) || verified.has(id) || expected.includes(id) || !expected.includes(owner) || change?.action !== "Ignore" || Object.hasOwn(change, "unsupportedReason") || typeof record2.reason !== "string" || !record2.reason.trim()) {
+      throw new Error(
+        "Ignored evidence must identify a unique unexpected Ignore ID and an approved parent with a reason"
+      );
+    }
+    const observation = record2.observation;
+    let linked = false;
+    if (record2.relationship === "private-endpoint-nic") {
+      linked = /\/providers\/microsoft\.network\/privateendpoints\/[^/]+$/.test(owner) && /\/providers\/microsoft\.network\/networkinterfaces\/[^/]+$/.test(id) && lower(observation?.id) === owner && (observation.networkInterfaces ?? observation.properties?.networkInterfaces)?.some(
+        (nic) => lower(nic.id) === id
+      );
+    } else if (record2.relationship === "sql-system-database") {
+      linked = /\/providers\/microsoft\.sql\/servers\/[^/]+$/.test(owner) && id === `${owner}/databases/master` && lower(observation?.id) === id && lower(observation?.name) === "master";
+    } else if (record2.relationship === "storage-system-topic") {
+      linked = /\/providers\/microsoft\.storage\/storageaccounts\/[^/]+$/.test(owner) && /\/providers\/microsoft\.eventgrid\/systemtopics\/[^/]+$/.test(id) && lower(observation?.id) === id && lower(observation?.properties?.source) === owner && lower(observation?.properties?.topicType) === "microsoft.storage.storageaccounts";
+    }
+    if (!linked) throw new Error(`Ignored resource relationship is not established: ${record2.relationship}`);
+    verified.set(id, {
+      resource_id: record2.resource_id,
+      owner_id: record2.owner_id,
+      relationship: record2.relationship,
+      reason: record2.reason
+    });
+  }
+  return verified;
+}
+function summarizePreview(data, tool = "bicep", expectedIds, ignoredRecords = []) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Preview must be a JSON object");
+  const counts = { creates: 0, updates: 0, destroys: 0, replaces: 0, no_change: 0, unknown: 0 };
+  let diagnostics = [];
+  let potentialChanges = [];
+  let changes;
+  if (tool === "bicep") {
+    if (data.properties && (["changes", "diagnostics", "potentialChanges"].some((key) => Object.hasOwn(data, key)) || data.status !== void 0 && data.properties.status !== void 0 && data.status !== data.properties.status))
+      throw new Error("Ambiguous preview response shape");
+    const payload = data.properties ?? data;
+    if ((payload.status ?? data.status) !== "Succeeded" || data.error || payload.error || !Array.isArray(payload.changes)) {
+      throw new Error("Bicep preview must have Succeeded status, no error and a changes array");
+    }
+    diagnostics = payload.diagnostics ?? [];
+    potentialChanges = payload.potentialChanges ?? [];
+    if (!Array.isArray(diagnostics) || !Array.isArray(potentialChanges)) throw new Error("Invalid coverage arrays");
+    changes = payload.changes.map((change) => {
+      if (typeof change.resourceId !== "string" || !change.resourceId.startsWith("/subscriptions/") || typeof change.changeType !== "string")
+        throw new Error("Invalid what-if change record");
+      const key = { Create: "creates", Modify: "updates", Delete: "destroys", NoChange: "no_change" }[change.changeType];
+      counts[key ?? "unknown"]++;
+      return {
+        id: change.resourceId,
+        action: change.changeType,
+        ...change.unsupportedReason !== void 0 && change.unsupportedReason !== null ? { unsupportedReason: change.unsupportedReason } : {}
+      };
+    });
+  } else if (tool === "terraform") {
+    if (["complete", "errored"].some((key) => Object.hasOwn(data, key) && typeof data[key] !== "boolean") || Object.hasOwn(data, "deferred_changes") && !Array.isArray(data.deferred_changes)) {
+      throw new Error("Invalid Terraform completeness/error evidence");
+    }
+    if (data.errored === true || typeof data.format_version !== "string" || !Array.isArray(data.resource_changes)) {
+      throw new Error("Terraform preview requires format_version and resource_changes; errored plans are invalid");
+    }
+    if (data.complete === false || data.deferred_changes?.length) potentialChanges.push("Terraform plan incomplete");
+    changes = data.resource_changes.map((change) => {
+      const actions = change.change?.actions;
+      if (typeof change.address !== "string" || !Array.isArray(actions) || !actions.length) {
+        throw new Error("Invalid Terraform change record");
+      }
+      const key = {
+        create: "creates",
+        update: "updates",
+        delete: "destroys",
+        "no-op": "no_change",
+        read: "no_change",
+        "delete,create": "replaces",
+        "create,delete": "replaces"
+      }[actions.join(",")];
+      counts[key ?? "unknown"]++;
+      return { id: change.address, action: actions.join(",") };
+    });
+  } else throw new Error("--tool must be bicep or terraform");
+  const normalize = (id) => tool === "bicep" ? id.toLowerCase() : id;
+  const ids = changes.map((change) => normalize(change.id));
+  if (new Set(ids).size !== ids.length) throw new Error("Duplicate preview resource identity");
+  if (expectedIds !== void 0 && (!Array.isArray(expectedIds) || expectedIds.some((id) => typeof id !== "string"))) {
+    throw new Error("Expected identities must be an explicit array of approved resource IDs/addresses");
+  }
+  const expected = expectedIds?.map(normalize);
+  const ignored = verifyIgnoredResources(changes, expected, ignoredRecords, tool);
+  if (ignored.size) {
+    counts.unknown -= ignored.size;
+    counts.ignored = ignored.size;
+  }
+  const coverage = {
+    verified: expected !== void 0,
+    missing: expected?.filter((id) => !ids.includes(id)) ?? [],
+    unexpected: expected ? ids.filter((id) => !expected.includes(id) && !ignored.has(id)) : [],
+    accounted_ignored: [...ignored.values()]
+  };
+  coverage.verified &&= coverage.missing.length === 0 && coverage.unexpected.length === 0;
+  const violations = diagnostics.filter((item) => /policy/i.test(item.code ?? "")).length;
+  const errors = diagnostics.some((item) => /error/i.test(item.level ?? item.severity ?? ""));
+  return {
+    counts,
+    changes,
+    diagnostics,
+    potentialChanges,
+    coverage,
+    policy_violations: violations,
+    verdict: errors || violations ? "BLOCKED" : counts.unknown || counts.destroys || counts.replaces || diagnostics.length || potentialChanges.length || !coverage.verified ? "REVIEW" : "PASS",
+    deployment_authorized: false
+  };
+}
+function readPreviewEvidence(inputPath, tool, expectedPath, ignoredPath) {
+  const read = (file2) => {
+    if (!fs24.lstatSync(file2).isFile()) throw new Error("Evidence must be a regular file");
+    const raw = fs24.readFileSync(file2, "utf8");
+    return { value: JSON.parse(raw), sha256: createHash8("sha256").update(raw).digest("hex") };
+  };
+  const input2 = read(inputPath);
+  const expected = expectedPath ? read(expectedPath) : void 0;
+  const ignored = ignoredPath ? read(ignoredPath) : void 0;
+  let records = [];
+  if (ignored) {
+    const document = ignored.value;
+    if (tool !== "bicep" || !expected || document?.schema_version !== "preview-ignored-evidence-v1" || document.preview_sha256 !== input2.sha256 || document.expected_ids_sha256 !== expected.sha256 || !Array.isArray(document.resources) || !document.resources.length) {
+      throw new Error("Ignored evidence must bind the exact preview and expected-ID file hashes");
+    }
+    records = document.resources.map((record2) => {
+      if (typeof record2?.evidence?.path !== "string" || !record2.evidence.path || !/^[a-f0-9]{64}$/.test(record2.evidence.sha256))
+        throw new Error("Observation path and SHA-256 required");
+      const base = fs24.realpathSync(path24.dirname(path24.resolve(ignoredPath)));
+      const observationPath = path24.resolve(base, record2.evidence.path);
+      const relative = path24.relative(base, fs24.realpathSync(observationPath));
+      if (path24.isAbsolute(record2.evidence.path) || relative === ".." || relative.startsWith(`..${path24.sep}`) || path24.isAbsolute(relative))
+        throw new Error("Observation must remain inside the evidence bundle");
+      const observation = read(observationPath);
+      if (observation.sha256 !== record2.evidence.sha256) throw new Error("Ignored observation hash mismatch");
+      return { ...record2, observation: observation.value };
+    });
+  }
+  return {
+    ...summarizePreview(input2.value, tool, expected?.value, records),
+    input_sha256: input2.sha256,
+    expected_ids_sha256: expected?.sha256 ?? null,
+    ignored_evidence_sha256: ignored?.sha256 ?? null
+  };
+}
+function main3(args = process.argv.slice(2)) {
+  const { values } = parseArgs2({
+    args,
+    options: {
+      input: { type: "string" },
+      tool: { type: "string", default: "bicep" },
+      "expected-ids": { type: "string" },
+      "ignored-evidence": { type: "string" },
+      help: { type: "boolean" }
+    }
+  });
+  if (values.help) {
+    console.log(
+      "Usage: summarize-deployment-preview.mjs --input <raw-json> --tool bicep|terraform [--expected-ids <json-array>] [--ignored-evidence <bound-json>]"
+    );
+    return 0;
+  }
+  if (!values.input) throw new Error("--input is required; formatted text is not preview evidence");
+  const result = readPreviewEvidence(values.input, values.tool, values["expected-ids"], values["ignored-evidence"]);
+  console.log(JSON.stringify(result, null, 2));
+  return result.verdict === "PASS" ? 0 : result.verdict === "REVIEW" ? 2 : 1;
+}
+if (process.argv[1] && path24.resolve(process.argv[1]) === fileURLToPath13(import.meta.url)) {
+  try {
+    process.exitCode = main3();
+  } catch (error62) {
+    console.error(error62.message);
+    process.exitCode = 1;
+  }
+}
+
+// tools/scripts/validate-policy-precheck.mjs
+var __filename = fileURLToPath14(import.meta.url);
+var __dirname = path25.dirname(__filename);
+var REPO_ROOT2 = path25.resolve(process.env.APEX_ROOT || process.cwd());
+function validatePolicyPrechecks({
+  root = REPO_ROOT2,
+  patterns: patterns2 = [],
+  strict = false,
+  previewPath = null,
+  expectedIdsPath = null,
+  ignoredEvidencePath = null,
+  tool = "bicep"
+} = {}) {
+  const workspaceRoot = path25.resolve(root);
+  const errors = [];
+  const warnings = [];
+  const passed = [];
+  let preview = null;
+  if (ignoredEvidencePath && !previewPath) {
+    errors.push({ file: "(args)", message: "ignoredEvidencePath requires previewPath" });
+    return { ok: false, files: [], passed, errors, warnings, errorCount: errors.length, warningCount: warnings.length };
+  }
+  if (previewPath) {
+    try {
+      if (!expectedIdsPath) throw new Error("previewPath requires expectedIdsPath from approved expanded bindings");
+      preview = readPreviewEvidence(previewPath, tool, expectedIdsPath, ignoredEvidencePath ?? void 0);
+    } catch (error62) {
+      errors.push({ file: String(previewPath), message: `Invalid preview evidence: ${error62.message}` });
+      return { ok: false, files: [], passed, errors, warnings, errorCount: errors.length, warningCount: warnings.length };
+    }
+  }
+  const agentOutputDir = path25.join(workspaceRoot, "agent-output");
+  const explicit = Array.isArray(patterns2) && patterns2.length > 0;
+  if (!explicit && !fs25.existsSync(agentOutputDir)) {
+    return { ok: true, files: [], passed, errors, warnings, errorCount: 0, warningCount: 0 };
+  }
+  const precheckFiles = explicit ? [
+    ...new Set(
+      patterns2.flatMap(
+        (pattern) => fs25.globSync(pattern, { cwd: workspaceRoot }).map((m) => path25.resolve(workspaceRoot, m))
+      )
+    )
+  ] : fs25.readdirSync(agentOutputDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).flatMap((entry) => [
+    path25.join(agentOutputDir, entry.name, "06-policy-precheck.json"),
+    path25.join(agentOutputDir, entry.name, "contracts", "06-policy-precheck.json")
+  ]).filter((file2) => fs25.existsSync(file2));
+  if (precheckFiles.length === 0) {
+    if (explicit) {
+      errors.push({ file: patterns2.join(", "), message: "Explicit target matched no files" });
+    }
+    return {
+      ok: errors.length === 0,
+      files: [],
+      passed,
+      errors,
+      warnings,
+      errorCount: errors.length,
+      warningCount: warnings.length
+    };
+  }
+  for (const file2 of precheckFiles) {
+    const relPath = path25.relative(workspaceRoot, file2).split(path25.sep).join("/");
+    let data;
+    try {
+      data = JSON.parse(fs25.readFileSync(file2, "utf-8"));
+    } catch (e) {
+      errors.push({ file: relPath, message: `Invalid JSON: ${e.message}` });
+      continue;
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      errors.push({ file: relPath, message: "Policy precheck must be a JSON object" });
+      continue;
+    }
+    const status = data.status;
+    const deployGate = data.deploy_gate;
+    const schemaVersion = data.schema_version === void 0 ? "policy-precheck-v1" : data.schema_version;
+    if (!["policy-precheck-v1", "policy-precheck-v2"].includes(schemaVersion)) {
+      errors.push({ file: relPath, message: `Unsupported schema_version: ${JSON.stringify(schemaVersion)}` });
+      continue;
+    }
+    const blockers = Array.isArray(data.policies_that_will_block_deploy) ? data.policies_that_will_block_deploy : [];
+    const reportedViolations = data.what_if_summary?.policy_violations_in_what_if;
+    const whatIfViolations = schemaVersion === "policy-precheck-v2" ? reportedViolations : reportedViolations ?? 0;
+    const envelopeStatus = data.attestation?.envelope_status;
+    const driftSeverity = data.drift_signal?.severity;
+    const hasBlocker = blockers.length > 0 || whatIfViolations > 0 || schemaVersion === "policy-precheck-v2" && driftSeverity === "BLOCKING";
+    const driftAccepted = data.drift_signal?.accepted_by_residual_drift_policy === true;
+    if (!status) {
+      errors.push({ file: relPath, message: "Missing required field: status" });
+      continue;
+    }
+    if (schemaVersion === "policy-precheck-v2") {
+      let inconsistent = false;
+      for (const [countKey, listKey] of [
+        ["missing_from_constraints_count", "live_policies_missing_from_constraints"],
+        ["newer_than_envelope_count", "live_policies_newer_than_envelope"]
+      ]) {
+        const count = data.drift_signal?.[countKey];
+        if (!(status === "FAILED" && deployGate === "BLOCK") && (!Number.isSafeInteger(count) || count < 0 || !Array.isArray(data[listKey]) || data[listKey].length !== count)) {
+          errors.push({ file: relPath, message: `${countKey} must match the retained ${listKey} records` });
+          inconsistent = true;
+        }
+      }
+      if (preview) {
+        if (!preview.coverage.verified && deployGate === "PROCEED") {
+          errors.push({ file: relPath, message: "Preview resource identities do not match approved expanded bindings" });
+          inconsistent = true;
+        }
+        if (preview.counts.destroys || preview.counts.replaces || preview.diagnostics.length) {
+          warnings.push({
+            file: relPath,
+            message: "Preview requires separate review; policy clearance does not approve changes or dismiss diagnostics"
+          });
+        }
+        for (const key of ["creates", "updates", "destroys", "replaces"]) {
+          if (data.what_if_summary?.[key] !== preview.counts[key]) {
+            errors.push({ file: relPath, message: `${key} does not match structured preview evidence` });
+            inconsistent = true;
+          }
+        }
+        if (preview.verdict === "BLOCKED" && deployGate !== "BLOCK") {
+          errors.push({ file: relPath, message: "Structured preview contains blocking diagnostics" });
+          inconsistent = true;
+        }
+        if ((preview.counts.unknown || preview.potentialChanges.length) && deployGate === "PROCEED") {
+          errors.push({
+            file: relPath,
+            message: "Unknown or incomplete preview expansion cannot establish a PROCEED gate"
+          });
+          inconsistent = true;
+        }
+        if (reportedViolations !== preview.policy_violations) {
+          errors.push({ file: relPath, message: "Policy violation count does not match structured preview diagnostics" });
+          inconsistent = true;
+        }
+      }
+      if (inconsistent) continue;
+      if (!deployGate) {
+        errors.push({ file: relPath, message: "schema v2 requires deploy_gate (PROCEED|BLOCK)" });
+        continue;
+      }
+      if (!["PROCEED", "BLOCK"].includes(deployGate)) {
+        errors.push({ file: relPath, message: `deploy_gate must be PROCEED or BLOCK, got: ${deployGate}` });
+        continue;
+      }
+      if (!["CLEAN", "INFORMATIONAL", "BLOCKED", "FAILED"].includes(status)) {
+        errors.push({ file: relPath, message: `status must be CLEAN|INFORMATIONAL|BLOCKED|FAILED, got: ${status}` });
+        continue;
+      }
+      const isStale = envelopeStatus === "STALE";
+      const invalidEnvelope = !["FRESH", "STALE"].includes(envelopeStatus);
+      const invalidEvidence = invalidEnvelope || !["NONE", "INFORMATIONAL", "BLOCKING"].includes(driftSeverity) || !Array.isArray(data.policies_that_will_block_deploy) || !Number.isSafeInteger(whatIfViolations) || whatIfViolations < 0 || data.drift_signal?.accepted_by_residual_drift_policy !== void 0 && typeof data.drift_signal.accepted_by_residual_drift_policy !== "boolean";
+      if (invalidEnvelope && (status !== "FAILED" || deployGate !== "BLOCK")) {
+        errors.push({
+          file: relPath,
+          message: "Missing or invalid envelope evidence requires status=FAILED and deploy_gate=BLOCK"
+        });
+        continue;
+      }
+      const expectedStatus = status === "FAILED" || invalidEvidence ? "FAILED" : hasBlocker ? "BLOCKED" : isStale || driftSeverity === "INFORMATIONAL" && !driftAccepted ? "INFORMATIONAL" : "CLEAN";
+      const expectedGate = ["FAILED", "BLOCKED"].includes(expectedStatus) || isStale ? "BLOCK" : "PROCEED";
+      if (deployGate !== expectedGate || status !== expectedStatus) {
+        errors.push({
+          file: relPath,
+          message: `deploy_gate=${deployGate}, status=${status} contradicts derivation rules (invalidEvidence=${invalidEvidence}, driftSeverity=${driftSeverity}, blockers=${blockers.length}, whatIfViolations=${whatIfViolations}, envelopeStatus=${envelopeStatus}); expected deploy_gate=${expectedGate}, status=${expectedStatus}`
+        });
+        continue;
+      }
+      passed.push({ file: relPath, schema_version: schemaVersion, deploy_gate: deployGate, status });
+      continue;
+    }
+    if (status === "BLOCKED" && !hasBlocker) {
+      errors.push({
+        file: relPath,
+        message: "status=BLOCKED but no blocking policies and no what-if violations (the contract contradiction)"
+      });
+      continue;
+    }
+    if ((status === "CLEAN" || deployGate === "PROCEED") && hasBlocker) {
+      errors.push({
+        file: relPath,
+        message: "legacy result says CLEAN/PROCEED but blocking policies or what-if violations are listed"
+      });
+      continue;
+    }
+    if (status === "DRIFT") {
+      warnings.push({
+        file: relPath,
+        message: "legacy status=DRIFT (schema v1). Regenerate against policy-precheck-v2 so deploy_gate is set deterministically."
+      });
+      continue;
+    }
+    if (!["CLEAN", "DRIFT", "BLOCKED", "FAILED"].includes(status)) {
+      errors.push({ file: relPath, message: `legacy status must be CLEAN|DRIFT|BLOCKED|FAILED, got: ${status}` });
+      continue;
+    }
+    passed.push({ file: relPath, schema_version: schemaVersion, deploy_gate: deployGate ?? null, status });
+  }
+  return {
+    ok: errors.length === 0 && (!strict || warnings.length === 0),
+    files: precheckFiles.map((f) => path25.relative(workspaceRoot, f).split(path25.sep).join("/")),
+    passed,
+    errors,
+    warnings,
+    errorCount: errors.length,
+    warningCount: warnings.length
+  };
+}
+if (false) {
+  runCli();
+}
+
+// tools/scripts/validate-environment-manifest.mjs
+import path26 from "node:path";
+import crypto5 from "node:crypto";
+import { globSync as globSync6 } from "node:fs";
+var ROOT9 = path26.resolve(process.env.APEX_ROOT || process.cwd());
+var SCHEMA_PATH = resolveSchemaPath("environment-manifest.schema.json");
+function hashPrefix(value) {
+  if (!value) return value;
+  return `sha256:${crypto5.createHash("sha256").update(value).digest("hex").slice(0, 12)}\u2026`;
+}
+function redactManifest(data) {
+  const rules = data.redaction_rules ?? { redact_object_ids: true, redact_emails: true };
+  const out = JSON.parse(JSON.stringify(data));
+  for (const [envName, env] of Object.entries(out.environments ?? {})) {
+    if (rules.redact_subscription_id) env.subscription_id = hashPrefix(env.subscription_id);
+    if (rules.redact_object_ids !== false) {
+      if (env.deployer_object_id) env.deployer_object_id = hashPrefix(env.deployer_object_id);
+      if (env.kv_admin_object_id) env.kv_admin_object_id = hashPrefix(env.kv_admin_object_id);
+      for (const [k, v] of Object.entries(env.existing_app_reg_object_ids ?? {})) {
+        env.existing_app_reg_object_ids[k] = hashPrefix(v);
+      }
+      for (const [k, v] of Object.entries(env.principal_ids ?? {})) {
+        env.principal_ids[k] = hashPrefix(v);
+      }
+    }
+    if (rules.redact_emails !== false && Array.isArray(env.alert_emails)) {
+      env.alert_emails = env.alert_emails.map((e) => hashPrefix(e));
+    }
+    out.environments[envName] = env;
+  }
+  return out;
+}
+function defaultGlobs5() {
+  return ["agent-output/*/04-environment-manifest.json", "agent-output/*/contracts/04-environment-manifest.json"];
+}
+function validateEnvironmentManifests({ root = ROOT9, patterns: patterns2 = [], redact = false, quiet = false } = {}) {
+  const workspaceRoot = path26.resolve(root);
+  const validate2 = loadValidator(SCHEMA_PATH);
+  const explicit = Array.isArray(patterns2) && patterns2.length > 0;
+  const activePatterns = explicit ? patterns2 : defaultGlobs5();
+  const errors = [];
+  const results = [];
+  let files = [];
+  for (const pat of activePatterns) {
+    const matched = globSync6(pat, { cwd: workspaceRoot }).map((m) => path26.resolve(workspaceRoot, m));
+    if (explicit && matched.length === 0) {
+      errors.push({ file: pat, message: "Explicit target matched no files; use an artifact path" });
+    }
+    files = files.concat(matched);
+  }
+  files = [...new Set(files)];
+  for (const filePath of files) {
+    const fileRel = path26.relative(workspaceRoot, filePath).split(path26.sep).join("/");
+    let data;
+    try {
+      data = readJson(filePath);
+    } catch (err) {
+      errors.push({ file: fileRel, message: `Invalid JSON: ${err.message}` });
+      continue;
+    }
+    if (!validate2(data)) {
+      for (const err of validate2.errors) {
+        errors.push({ file: fileRel, message: `${err.instancePath || "/"}: ${err.message}` });
+      }
+      continue;
+    }
+    const envs = Object.keys(data.environments ?? {});
+    if (envs.length === 0) {
+      errors.push({ file: fileRel, message: "environments must contain at least one environment entry" });
+      continue;
+    }
+    let envErrors = 0;
+    for (const [envName, env] of Object.entries(data.environments ?? {})) {
+      for (const reqField of ["subscription_id", "tenant_id", "primary_region"]) {
+        if (typeof env?.[reqField] !== "string" || !env[reqField].trim()) {
+          errors.push({ file: fileRel, message: `environments.${envName}.${reqField} must be a non-empty string` });
+          envErrors++;
+        }
+      }
+    }
+    if (envErrors > 0) continue;
+    results.push({
+      file: fileRel,
+      environments: envs,
+      ...redact ? { redacted: redactManifest(data) } : {}
+    });
+  }
+  return {
+    ok: errors.length === 0,
+    files: files.map((f) => path26.relative(workspaceRoot, f).split(path26.sep).join("/")),
+    results,
+    errors,
+    errorCount: errors.length,
+    quiet
+  };
+}
+if (false) {
+  main();
+}
+
+// tools/scripts/validate-plan-avm-pins.mjs
+import fs27 from "node:fs";
+import path28 from "node:path";
+
+// tools/scripts/_lib/avm-module-resolver.mjs
+import fs26 from "node:fs";
+import path27 from "node:path";
+import { fileURLToPath as fileURLToPath15 } from "node:url";
+var ROOT10 = path27.resolve(path27.dirname(fileURLToPath15(import.meta.url)), "../../..");
+var CACHE_PATH = path27.join(ROOT10, "tools/scripts/_data/avm-module-cache.json");
+var CACHE_MAX_AGE_DAYS = 7;
+var FRESH_CACHE_MAX_AGE_DAYS = 14;
+var MCR_REGISTRY = "https://mcr.microsoft.com";
+var TF_REGISTRY = "https://registry.terraform.io";
+var STABLE_SEMVER_RE = /^(\d+)\.(\d+)\.(\d+)$/;
+var PRERELEASE_RE = /-(alpha|beta|preview|rc|next)/i;
+function parseSemver(v) {
+  const m = STABLE_SEMVER_RE.exec(v);
+  if (!m) return null;
+  return { major: Number(m[1]), minor: Number(m[2]), patch: Number(m[3]) };
+}
+function compareSemver(a, b) {
+  const pa = parseSemver(a);
+  const pb = parseSemver(b);
+  if (!pa || !pb) return 0;
+  if (pa.major !== pb.major) return pa.major - pb.major;
+  if (pa.minor !== pb.minor) return pa.minor - pb.minor;
+  return pa.patch - pb.patch;
+}
+function pickLatestStable(versions) {
+  const stable = versions.filter((v) => STABLE_SEMVER_RE.test(v) && !PRERELEASE_RE.test(v));
+  if (stable.length === 0) return null;
+  stable.sort(compareSemver);
+  return stable[stable.length - 1];
+}
+function loadCache() {
+  if (!fs26.existsSync(CACHE_PATH)) return { entries: {} };
+  try {
+    return JSON.parse(fs26.readFileSync(CACHE_PATH, "utf-8"));
+  } catch {
+    return { entries: {} };
+  }
+}
+function saveCache(cache) {
+  fs26.mkdirSync(path27.dirname(CACHE_PATH), { recursive: true });
+  fs26.writeFileSync(CACHE_PATH, `${JSON.stringify(cache, null, 2)}
+`);
+}
+function ageDays2(isoTimestamp) {
+  const ts = Date.parse(isoTimestamp);
+  if (Number.isNaN(ts)) return Infinity;
+  return (Date.now() - ts) / (1e3 * 60 * 60 * 24);
+}
+async function fetchMcrTags(source, { timeoutMs = 8e3 } = {}) {
+  const cleaned = source.replace(/^br\/public:/, "");
+  const mcrPath = `bicep/${cleaned}`;
+  const url2 = `${MCR_REGISTRY}/v2/${mcrPath}/tags/list`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url2, { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.status === 404) {
+      return { status: "missing", tags: [], note: `MCR returned 404 for ${mcrPath}` };
+    }
+    if (!res.ok) {
+      return {
+        status: "unreachable",
+        tags: [],
+        note: `MCR ${res.status} for ${mcrPath}`
+      };
+    }
+    const body = await res.json();
+    return { status: "ok", tags: Array.isArray(body.tags) ? body.tags : [], note: null };
+  } catch (err) {
+    clearTimeout(timer);
+    return { status: "unreachable", tags: [], note: err.message ?? "fetch failed" };
+  }
+}
+async function fetchTfVersions(source, { timeoutMs = 8e3, retries = 2 } = {}) {
+  const m = /^([A-Za-z0-9._-]+)\/([A-Za-z0-9._-]+)\/([A-Za-z0-9._-]+)$/.exec(source);
+  if (!m) {
+    return {
+      status: "unclassified",
+      versions: [],
+      note: `Source "${source}" is not a Terraform Registry path (expected Namespace/Module/Provider).`
+    };
+  }
+  const url2 = `${TF_REGISTRY}/v1/modules/${m[1]}/${m[2]}/${m[3]}/versions`;
+  let lastNote = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url2, { signal: controller.signal });
+      clearTimeout(timer);
+      if (res.status === 404) {
+        return { status: "missing", versions: [], note: `Registry 404 for ${source}` };
+      }
+      if (res.status === 429) {
+        lastNote = `Registry 429 (rate-limited) for ${source}`;
+        const backoff = 500 * 2 ** attempt;
+        await new Promise((r2) => setTimeout(r2, backoff));
+        continue;
+      }
+      if (!res.ok) {
+        return {
+          status: "unreachable",
+          versions: [],
+          note: `Registry ${res.status} for ${source}`
+        };
+      }
+      const body = await res.json();
+      const versions = (body.modules?.[0]?.versions ?? []).map((v) => v.version);
+      return { status: "ok", versions, note: null };
+    } catch (err) {
+      clearTimeout(timer);
+      lastNote = err.message ?? "fetch failed";
+    }
+  }
+  return { status: "unreachable", versions: [], note: lastNote };
+}
+async function resolveLatest({ tool, source, mode = "local", allowNetwork = true }) {
+  const cache = loadCache();
+  const key = `${tool}::${source}`;
+  const cached2 = cache.entries?.[key] ?? null;
+  if (allowNetwork) {
+    const live = tool === "bicep" ? await fetchMcrTags(source) : await fetchTfVersions(source);
+    if (live.status === "ok") {
+      const versions = tool === "bicep" ? live.tags : live.versions;
+      const latest = pickLatestStable(versions);
+      const entry = {
+        latest,
+        known_versions: [...versions].sort(compareSemver).reverse(),
+        source: tool === "bicep" ? "mcr" : "terraform-registry",
+        lookup_timestamp: (/* @__PURE__ */ new Date()).toISOString()
+      };
+      cache.entries = cache.entries ?? {};
+      cache.entries[key] = entry;
+      saveCache(cache);
+      return {
+        status: "ok",
+        latest,
+        known_versions: entry.known_versions,
+        source: entry.source,
+        lookup_timestamp: entry.lookup_timestamp,
+        note: null
+      };
+    }
+    if (live.status === "missing") {
+      return {
+        status: "missing",
+        latest: null,
+        known_versions: [],
+        source: tool === "bicep" ? "mcr" : "terraform-registry",
+        lookup_timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+        note: live.note
+      };
+    }
+    if (live.status === "unclassified") {
+      return {
+        status: "unclassified",
+        latest: null,
+        known_versions: [],
+        source: null,
+        lookup_timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+        note: live.note
+      };
+    }
+  }
+  if (cached2) {
+    const age = ageDays2(cached2.lookup_timestamp);
+    const stale = age > CACHE_MAX_AGE_DAYS;
+    const tooStaleForCi = age > FRESH_CACHE_MAX_AGE_DAYS;
+    if ((mode === "ci" || mode === "freeze") && tooStaleForCi) {
+      return {
+        status: "unreachable",
+        latest: cached2.latest,
+        known_versions: cached2.known_versions ?? [],
+        source: "cache",
+        lookup_timestamp: cached2.lookup_timestamp,
+        note: `Cache age ${age.toFixed(1)}d exceeds CI/freeze threshold ${FRESH_CACHE_MAX_AGE_DAYS}d.`
+      };
+    }
+    return {
+      status: "ok",
+      latest: cached2.latest,
+      known_versions: cached2.known_versions ?? [],
+      source: "cache",
+      lookup_timestamp: cached2.lookup_timestamp,
+      note: stale ? `Cache age ${age.toFixed(1)}d > ${CACHE_MAX_AGE_DAYS}d freshness target.` : null
+    };
+  }
+  return {
+    status: "unreachable",
+    latest: null,
+    known_versions: [],
+    source: null,
+    lookup_timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+    note: "No live response and no cache entry available."
+  };
+}
+function classifyPin({ pinned, resolved, _maxAgeDays = 90 }) {
+  if (resolved.status === "missing") {
+    return {
+      result: "missing_version",
+      message: `Module not found in registry (source may be invalid or yanked).`
+    };
+  }
+  if (resolved.status === "unclassified") {
+    return {
+      result: "source_unclassified",
+      message: resolved.note ?? "Source format not recognized."
+    };
+  }
+  if (resolved.status === "unreachable") {
+    return {
+      result: "lookup_unavailable",
+      message: resolved.note ?? "Registry unreachable and no usable cache."
+    };
+  }
+  const known = resolved.known_versions ?? [];
+  if (!known.includes(pinned)) {
+    return {
+      result: "missing_version",
+      message: `Pinned version ${pinned} not in registry version list (latest stable: ${resolved.latest ?? "unknown"}).`
+    };
+  }
+  if (PRERELEASE_RE.test(pinned)) {
+    return {
+      result: "prerelease_ignored",
+      message: `Pinned version ${pinned} is prerelease; ignoring for stale check.`
+    };
+  }
+  if (resolved.latest && compareSemver(pinned, resolved.latest) < 0) {
+    return {
+      result: "stale",
+      message: `Pinned ${pinned} is older than latest stable ${resolved.latest}.`
+    };
+  }
+  return {
+    result: "ok",
+    message: `Pinned ${pinned} matches latest stable.`
+  };
+}
+
+// tools/scripts/validate-plan-avm-pins.mjs
+var ROOT11 = path28.resolve(process.env.APEX_ROOT || process.cwd());
+var PLAN_AVM_RE = new RegExp(
+  String.raw`(?:avm:\s*|br\/public:)?(?:${AVM_BICEP_PATH_SOURCE}):(${SEMVER_SOURCE})`,
+  "gi"
+);
+var MODULE_PATH_RE = new RegExp(String.raw`(${AVM_BICEP_PATH_SOURCE}):(${SEMVER_SOURCE})`, "i");
+function* extractPins(text) {
+  const seen = /* @__PURE__ */ new Set();
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    for (const m of line.matchAll(PLAN_AVM_RE)) {
+      const full = m[0];
+      const tail = MODULE_PATH_RE.exec(full);
+      if (!tail) continue;
+      const modulePath = tail[1];
+      const version2 = tail[2];
+      const source = `br/public:${modulePath}`;
+      const key = `${i + 1}:${source}:${version2}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      yield {
+        line: i + 1,
+        rawLine: line.trim().slice(0, 140),
+        source,
+        version: version2,
+        modulePath
+      };
+    }
+  }
+}
+async function validatePlanAvmPins({ root = ROOT11, patterns: patterns2 = [], mode = "freeze", allowNetwork = true } = {}) {
+  const workspaceRoot = path28.resolve(root);
+  if (!["local", "ci", "freeze"].includes(mode)) {
+    throw new Error(`mode must be local|ci|freeze (got ${mode})`);
+  }
+  const plans = Array.isArray(patterns2) && patterns2.length > 0 ? patterns2.map((p) => path28.isAbsolute(p) ? path28.resolve(p) : path28.resolve(workspaceRoot, p)) : (() => {
+    const out = [];
+    const aoRoot = path28.join(workspaceRoot, "agent-output");
+    if (!fs27.existsSync(aoRoot)) return out;
+    for (const entry of fs27.readdirSync(aoRoot, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const candidate = path28.join(aoRoot, entry.name, "04-implementation-plan.md");
+      if (fs27.existsSync(candidate)) out.push(candidate);
+    }
+    return out;
+  })();
+  const errors = [];
+  const infos = [];
+  const passed = [];
+  for (const planPath of plans) {
+    const rel = path28.relative(workspaceRoot, planPath).split(path28.sep).join("/");
+    if (!fs27.existsSync(planPath)) {
+      errors.push({ file: rel, message: `Plan markdown not found at ${planPath}` });
+      continue;
+    }
+    const text = fs27.readFileSync(planPath, "utf-8");
+    const pins = [...extractPins(text)];
+    if (pins.length === 0) {
+      infos.push({ file: rel, message: "No AVM pins found in plan \u2014 skipping." });
+      continue;
+    }
+    for (const pin of pins) {
+      const where = `${rel}:${pin.line} (${pin.source})`;
+      const resolved = await resolveLatest({ tool: "bicep", source: pin.source, mode, allowNetwork });
+      const cls = classifyPin({ pinned: pin.version, resolved });
+      if (cls.result === "ok") {
+        passed.push({ where, pinned: pin.version, source: resolved.source });
+      } else if (cls.result === "prerelease_ignored") {
+        infos.push({ where, message: cls.message });
+      } else if (cls.result === "stale") {
+        errors.push({
+          where,
+          message: `stale_pin: ${cls.message}. Bump to ${resolved.latest} or document an exception in 04-iac-contract.json modules[].pin_policy.`
+        });
+      } else if (cls.result === "missing_version") {
+        errors.push({ where, message: `missing_version: ${cls.message}` });
+      } else if (cls.result === "lookup_unavailable") {
+        if (mode === "ci" || mode === "freeze") {
+          errors.push({ where, message: `lookup_unavailable in ${mode} mode: ${cls.message}` });
+        } else {
+          infos.push({ where, message: `lookup_unavailable (mode=local): ${cls.message}` });
+        }
+      } else {
+        errors.push({ where, message: `unclassified_pin_result: ${cls.result} (${cls.message ?? "no message"})` });
+      }
+    }
+  }
+  return {
+    ok: errors.length === 0,
+    files: plans.map((p) => path28.relative(workspaceRoot, p).split(path28.sep).join("/")),
+    passed,
+    infos,
+    errors,
+    errorCount: errors.length
+  };
+}
+if (false) {
+  main().catch((err) => {
+    console.error(err.stack ?? err);
+    process.exit(2);
+  });
+}
+
+// tools/scripts/resolve-deployment-inputs.mjs
+import fs28 from "node:fs";
+import path29 from "node:path";
+import { fileURLToPath as fileURLToPath16 } from "node:url";
+import { parseArgs as parseArgs3 } from "node:util";
+var GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var FIELDS = /* @__PURE__ */ new Set([
+  "project",
+  "subscription_id",
+  "tenant_id",
+  "primary_region",
+  "deployer_object_id",
+  "sql_admin_object_id",
+  "sql_admin_login",
+  "sql_admin_principal_type",
+  "tags",
+  "alert_emails",
+  "budget_monthly_usd"
+]);
+var isObject2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+var usable = (value) => value !== void 0 && value !== null && value !== "" && !(typeof value === "string" && /^(?:0{8}-0{4}-0{4}-0{4}-0{12}|<.*>|redacted|placeholder|tbd)$/i.test(value));
+var validId = (value) => typeof value === "string" && GUID.test(value) && usable(value);
+function resolveDeploymentInputs(input2) {
+  if (!isObject2(input2) || !Array.isArray(input2.required) || input2.required.some((field) => !FIELDS.has(field))) {
+    throw new Error("Input requires an explicit list of supported required fields");
+  }
+  const environment = input2.manifest?.environments?.[input2.environment] ?? {};
+  const approved = input2.approved ?? {};
+  const discovery = input2.discovery ?? {};
+  const expected = input2.expected_context ?? {};
+  const values = {};
+  const provenance = {};
+  const conflicts = [];
+  const missing = [];
+  const group = discovery.sql_group;
+  const principal = discovery.principal;
+  const discovered = {
+    subscription_id: discovery.account?.subscription_id,
+    tenant_id: discovery.account?.tenant_id,
+    deployer_object_id: ["User", "ServicePrincipal", "ManagedIdentity"].includes(principal?.type) && principal?.tenant_id?.toLowerCase() === expected.tenant_id?.toLowerCase() ? principal?.object_id : void 0
+  };
+  const manifestValues = {
+    ...environment,
+    project: input2.manifest?.project,
+    sql_admin_object_id: environment.principal_ids?.sql_admin
+  };
+  for (const field of input2.required) {
+    const candidates = [
+      ["approved", approved[field]],
+      ["manifest", manifestValues[field]]
+    ];
+    if (input2.mode !== "manual") candidates.push(["discovery", discovered[field]]);
+    const match = candidates.find(([, value]) => usable(value));
+    if (match) {
+      values[field] = match[1];
+      provenance[field] = match[0];
+    }
+  }
+  for (const field of ["subscription_id", "tenant_id"]) {
+    if (!validId(expected[field]) || !validId(discovery.account?.[field])) {
+      conflicts.push(`${field}: approved governance context and active account evidence required`);
+    } else if (expected[field].toLowerCase() !== discovery.account[field].toLowerCase() || values[field] && String(values[field]).toLowerCase() !== expected[field].toLowerCase()) {
+      conflicts.push(`${field}: active, approved and governance scopes must match`);
+    }
+  }
+  if (group && values.sql_admin_object_id) {
+    if (!validId(group.id) || group.id.toLowerCase() !== String(values.sql_admin_object_id).toLowerCase() || group.securityEnabled !== true || group.tenant_id?.toLowerCase() !== expected.tenant_id?.toLowerCase()) {
+      conflicts.push("sql_admin_object_id: verified security group must match approved ID and tenant");
+    } else {
+      for (const [field, value] of [
+        ["sql_admin_login", group.displayName],
+        ["sql_admin_principal_type", "Group"]
+      ]) {
+        if (!input2.required.includes(field)) continue;
+        if (values[field] && values[field] !== value) conflicts.push(`${field}: conflicts with verified group`);
+        else {
+          values[field] = value;
+          provenance[field] = "verified-group";
+        }
+      }
+    }
+  } else if (input2.required.includes("sql_admin_object_id") && values.sql_admin_object_id) {
+    conflicts.push("sql_admin_object_id: read-only group verification required");
+  }
+  if (values.deployer_object_id && (!validId(discovered.deployer_object_id) || String(values.deployer_object_id).toLowerCase() !== discovered.deployer_object_id.toLowerCase())) {
+    conflicts.push("deployer_object_id: authenticated principal verification required; client ID is not object ID");
+  }
+  for (const field of input2.required) {
+    const value = values[field];
+    if (!usable(value)) {
+      missing.push(field);
+      continue;
+    }
+    if (field.endsWith("_id") && !validId(value)) conflicts.push(`${field}: valid non-placeholder object ID required`);
+    if (["project", "primary_region", "sql_admin_login"].includes(field) && (typeof value !== "string" || !value.trim()))
+      conflicts.push(`${field}: nonempty string required`);
+    if (field === "sql_admin_principal_type" && value !== "Group") conflicts.push(`${field}: Group required`);
+    if (field === "budget_monthly_usd" && (!Number.isFinite(value) || value <= 0))
+      conflicts.push(`${field}: positive number required`);
+    if (field === "alert_emails" && (!Array.isArray(value) || !value.length || value.some(
+      (email3) => typeof email3 !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email3) || /[<>(),:;]/.test(email3) || email3.includes("[") || email3.includes("]")
+    ))) {
+      conflicts.push(`${field}: plain email addresses required, not Markdown links`);
+    }
+    if (field === "tags") {
+      if (!isObject2(value) || Object.values(value).some((tag) => typeof tag !== "string" || !usable(tag))) {
+        conflicts.push("tags: approved string values required");
+      }
+      for (const key of input2.required_tag_keys ?? []) {
+        if (!usable(value?.[key])) missing.push(`tags.${key}`);
+      }
+      if (value?.SecurityControl === "Ignore" && input2.security_control_exception_approved !== true) {
+        conflicts.push("tags.SecurityControl: exception effect and separate approval required");
+      }
+    }
+  }
+  const questions = [.../* @__PURE__ */ new Set([...missing, ...conflicts])];
+  return { status: questions.length ? "BLOCKED" : "RESOLVED", values, provenance, missing, conflicts, questions };
+}
+function main4(args = process.argv.slice(2)) {
+  const { values } = parseArgs3({
+    args,
+    options: {
+      input: { type: "string" },
+      "include-values": { type: "boolean" },
+      help: { type: "boolean" }
+    }
+  });
+  if (values.help) {
+    console.log("Usage: resolve-deployment-inputs.mjs --input <approved-discovery-snapshot.json> [--include-values]");
+    return 0;
+  }
+  if (!values.input) throw new Error("--input is required; this command performs no discovery or mutations");
+  const result = resolveDeploymentInputs(JSON.parse(fs28.readFileSync(values.input, "utf8")));
+  const { values: resolved, ...report } = result;
+  console.log(
+    JSON.stringify(
+      values["include-values"] && result.status === "RESOLVED" ? { ...report, values: resolved } : report,
+      null,
+      2
+    )
+  );
+  return result.status === "RESOLVED" ? 0 : 1;
+}
+if (process.argv[1] && path29.resolve(process.argv[1]) === fileURLToPath16(import.meta.url)) {
+  try {
+    process.exitCode = main4();
+  } catch (error62) {
+    console.error(error62.message);
+    process.exitCode = 1;
+  }
+}
+
+// tools/mcp-servers/apex-mcp/src/launch-azure-mcp.ts
+import { spawn, spawnSync as spawnSync3 } from "node:child_process";
+import fs29 from "node:fs";
+import path30 from "node:path";
+import { fileURLToPath as fileURLToPath17 } from "node:url";
 var PINNED_AZURE_MCP_VERSION = "3.0.0";
 var AZURE_MCP_READ_ONLY_NAMESPACES = [
   "documentation",
@@ -54181,12 +55783,12 @@ function resolveAzureMcpLaunch(options = {}) {
   const platform = options.platform ?? process.platform;
   const env = options.env ?? process.env;
   const pluginDataDir = (options.pluginDataDir ?? env.APEX_PLUGIN_DATA ?? env.PLUGIN_DATA ?? "").trim();
-  const checkExists = options.existsSync ?? fs23.existsSync;
+  const checkExists = options.existsSync ?? fs29.existsSync;
   const checkVersion = options.probeVersion ?? ((bin) => probeAzmcpVersion(bin));
   const startArgs = buildServerStartArgs();
   if (pluginDataDir) {
     const binName = platform === "win32" ? "azmcp.exe" : "azmcp";
-    const cachedBin = path23.join(path23.resolve(pluginDataDir), "bin", binName);
+    const cachedBin = path30.join(path30.resolve(pluginDataDir), "bin", binName);
     if (checkExists(cachedBin)) {
       const version2 = checkVersion(cachedBin);
       if (version2 === PINNED_AZURE_MCP_VERSION) {
@@ -54244,15 +55846,15 @@ function launchAzureMcp() {
   });
 }
 var isBundledIntoServer = Boolean(true);
-var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path23.resolve(process.argv[1]) === fileURLToPath13(import.meta.url);
+var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path30.resolve(process.argv[1]) === fileURLToPath17(import.meta.url);
 if (isEntrypoint) {
   launchAzureMcp();
 }
 
 // tools/mcp-servers/apex-mcp/src/python-bridge.ts
 import { spawnSync as spawnSync4 } from "node:child_process";
-import fs24 from "node:fs";
-import path24 from "node:path";
+import fs30 from "node:fs";
+import path31 from "node:path";
 function parsePythonVersion(output2) {
   const m = /Python\s+(\d+)\.(\d+)\.(\d+)/i.exec(output2);
   if (!m) return null;
@@ -54289,22 +55891,22 @@ function probePython() {
 }
 function resolveRecallPythonPath(pluginRoot) {
   const candidates = [
-    path24.join(pluginRoot, "server", "python"),
-    path24.join(pluginRoot, "tools", "apex-recall", "src")
+    path31.join(pluginRoot, "server", "python"),
+    path31.join(pluginRoot, "tools", "apex-recall", "src")
   ];
   for (const dir of candidates) {
-    if (fs24.existsSync(path24.join(dir, "apex_recall"))) return dir;
+    if (fs30.existsSync(path31.join(dir, "apex_recall"))) return dir;
   }
   throw new Error(`Bundled apex_recall package not found under ${pluginRoot}`);
 }
 function resolveDiscoverScript2(pluginRoot = getPluginRoot()) {
   const candidates = [
-    path24.join(pluginRoot, "server", "python", "discover.py"),
-    path24.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
-    path24.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
+    path31.join(pluginRoot, "server", "python", "discover.py"),
+    path31.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
+    path31.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
   ];
   for (const script of candidates) {
-    if (fs24.existsSync(script)) return script;
+    if (fs30.existsSync(script)) return script;
   }
   throw new Error(`Bundled discover.py not found under ${pluginRoot}`);
 }
@@ -54318,7 +55920,7 @@ function runApexRecall(args, workspaceRoot, options = {}) {
     throw new Error(probe.error || "Python 3.15+ is required for apex-recall");
   }
   const pyArgs = probe.executable === "py" ? ["-3.15", "-m", "apex_recall", ...args] : ["-m", "apex_recall", ...args];
-  const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path24.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
+  const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path31.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
   const res = spawnSync4(probe.executable, pyArgs, {
     cwd: workspaceRoot,
     env: {
@@ -54603,7 +56205,7 @@ function validateQuestionPayload(form, context = null, options = {}) {
 // tools/mcp-servers/apex-mcp/src/server.ts
 function defaultCopilotSessionStateDir() {
   const copilotHome = process.env.COPILOT_HOME?.trim();
-  return copilotHome ? path25.join(copilotHome, "session-state") : path25.join(os5.homedir(), ".copilot", "session-state");
+  return copilotHome ? path32.join(copilotHome, "session-state") : path32.join(os5.homedir(), ".copilot", "session-state");
 }
 function jsonResult(payload, isError = false) {
   return {
@@ -54616,7 +56218,7 @@ function isWsl2() {
   if (process.platform !== "linux") return false;
   if (process.env.WSL_DISTRO_NAME || process.env.WSL_INTEROP) return true;
   try {
-    return fs25.readFileSync("/proc/version", "utf8").toLowerCase().includes("microsoft");
+    return fs31.readFileSync("/proc/version", "utf8").toLowerCase().includes("microsoft");
   } catch {
     return false;
   }
@@ -54643,6 +56245,18 @@ function probeAzCli() {
   const tenantId = (acct.stdout || "").trim() || null;
   return { installed: true, signedIn: Boolean(tenantId), tenantId };
 }
+var BATCHABLE_SESSION_ACTIONS = [
+  "init",
+  "show",
+  "handoff",
+  "checkpoint",
+  "start_step",
+  "decide",
+  "policy_source",
+  "finding",
+  "review_audit",
+  "reindex"
+];
 var SESSION_ACTIONS = [
   "init",
   "show",
@@ -54690,11 +56304,11 @@ var ACTION_TO_SUBCOMMAND = {
 var catalogCache = /* @__PURE__ */ new Map();
 function readCachedJson(filePath) {
   if (!catalogCache.has(filePath)) {
-    catalogCache.set(filePath, JSON.parse(fs25.readFileSync(filePath, "utf8")));
+    catalogCache.set(filePath, JSON.parse(fs31.readFileSync(filePath, "utf8")));
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.2.0";
+var SERVER_VERSION = "1.2.1";
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];
@@ -54742,15 +56356,114 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_session",
     {
-      description: "Manage APEX session state, gated transitions, checkpoints, policy-source, review-audit, check-gate, recover-state, search, and standalone assessments via bundled Python 3.15 apex-recall.",
+      description: "Manage APEX session state, gated transitions, checkpoints, policy-source, review-audit, check-gate, recover-state, search, standalone assessments, and sequential state-recording batches (action='batch') via bundled Python 3.15 apex-recall.",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target repository / worktree."),
-        action: external_exports.enum(SESSION_ACTIONS),
-        args: external_exports.array(external_exports.string()).optional().describe("Positional and flag arguments passed to the apex-recall subcommand.")
+        action: external_exports.enum([...SESSION_ACTIONS, "batch"]),
+        args: external_exports.array(external_exports.string()).optional().describe("Positional and flag arguments passed to the apex-recall subcommand."),
+        operations: external_exports.array(
+          external_exports.object({
+            action: external_exports.enum(BATCHABLE_SESSION_ACTIONS),
+            args: external_exports.array(external_exports.string()).default([])
+          })
+        ).min(1).max(25).optional().describe("Ordered list of routine state-recording operations for action='batch' (stops on first failure; excludes complete_step and transition).")
       })
     },
-    async ({ workspace, action, args = [] }) => {
+    async ({ workspace, action, args = [], operations }) => {
       const realRoot = assertWorkspaceRoot(workspace);
+      if (action === "batch") {
+        if (!Array.isArray(operations) || operations.length === 0) {
+          return jsonResult(
+            {
+              ok: false,
+              action: "batch",
+              permission_granted: false,
+              error: "operations[] (1..25 routine session actions) is required for action='batch'"
+            },
+            true
+          );
+        }
+        const receipts = [];
+        let failedIndex = null;
+        let committedCount = 0;
+        let resumeFromIndex = null;
+        let reconciliationRequired = false;
+        let reindexRequired = false;
+        for (let i = 0; i < operations.length; i++) {
+          const op = operations[i];
+          const subcmd2 = ACTION_TO_SUBCOMMAND[op.action];
+          const cliArgs2 = [subcmd2, ...op.args ?? []];
+          if (!cliArgs2.includes("--json")) cliArgs2.push("--json");
+          let res2;
+          try {
+            res2 = runApexRecall(cliArgs2, realRoot);
+          } catch (err) {
+            const message = err instanceof Error ? err.message : String(err);
+            receipts.push({
+              index: i,
+              action: op.action,
+              ok: false,
+              committed: null,
+              outcome: "unknown",
+              reconciliationRequired: true,
+              exitCode: null,
+              error: message
+            });
+            failedIndex = i;
+            reconciliationRequired = true;
+            resumeFromIndex = null;
+            break;
+          }
+          const parsedOutcome = res2.parsed && typeof res2.parsed === "object" && !Array.isArray(res2.parsed) ? res2.parsed.outcome : null;
+          const committedButIndexStale = res2.exitCode === 3 || parsedOutcome === "committed_but_index_stale";
+          const opOk = res2.exitCode === 0;
+          receipts.push({
+            index: i,
+            action: op.action,
+            ok: opOk,
+            committed: opOk || committedButIndexStale,
+            outcome: opOk ? "completed" : committedButIndexStale ? "committed_but_index_stale" : "failed",
+            ...committedButIndexStale ? { indexStale: true, reindexRequired: true } : {},
+            exitCode: res2.exitCode,
+            cacheRebuilt: res2.cacheRebuilt,
+            result: res2.parsed,
+            ...res2.stderr ? { stderr: res2.stderr } : {}
+          });
+          if (opOk) {
+            committedCount = i + 1;
+          } else if (committedButIndexStale) {
+            committedCount = i + 1;
+            failedIndex = i;
+            reindexRequired = true;
+            resumeFromIndex = i + 1 < operations.length ? i + 1 : null;
+            break;
+          } else {
+            failedIndex = i;
+            resumeFromIndex = i;
+            break;
+          }
+        }
+        const ok2 = failedIndex === null;
+        const completedCount = failedIndex === null ? receipts.length : failedIndex;
+        const remainingCount = failedIndex === null ? 0 : reindexRequired ? operations.length - (failedIndex + 1) : operations.length - failedIndex;
+        return jsonResult(
+          {
+            ok: ok2,
+            action: "batch",
+            permission_granted: false,
+            completedCount,
+            committedCount,
+            totalCount: operations.length,
+            failedIndex,
+            resumeFromIndex,
+            remainingCount,
+            reconciliationRequired,
+            reindexRequired,
+            receipts
+          },
+          !ok2
+        );
+      }
       const subcmd = ACTION_TO_SUBCOMMAND[action];
       const cliArgs = [subcmd, ...args];
       if (!cliArgs.includes("--json")) cliArgs.push("--json");
@@ -54814,7 +56527,7 @@ function createApexMcpServer() {
         const supporting_inputs = supportingInputs.map((p) => {
           if (isPrivatePolicyReference(p)) {
             const privFile = resolvePrivatePolicyReference(realRoot, p);
-            const sha2562 = createHash8("sha256").update(fs25.readFileSync(privFile)).digest("hex");
+            const sha2562 = createHash9("sha256").update(fs31.readFileSync(privFile)).digest("hex");
             return { path: p, sha256: sha2562 };
           }
           const sup = assertWorkspacePath(realRoot, p);
@@ -54823,7 +56536,7 @@ function createApexMcpServer() {
         return jsonResult({ ok: true, cache_inputs, ...supporting_inputs.length > 0 ? { supporting_inputs } : {} });
       }
       if (action === "preflight") {
-        const input2 = payload ?? (targetPath ? JSON.parse(fs25.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
+        const input2 = payload ?? (targetPath ? JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
         if (!input2) return jsonResult({ ok: false, error: "payload or targetPath is required for preflight" }, true);
         const result2 = preflightReviewRequest(input2, realRoot);
         return jsonResult({ ok: true, result: result2 });
@@ -54850,7 +56563,7 @@ function createApexMcpServer() {
         return jsonResult({ ok: true, output: containedOut.relativePosix, review_execution: recorded.review_execution });
       }
       if (action === "validate") {
-        const doc = payload ?? (targetPath ? JSON.parse(fs25.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
+        const doc = payload ?? (targetPath ? JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
         if (!doc) return jsonResult({ ok: false, error: "payload or targetPath is required for validate" }, true);
         const errors = validateReview(doc, { root: realRoot, verifyCurrent });
         return jsonResult({ ok: errors.length === 0, errors }, errors.length > 0);
@@ -54911,14 +56624,16 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_cost",
     {
-      description: "Preflight cost requests, reserve/issue/capture native pricing queries, execute constrained Retail API fallback fetches, publish/validate cost estimates, render/validate sku-manifest.json, or derive SKU allowlist projections in-process.",
+      description: "Preflight cost requests, reserve/issue/capture native pricing queries (single or batched via prepare_queries/capture_responses), execute constrained Retail API fallback fetches, publish/validate cost estimates, render/validate sku-manifest.json, or derive SKU allowlist projections in-process.",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target workspace."),
         action: external_exports.enum([
           "preflight",
+          "prepare_queries",
           "reserve_query",
           "issue_query",
           "capture_response",
+          "capture_responses",
           "fetch_fallback",
           "publish",
           "validate_estimate",
@@ -54941,7 +56656,23 @@ function createApexMcpServer() {
         manifestPath: external_exports.string().optional(),
         overwrite: external_exports.boolean().optional(),
         renderMarkdown: external_exports.boolean().optional(),
-        checkOnly: external_exports.boolean().optional()
+        checkOnly: external_exports.boolean().optional(),
+        queries: external_exports.array(
+          external_exports.object({
+            callId: external_exports.string(),
+            query: external_exports.record(external_exports.string(), external_exports.unknown()),
+            queryPath: external_exports.string().optional(),
+            retryOf: external_exports.string().optional()
+          })
+        ).optional(),
+        captures: external_exports.array(
+          external_exports.object({
+            callId: external_exports.string(),
+            nativeCallId: external_exports.string(),
+            queryPath: external_exports.string(),
+            responsePath: external_exports.string().optional()
+          })
+        ).optional()
       })
     },
     async ({
@@ -54962,18 +56693,71 @@ function createApexMcpServer() {
       manifestPath,
       overwrite = false,
       renderMarkdown = false,
-      checkOnly = false
+      checkOnly = false,
+      queries,
+      captures
     }) => {
       const realRoot = assertWorkspaceRoot(workspace);
       if (action === "preflight") {
         const reqTarget = requestPath || targetPath;
         if (!reqTarget) return jsonResult({ ok: false, error: "requestPath or targetPath is required for preflight" }, true);
         const contained2 = assertWorkspacePath(realRoot, reqTarget);
-        const raw = JSON.parse(fs25.readFileSync(contained2.realPath, "utf8"));
+        const raw = JSON.parse(fs31.readFileSync(contained2.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         const result2 = validateCostRequest(raw, { cwd: realRoot });
         const binding = result2.ok ? bindCostRequest(raw, { requestPath: contained2.realPath, cwd: realRoot }) : null;
         return jsonResult(binding ? { ...result2, ...binding } : result2, !result2.ok);
+      }
+      if (action === "prepare_queries") {
+        if (!requestPath || !outputPath2 || !Array.isArray(queries) || queries.length === 0) {
+          return jsonResult(
+            { ok: false, error: "requestPath, outputPath, and non-empty queries[] are required for prepare_queries" },
+            true
+          );
+        }
+        const containedReq = assertWorkspacePath(realRoot, requestPath);
+        const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
+        const raw = JSON.parse(fs31.readFileSync(containedReq.realPath, "utf8"));
+        assertPricingPayloadPathsContained(realRoot, raw);
+        const containedItems = queries.map((item) => ({
+          callId: item.callId,
+          query: item.query,
+          ...item.queryPath ? { queryPath: assertWorkspacePath(realRoot, item.queryPath, { allowMissing: true }).realPath } : {},
+          ...item.retryOf ? { retryOf: item.retryOf } : {}
+        }));
+        const res = executePricingQueryBatch({
+          requestPath: containedReq.realPath,
+          outputPath: containedOut.realPath,
+          items: containedItems,
+          cwd: realRoot
+        });
+        return jsonResult({ ok: true, ...res });
+      }
+      if (action === "capture_responses") {
+        if (!outputPath2 || !Array.isArray(captures) || captures.length === 0) {
+          return jsonResult(
+            { ok: false, error: "outputPath and non-empty captures[] are required for capture_responses" },
+            true
+          );
+        }
+        const outAbs = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath;
+        const resolvedItems = captures.map((item) => {
+          const query = JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, item.queryPath).realPath, "utf8"));
+          const resolvedResponsePath = item.responsePath ? isContainedTempOffloadFile(item.responsePath) ?? assertWorkspacePath(realRoot, item.responsePath).realPath : void 0;
+          return {
+            call_id: item.callId,
+            native_call_id: item.nativeCallId,
+            query,
+            ...resolvedResponsePath ? { response_path: resolvedResponsePath } : {}
+          };
+        });
+        const res = captureMcpResponsesBatch({
+          output: outAbs,
+          items: resolvedItems,
+          events_dir: eventsDir ?? defaultCopilotSessionStateDir(),
+          cwd: realRoot
+        });
+        return jsonResult(res, !res.ok);
       }
       if (action === "reserve_query" || action === "issue_query") {
         if (!requestPath || !queryPath || !outputPath2 || !callId) {
@@ -54985,7 +56769,7 @@ function createApexMcpServer() {
         const containedReq = assertWorkspacePath(realRoot, requestPath);
         const containedQuery = assertWorkspacePath(realRoot, queryPath);
         const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
-        const raw = JSON.parse(fs25.readFileSync(containedReq.realPath, "utf8"));
+        const raw = JSON.parse(fs31.readFileSync(containedReq.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         const res = executePricingQueryLifecycle({
           mode: action === "reserve_query" ? "reserve-query" : "issue-query",
@@ -55004,7 +56788,7 @@ function createApexMcpServer() {
         }
         const containedReq = assertWorkspacePath(realRoot, requestPath);
         const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
-        const raw = JSON.parse(fs25.readFileSync(containedReq.realPath, "utf8"));
+        const raw = JSON.parse(fs31.readFileSync(containedReq.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         try {
           const evidence = await fetchRetailEvidence(raw, fetch, {
@@ -55029,7 +56813,7 @@ function createApexMcpServer() {
         if (!queryPath || !outputPath2 || !callId) {
           return jsonResult({ ok: false, error: "queryPath, outputPath, and callId are required for capture_response" }, true);
         }
-        const query = JSON.parse(fs25.readFileSync(assertWorkspacePath(realRoot, queryPath).realPath, "utf8"));
+        const query = JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, queryPath).realPath, "utf8"));
         const outAbs = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath;
         let resolvedNativeCallId = nativeCallId ?? null;
         if (responsePath && !resolvedNativeCallId) {
@@ -55094,7 +56878,7 @@ function createApexMcpServer() {
       }
       if (action === "derive_sku_allowlist") {
         if (targetPath) {
-          const gov = JSON.parse(fs25.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8"));
+          const gov = JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8"));
           return jsonResult({ ok: true, projection: deriveProjection(gov) });
         }
         const res = runDeriveSkuAllowlist({
@@ -55108,7 +56892,7 @@ function createApexMcpServer() {
       }
       if (!targetPath) return jsonResult({ ok: false, error: "targetPath is required for validate_estimate" }, true);
       const contained = assertWorkspacePath(realRoot, targetPath);
-      const estimate = JSON.parse(fs25.readFileSync(contained.realPath, "utf8"));
+      const estimate = JSON.parse(fs31.readFileSync(contained.realPath, "utf8"));
       const result = validateEstimate(estimate, {
         cwd: realRoot,
         ...requestPath ? { requestPath: assertWorkspacePath(realRoot, requestPath).realPath } : {}
@@ -55119,7 +56903,7 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_iac",
     {
-      description: "Run deterministic IaC validators (contract, consistency, policy-property-map, handoff, H2 heading order) and cross-OS Bicep tree formatting.",
+      description: "Run deterministic IaC & deployment validators (contract, consistency, policy-property-map, handoff, security baseline, policy precheck, deployment preview summary, environment manifest, plan AVM pins, deployment input resolution, H2 heading order) and cross-OS Bicep tree formatting.",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target workspace."),
         action: external_exports.enum([
@@ -55127,20 +56911,59 @@ function createApexMcpServer() {
           "validate_contract",
           "validate_contract_consistency",
           "validate_policy_map",
+          "validate_security_baseline",
+          "validate_policy_precheck",
+          "summarize_preview",
+          "validate_environment_manifest",
+          "validate_avm_pins",
+          "resolve_deployment_inputs",
           "check_h2_order",
           "format_bicep"
         ]),
         project: external_exports.string().optional(),
         artifact: external_exports.string().optional(),
+        targetPath: external_exports.string().optional(),
         patterns: external_exports.array(external_exports.string()).optional(),
         projectDir: external_exports.string().optional(),
+        publicWebApps: external_exports.array(external_exports.string()).optional(),
+        tool: external_exports.enum(["bicep", "terraform"]).optional(),
+        strict: external_exports.boolean().optional(),
+        previewPath: external_exports.string().optional(),
+        expectedIdsPath: external_exports.string().optional(),
+        ignoredEvidencePath: external_exports.string().optional(),
+        mode: external_exports.enum(["local", "ci", "freeze"]).optional(),
+        allowNetwork: external_exports.boolean().optional(),
+        redact: external_exports.boolean().optional(),
+        payload: external_exports.record(external_exports.string(), external_exports.unknown()).optional(),
         check: external_exports.boolean().optional(),
         skipTreeHash: external_exports.boolean().optional(),
         readiness: external_exports.boolean().optional(),
         stage: external_exports.enum(["deploy", "post-deploy", "go-live"]).optional()
       })
     },
-    async ({ workspace, action, project, artifact, patterns: patterns2 = [], projectDir, check: check2 = false, skipTreeHash = false, readiness = false, stage = "deploy" }) => {
+    async ({
+      workspace,
+      action,
+      project,
+      artifact,
+      targetPath,
+      patterns: patterns2 = [],
+      projectDir,
+      publicWebApps = [],
+      tool = "bicep",
+      strict = false,
+      previewPath,
+      expectedIdsPath,
+      ignoredEvidencePath,
+      mode = "freeze",
+      allowNetwork = true,
+      redact = false,
+      payload,
+      check: check2 = false,
+      skipTreeHash = false,
+      readiness = false,
+      stage = "deploy"
+    }) => {
       const realRoot = assertWorkspaceRoot(workspace);
       if (action === "check_h2_order") {
         const isPathLike = Boolean(artifact && (artifact.includes("/") || artifact.includes("\\")));
@@ -55150,6 +56973,63 @@ function createApexMcpServer() {
       if (action === "format_bicep") {
         const res2 = formatBicepTree({ projectDir: projectDir ?? "", workspaceRoot: realRoot, check: check2 });
         return jsonResult(res2, !res2.ok);
+      }
+      if (action === "validate_security_baseline") {
+        const resolvedDir = projectDir ? assertWorkspacePath(realRoot, projectDir).realPath : null;
+        const resolvedWebApps = publicWebApps.map((p) => assertWorkspacePath(realRoot, p).realPath);
+        const res2 = validateIacSecurityBaseline({ root: realRoot, projectDir: resolvedDir, publicWebApps: resolvedWebApps });
+        return jsonResult(res2, !res2.ok);
+      }
+      if (action === "validate_policy_precheck") {
+        const resolvedPreview = previewPath ? assertWorkspacePath(realRoot, previewPath).realPath : null;
+        const resolvedExpected = expectedIdsPath ? assertWorkspacePath(realRoot, expectedIdsPath).realPath : null;
+        const resolvedIgnored = ignoredEvidencePath ? assertWorkspacePath(realRoot, ignoredEvidencePath).realPath : null;
+        const effPatterns = patterns2.length > 0 ? patterns2 : targetPath ? [assertWorkspacePath(realRoot, targetPath).relativePosix] : [];
+        const res2 = validatePolicyPrechecks({
+          root: realRoot,
+          patterns: effPatterns,
+          strict,
+          previewPath: resolvedPreview,
+          expectedIdsPath: resolvedExpected,
+          ignoredEvidencePath: resolvedIgnored,
+          tool
+        });
+        return jsonResult(res2, !res2.ok);
+      }
+      if (action === "summarize_preview") {
+        const inTarget = previewPath || targetPath;
+        if (!inTarget) return jsonResult({ ok: false, error: "previewPath or targetPath is required for summarize_preview" }, true);
+        try {
+          const summary = readPreviewEvidence(
+            assertWorkspacePath(realRoot, inTarget).realPath,
+            tool,
+            expectedIdsPath ? assertWorkspacePath(realRoot, expectedIdsPath).realPath : void 0,
+            ignoredEvidencePath ? assertWorkspacePath(realRoot, ignoredEvidencePath).realPath : void 0
+          );
+          return jsonResult({ ok: summary.verdict !== "BLOCKED", summary }, summary.verdict === "BLOCKED");
+        } catch (err) {
+          return jsonResult({ ok: false, error: err.message }, true);
+        }
+      }
+      if (action === "validate_environment_manifest") {
+        const effPatterns = patterns2.length > 0 ? patterns2 : targetPath ? [assertWorkspacePath(realRoot, targetPath).relativePosix] : [];
+        const res2 = validateEnvironmentManifests({ root: realRoot, patterns: effPatterns, redact, quiet: true });
+        return jsonResult(res2, !res2.ok);
+      }
+      if (action === "validate_avm_pins") {
+        const effPatterns = patterns2.length > 0 ? patterns2 : targetPath ? [assertWorkspacePath(realRoot, targetPath).relativePosix] : [];
+        const res2 = await validatePlanAvmPins({ root: realRoot, patterns: effPatterns, mode, allowNetwork });
+        return jsonResult(res2, !res2.ok);
+      }
+      if (action === "resolve_deployment_inputs") {
+        const input2 = payload ?? (targetPath ? JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
+        if (!input2) return jsonResult({ ok: false, error: "payload or targetPath is required for resolve_deployment_inputs" }, true);
+        try {
+          const res2 = resolveDeploymentInputs(input2);
+          return jsonResult({ ok: res2.conflicts?.length === 0 && res2.missing?.length === 0, result: res2 });
+        } catch (err) {
+          return jsonResult({ ok: false, error: err.message }, true);
+        }
       }
       if (action === "validate_handoff") {
         const res2 = validateIacHandoffs({ root: realRoot, patterns: patterns2, skipTreeHash });
@@ -55182,12 +57062,12 @@ function createApexMcpServer() {
       if (action === "workflow_graph") {
         const filePath2 = resolveWorkflowGraphFile();
         const graph = readCachedJson(filePath2);
-        return jsonResult({ ok: true, source: path25.basename(filePath2), graph });
+        return jsonResult({ ok: true, source: path32.basename(filePath2), graph });
       }
       if (action === "deprecations_check") {
         const filePath2 = resolveDataFile("azure-deprecations.json");
         const data = readCachedJson(filePath2);
-        if (!query) return jsonResult({ ok: true, source: path25.basename(filePath2), data });
+        if (!query) return jsonResult({ ok: true, source: path32.basename(filePath2), data });
         const q2 = query.toLowerCase();
         const entries = Array.isArray(data) ? data : Array.isArray(data.deprecations) ? data.deprecations : Object.entries(data);
         const matches2 = entries.filter((item) => JSON.stringify(item).toLowerCase().includes(q2)).slice(0, limit);
@@ -55197,7 +57077,7 @@ function createApexMcpServer() {
       const index = readCachedJson(filePath);
       if (!query) {
         const keys = Object.keys(index);
-        return jsonResult({ ok: true, source: path25.basename(filePath), topLevelKeys: keys });
+        return jsonResult({ ok: true, source: path32.basename(filePath), topLevelKeys: keys });
       }
       const q = query.toLowerCase();
       const rawEntries = Array.isArray(index.modules) ? index.modules : Object.entries(index).map(([k, v]) => ({ key: k, value: v }));

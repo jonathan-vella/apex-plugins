@@ -8772,33 +8772,84 @@ function discoverEventFiles(eventsDir) {
   }
   return found.sort((a, b) => b.mtimeMs - a.mtimeMs);
 }
-function matchesPricingQuery(content, toolArgs, query) {
+function matchesPricingQuery(content, toolArgs, query, { requireArgs = false } = {}) {
   if (!query || typeof query !== "object") return true;
-  const params = toolArgs?.parameters ?? toolArgs ?? {};
-  const filterStr = typeof params.filter === "string" ? params.filter : "";
-  if (query.currencyCode && params.currency && String(params.currency).toUpperCase() !== String(query.currencyCode).toUpperCase())
-    return false;
-  if (query.priceType && params["price-type"] && String(params["price-type"]).toLowerCase() !== String(query.priceType).toLowerCase())
-    return false;
-  if (query.serviceName && filterStr && !filterStr.toLowerCase().includes(String(query.serviceName).toLowerCase()))
-    return false;
-  if (query.armRegionName && filterStr && !filterStr.toLowerCase().includes(String(query.armRegionName).toLowerCase()))
-    return false;
+  const params = toolArgs?.parameters ?? toolArgs ?? null;
+  if (requireArgs && (!params || typeof params !== "object")) return false;
+  const p = params && typeof params === "object" ? params : {};
+  const filterStr = typeof p.filter === "string" ? p.filter : "";
+  const filterLower = filterStr.toLowerCase();
+  const hasArg = (val) => typeof val === "string" && val.trim().length > 0;
+  const matchField = (expectedRaw, dedicatedVal, { allowFilter = true } = {}) => {
+    const expected = String(expectedRaw).toLowerCase();
+    const hasDedicated = hasArg(dedicatedVal);
+    const dedicatedMatch = hasDedicated && dedicatedVal.trim().toLowerCase() === expected;
+    const filterMatch = allowFilter && Boolean(filterLower) && filterLower.includes(expected);
+    if (hasDedicated && !dedicatedMatch) return false;
+    if (requireArgs) return dedicatedMatch || filterMatch;
+    if (filterLower && !hasDedicated && !filterMatch) return false;
+    return true;
+  };
+  if (query.currencyCode) {
+    const expected = String(query.currencyCode).toUpperCase();
+    const hasCur = hasArg(p.currency);
+    const inFilter = Boolean(filterLower) && filterLower.includes(expected.toLowerCase());
+    if (hasCur && p.currency.trim().toUpperCase() !== expected) return false;
+    if (requireArgs && !hasCur && !inFilter) return false;
+  }
+  if (query.priceType) {
+    const expected = String(query.priceType).toLowerCase();
+    const hasPt = hasArg(p["price-type"]);
+    const inFilter = Boolean(filterLower) && filterLower.includes(expected);
+    if (hasPt && p["price-type"].trim().toLowerCase() !== expected) return false;
+    if (requireArgs && !hasPt && !inFilter) return false;
+  }
+  if (query.serviceName && !matchField(query.serviceName, p.service)) return false;
+  if (query.armRegionName && !matchField(query.armRegionName, p.region)) return false;
+  if (query.armSkuName && !matchField(query.armSkuName, p.sku)) return false;
+  if (query.skuName && !matchField(query.skuName, null)) return false;
+  if (query.productName && !matchField(query.productName, null)) return false;
+  if (query.meterName && !matchField(query.meterName, null)) return false;
+  if (query.filter) {
+    const normFilter = (s) => String(s).trim().replace(/\s+/g, " ").toLowerCase();
+    if (filterLower) {
+      if (normFilter(filterStr) !== normFilter(query.filter)) return false;
+    } else if (requireArgs) {
+      return false;
+    }
+  }
   try {
     const parsed = JSON.parse(content);
     const rows = parsed?.results?.prices ?? parsed?.prices ?? parsed?.Items;
     if (Array.isArray(rows) && rows.length > 0) {
-      const first = rows[0];
-      if (query.serviceName && first.serviceName && first.serviceName !== query.serviceName) return false;
-      if (query.armRegionName && (first.armRegionName ?? first.region) && (first.armRegionName ?? first.region) !== query.armRegionName)
-        return false;
-      if (query.currencyCode && first.currencyCode && first.currencyCode !== query.currencyCode) return false;
+      const rowMatches = (row) => {
+        if (query.serviceName && row.serviceName && row.serviceName !== query.serviceName) return false;
+        const rowRegion = row.armRegionName ?? row.region;
+        if (query.armRegionName && rowRegion && rowRegion !== query.armRegionName) return false;
+        if (query.currencyCode && row.currencyCode && row.currencyCode !== query.currencyCode) return false;
+        if (query.armSkuName && row.armSkuName && row.armSkuName.toLowerCase() !== String(query.armSkuName).toLowerCase())
+          return false;
+        if (query.skuName && row.skuName && row.skuName.toLowerCase() !== String(query.skuName).toLowerCase())
+          return false;
+        if (query.productName && row.productName && row.productName.toLowerCase() !== String(query.productName).toLowerCase())
+          return false;
+        if (query.meterName && row.meterName && row.meterName.toLowerCase() !== String(query.meterName).toLowerCase())
+          return false;
+        return true;
+      };
+      if (!rows.some(rowMatches)) return false;
     }
   } catch {
   }
   return true;
 }
-function extractPricingResponseFromEvents({ eventsDir, nativeCallId = null, query = null, issuedAt = null } = {}) {
+function extractPricingResponseFromEvents({
+  eventsDir,
+  nativeCallId = null,
+  query = null,
+  issuedAt = null,
+  strictQueryMatch = false
+} = {}) {
   const files = discoverEventFiles(eventsDir);
   if (!files.length) throw new Error("No events.jsonl files found under events directory");
   const minTs = issuedAt && Number.isFinite(Date.parse(issuedAt)) ? Date.parse(issuedAt) - 5e3 : -Infinity;
@@ -8830,13 +8881,26 @@ function extractPricingResponseFromEvents({ eventsDir, nativeCallId = null, quer
         const rawContent = ev.data?.result?.content;
         if (typeof rawContent !== "string" || !rawContent.length) continue;
         const content = resolveOffloadedContent(rawContent);
+        const meta = callMeta.get(callId);
         if (nativeCallId) {
           if (callId === nativeCallId) {
+            if (strictQueryMatch) {
+              const isPricingTool2 = Boolean(meta?.toolName && /pricing/i.test(meta.toolName));
+              if (!isPricingTool2) {
+                throw new Error(
+                  `Native call ID '${nativeCallId}' is missing pricing tool metadata (toolName=${meta?.toolName ?? "unknown"})`
+                );
+              }
+              if (query && !matchesPricingQuery(content, meta?.toolArgs, query, { requireArgs: true })) {
+                throw new Error(
+                  `Native call ID '${nativeCallId}' arguments or response do not match canonical query`
+                );
+              }
+            }
             return { native_call_id: callId, content, event_file: file, timestamp: ev.timestamp ?? ev.occurredAt ?? null };
           }
           continue;
         }
-        const meta = callMeta.get(callId);
         const isPricingTool = Boolean(meta?.toolName && /pricing/i.test(meta.toolName));
         if (!isPricingTool) continue;
         const evTs = Date.parse(ev.timestamp ?? ev.occurredAt ?? "");
@@ -9003,7 +9067,8 @@ function captureMcpResponseFromEvents({
     eventsDir: events_dir,
     nativeCallId: native_call_id,
     query,
-    issuedAt: attempt.issued_at
+    issuedAt: attempt.issued_at,
+    strictQueryMatch: Boolean(native_call_id)
   });
   return captureMcpResponse({
     output,
@@ -12190,6 +12255,25 @@ function calculateScenarios(estimate, scenarios, options = {}) {
     scenarios: results
   };
 }
+function assertQueryAppliesToPreflight(preflight, query) {
+  const queryGroup = normalizeQueryGroupService(query.serviceName);
+  const matchingLines = preflight.normalized.lines.filter((line) => {
+    const lineGroup = normalizeQueryGroupService(line.service_name);
+    const serviceOk = lineGroup === queryGroup || queryGroup === "Bandwidth" && hasEgressUsage(line);
+    if (!serviceOk) return false;
+    const regionOk = !query.armRegionName || query.armRegionName === (line.billing_region ?? line.region) || query.armRegionName === "Global";
+    if (!regionOk) return false;
+    if (query.armSkuName && lineGroup === queryGroup) {
+      return query.armSkuName === line.sku || skuMatchesNative(line.sku, { skuName: query.armSkuName, armSkuName: query.armSkuName }, query.serviceName);
+    }
+    return true;
+  });
+  const expectedPriceTypes = new Set(
+    matchingLines.map((line) => line.commitment?.type === "reservation" ? "Reservation" : "Consumption")
+  );
+  if (matchingLines.length === 0 || query.currencyCode !== preflight.normalized.currency || !["Consumption", "Reservation"].includes(query.priceType) || !expectedPriceTypes.has(query.priceType))
+    throw new Error("Query must apply to the preflight request");
+}
 function executePricingQueryLifecycle({
   mode,
   requestPath,
@@ -12217,23 +12301,7 @@ function executePricingQueryLifecycle({
   const query = JSON.parse(readSnapshot(resolvedQuery, void 0, cwd).bytes);
   if (path6.dirname(output) !== path6.dirname(preflight.normalized.output_path))
     throw new Error("Output must share request evidence directory");
-  const queryGroup = normalizeQueryGroupService(query.serviceName);
-  const matchingLines = preflight.normalized.lines.filter((line) => {
-    const lineGroup = normalizeQueryGroupService(line.service_name);
-    const serviceOk = lineGroup === queryGroup || queryGroup === "Bandwidth" && hasEgressUsage(line);
-    if (!serviceOk) return false;
-    const regionOk = !query.armRegionName || query.armRegionName === (line.billing_region ?? line.region) || query.armRegionName === "Global";
-    if (!regionOk) return false;
-    if (query.armSkuName && lineGroup === queryGroup) {
-      return query.armSkuName === line.sku || skuMatchesNative(line.sku, { skuName: query.armSkuName, armSkuName: query.armSkuName }, query.serviceName);
-    }
-    return true;
-  });
-  const expectedPriceTypes = new Set(
-    matchingLines.map((line) => line.commitment?.type === "reservation" ? "Reservation" : "Consumption")
-  );
-  if (matchingLines.length === 0 || query.currencyCode !== preflight.normalized.currency || !["Consumption", "Reservation"].includes(query.priceType) || !expectedPriceTypes.has(query.priceType))
-    throw new Error("Query must apply to the preflight request");
+  assertQueryAppliesToPreflight(preflight, query);
   const binding = bindCostRequest(raw, { requestPath: resolvedRequest, cwd });
   const reservation = reserveQuery({
     output,
