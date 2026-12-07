@@ -38,13 +38,30 @@ function normalizeLf(text) {
   return String(text).replace(/\r\n/g, "\n");
 }
 function runCmd(cmd, args, cwd) {
-  const res = spawnSync(cmd, args, { cwd, encoding: "utf8", shell: false, windowsHide: true });
+  const isWinBatch = process.platform === "win32" && /\.(?:cmd|bat)$/i.test(cmd);
+  const res = isWinBatch ? spawnSync(process.env.ComSpec || "cmd.exe", ["/d", "/s", "/c", cmd, ...args], {
+    cwd,
+    encoding: "utf8",
+    shell: false,
+    windowsHide: true
+  }) : spawnSync(cmd, args, { cwd, encoding: "utf8", shell: false, windowsHide: true });
   return {
     ok: !res.error && res.status === 0,
     status: res.status ?? 1,
     stdout: (res.stdout || "").trim(),
     stderr: (res.stderr || "").trim()
   };
+}
+function findLefthookCommand(root) {
+  if (runCmd("lefthook", ["version"], root).ok) return "lefthook";
+  const localBin = path.join(root, "node_modules", ".bin", process.platform === "win32" ? "lefthook.cmd" : "lefthook");
+  if (fs.existsSync(localBin) && runCmd(localBin, ["version"], root).ok) return localBin;
+  return null;
+}
+function lefthookInstallHint() {
+  if (process.platform === "win32") return "winget install --id evilmartians.lefthook --exact";
+  if (process.platform === "darwin") return "brew install lefthook";
+  return "npm install -g lefthook";
 }
 function validateRepoDefaults(doc) {
   const errors = [];
@@ -245,7 +262,8 @@ function inspectRepo(workspaceRoot, { probeGh = true } = {}) {
       }
     }
   }
-  const lefthookInstalled = runCmd("lefthook", ["version"], root).ok;
+  const lefthookCommand = findLefthookCommand(root);
+  const lefthookInstalled = Boolean(lefthookCommand);
   return {
     workspace: root,
     isGitRepo,
@@ -256,6 +274,7 @@ function inspectRepo(workspaceRoot, { probeGh = true } = {}) {
     actionsCanCreatePr,
     detectedIac,
     lefthookInstalled,
+    lefthookCommand,
     existing: {
       governanceWorkflow: fs.existsSync(path.join(root, ".github/workflows/apex-governance-baseline.yml")),
       iacValidateWorkflow: fs.existsSync(path.join(root, ".github/workflows/apex-iac-validate.yml")),
@@ -936,8 +955,14 @@ function planOnboarding(options) {
       "GitHub Actions PR creation appears disabled in repository settings. Enable 'Allow GitHub Actions to create and approve pull requests' or configure a narrowly scoped GitHub App token."
     );
   }
+  const lefthookInstall = {
+    planned: modules.includes("git-hooks") && (inspection.isGitRepo || initGit) && Boolean(inspection.lefthookInstalled),
+    command: inspection.lefthookCommand || "lefthook"
+  };
   if (modules.includes("git-hooks") && !inspection.lefthookInstalled) {
-    warnings.push("lefthook binary not detected on PATH. Install lefthook and run `lefthook install` to activate Git hooks.");
+    warnings.push(
+      `lefthook binary not detected on PATH. Install it (${lefthookInstallHint()}) and run \`lefthook install\` to activate Git hooks.`
+    );
   }
   const files = [];
   const addFile = (relPath, content) => {
@@ -999,6 +1024,7 @@ function planOnboarding(options) {
     defaultRegion,
     defaultBranch,
     gitInit,
+    lefthookInstall,
     warnings,
     blockers,
     files
@@ -1011,6 +1037,8 @@ function applyOnboarding(plan, { dryRun = false } = {}) {
       dryRun,
       gitInitialized: false,
       gitInitPlanned: false,
+      lefthookInstalledHooks: false,
+      lefthookInstallPlanned: false,
       blockers: plan.blockers,
       warnings: plan.warnings,
       written: [],
@@ -1057,12 +1085,28 @@ function applyOnboarding(plan, { dryRun = false } = {}) {
     }
     written.push({ path: item.path, action: item.action });
   }
+  const warnings = [...plan.warnings || []];
+  const lefthookInstallPlanned = Boolean(plan.lefthookInstall?.planned);
+  let lefthookInstalledHooks = false;
+  if (lefthookInstallPlanned && !dryRun) {
+    const lhCmd = plan.lefthookInstall.command || "lefthook";
+    const lhRes = runCmd(lhCmd, ["install"], plan.workspace);
+    if (lhRes.ok) {
+      lefthookInstalledHooks = true;
+    } else {
+      warnings.push(
+        `Failed to run \`${lhCmd} install\` automatically (${lhRes.stderr || lhRes.stdout || "command failed"}). Run \`lefthook install\` manually to activate Git hooks.`
+      );
+    }
+  }
   return {
     ok: true,
     dryRun,
     gitInitialized,
     gitInitPlanned,
-    warnings: plan.warnings,
+    lefthookInstalledHooks,
+    lefthookInstallPlanned,
+    warnings,
     blockers: [],
     written,
     unchanged
