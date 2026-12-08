@@ -43913,7 +43913,7 @@ import fs8 from "node:fs";
 import path8 from "node:path";
 
 // tools/scripts/fetch-retail-price-evidence.mjs
-import { lstatSync, readFileSync, existsSync } from "node:fs";
+import { lstatSync, readFileSync, existsSync, readdirSync } from "node:fs";
 import path6 from "node:path";
 import { createHash as createHash3 } from "node:crypto";
 
@@ -45563,11 +45563,54 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
     return evidence;
   } catch (cause) {
     evidence.status = "FAILED";
+    let priorCompletedDirect = null;
+    let priorBundlePath = null;
+    let sameNormalizedRequest = false;
+    if (stage === "reservation") {
+      try {
+        const targetQueryHash = digestObject({ ...request.query, page_url: initial.href });
+        const requestQueryDigest = digestObject(request.query);
+        const candidateAttempt = sharedLedger?.attempts?.find(
+          (attempt) => attempt.source === "direct" && attempt.state === "completed" && attempt.query_hash === targetQueryHash && attempt.request_binding_path !== requestBinding
+        ) ?? null;
+        if (candidateAttempt && existsSync(evidenceDir)) {
+          for (const entry of readdirSync(evidenceDir)) {
+            if (!entry.endsWith(".json") || entry.endsWith(".failure.json") || entry === "request-ledger.json") continue;
+            const candidateFile = path6.join(evidenceDir, entry);
+            try {
+              const doc = JSON.parse(readSnapshot(candidateFile).bytes);
+              if (doc?.schema_version === "retail-price-evidence-v1" && doc?.status === "COMPLETE" && Array.isArray(doc.pages) && doc.pages.length > 0 && doc.request_binding_path === candidateAttempt.request_binding_path && digestObject(doc.query) === requestQueryDigest && Array.isArray(doc.attempts) && doc.attempts.some((a) => a.call_id === candidateAttempt.call_id && a.state === "completed")) {
+                priorCompletedDirect = candidateAttempt;
+                priorBundlePath = path6.relative(cwd, candidateFile).replaceAll("\\", "/");
+                break;
+              }
+            } catch {
+            }
+          }
+          if (priorCompletedDirect && priorBundlePath) {
+            try {
+              const priorBinding = JSON.parse(
+                readSnapshot(path6.resolve(cwd, priorCompletedDirect.request_binding_path)).bytes
+              );
+              const currentBinding = JSON.parse(readSnapshot(path6.resolve(cwd, requestBinding)).bytes);
+              sameNormalizedRequest = Boolean(priorBinding?.request_sha256) && priorBinding.request_sha256 === currentBinding?.request_sha256;
+            } catch {
+              sameNormalizedRequest = false;
+            }
+          }
+        }
+      } catch {
+        priorCompletedDirect = null;
+        priorBundlePath = null;
+      }
+    }
+    const priorReuseHint = priorCompletedDirect && priorBundlePath ? sameNormalizedRequest ? `Identical direct query already completed under a same-input prior request binding (call_id: '${priorCompletedDirect.call_id}', evidence: '${priorBundlePath}'). Reuse '${priorBundlePath}' directly in estimate.evidence[] without provenance: "historical-import".` : `Identical direct query already completed under a prior request binding (call_id: '${priorCompletedDirect.call_id}', evidence: '${priorBundlePath}'). Reuse '${priorBundlePath}' with provenance: "historical-import" in estimate.evidence[] instead of re-fetching.` : null;
     evidence.failure = {
-      code: "RETAIL_EVIDENCE_FAILED",
+      code: priorReuseHint ? "PRIOR_DIRECT_EVIDENCE_EXISTS" : "RETAIL_EVIDENCE_FAILED",
       stage,
       ...cause?.code ? { os_error_code: String(cause.code) } : {},
-      diagnostic: "Direct pricing request failed; inspect preserved evidence locally"
+      diagnostic: priorReuseHint ?? "Direct pricing request failed; inspect preserved evidence locally",
+      ...priorCompletedDirect && priorBundlePath ? { prior_call_id: priorCompletedDirect.call_id, prior_evidence_path: priorBundlePath } : {}
     };
     evidence.ledger_counts = withLedger(output2, (ledger) => {
       evidence.requests_used = ledger.attempts.filter((attempt) => {
@@ -45582,7 +45625,7 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
 `);
     const httpStatus = evidence.attempts.at(-1)?.http_status;
     const error62 = new Error(
-      `Retail evidence failed at ${stage}${Number.isInteger(httpStatus) ? ` (HTTP ${httpStatus})` : ""}`
+      priorReuseHint ? `Retail evidence failed at ${stage}: ${priorReuseHint}` : `Retail evidence failed at ${stage}${Number.isInteger(httpStatus) ? ` (HTTP ${httpStatus})` : ""}`
     );
     error62.cause = { code: cause.code ?? "RETAIL_REQUEST_FAILED" };
     error62.result = evidence;
@@ -46049,7 +46092,7 @@ var PORTFOLIO_SHARED_REQUESTS = 60;
 var HOURS_PER_MONTH = 730;
 var DAYS_PER_MONTH = 365 / 12;
 function maxRequestsFor(obj) {
-  return obj?.budget_tier === "portfolio" ? PORTFOLIO_SHARED_REQUESTS : MAX_SHARED_REQUESTS;
+  return obj?.budget_tier === "portfolio" || obj?.request_snapshot?.budget_tier === "portfolio" ? PORTFOLIO_SHARED_REQUESTS : MAX_SHARED_REQUESTS;
 }
 var ALLOWED_DATA_SOURCES = /* @__PURE__ */ new Set([
   "Azure MCP pricing_get",
@@ -56613,7 +56656,7 @@ function readCachedJson(filePath) {
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.3.0";
+var SERVER_VERSION = "1.3.1";
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];
