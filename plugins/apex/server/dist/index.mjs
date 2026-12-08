@@ -46341,6 +46341,19 @@ function skuMatchesNative(requestedSku, row, serviceName) {
   if (svc === "Azure Container Apps") {
     if (/^consumption$/i.test(req) && nativeSku === "Standard") return true;
   }
+  if (svc === "Application Gateway") {
+    const prod = String(row?.productName ?? "").trim();
+    if (/^waf_?v2$/i.test(req) && prod === "Application Gateway WAF v2" && nativeSku === "Standard") return true;
+    if (/^standard_?v2$/i.test(req) && prod === "Application Gateway Standard v2" && nativeSku === "Standard") return true;
+    if (/^basic_?v2$/i.test(req) && prod === "Application Gateway Basic v2" && nativeSku === "Basic") return true;
+  }
+  if (svc === "Azure Cosmos DB") {
+    const prod = String(row?.productName ?? "").trim();
+    const meter = String(row?.meterName ?? "").trim();
+    if (/^serverless$/i.test(req) && nativeSku === "RUs" && (prod === "Azure Cosmos DB serverless" || prod === "Azure Cosmos DB" && meter === "Data Stored")) {
+      return true;
+    }
+  }
   return false;
 }
 function isCompanionBandwidthEgress(input2, component, applicableUsage, row) {
@@ -56656,7 +56669,7 @@ function readCachedJson(filePath) {
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.3.1";
+var SERVER_VERSION = "1.3.2";
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];
