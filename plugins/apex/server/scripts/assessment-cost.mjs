@@ -8596,10 +8596,12 @@ function reserveQuery({
     if (prior.length) {
       const previous = prior.at(-1);
       const retryableError = previous.state === "error" && ([408, 429, 500, 502, 503, 504].includes(previous.http_status) || isFailedOffloadNoticeAttempt(previous, cwd));
-      if (!retry_of || previous.call_id !== retry_of || prior.length !== 1 || !retryableError)
+      const maxRetriesForSource = source === "direct" && [429, 503].includes(previous.http_status) ? 2 : 1;
+      if (!retry_of || previous.call_id !== retry_of || prior.length > maxRetriesForSource || !retryableError)
         throw new Error("Unchanged query already reserved; replay evidence or resolve its existing reservation");
     }
-    if (ledger.attempts.length + ledger.external_requests_used >= maxBudget)
+    const outboundCount = ledger.attempts.filter((a) => a.source !== "cache").length;
+    if (outboundCount + ledger.external_requests_used >= maxBudget)
       throw new Error("Shared pricing request budget exhausted");
     const attempt = {
       call_id,
@@ -8683,10 +8685,12 @@ function buildCanonicalDispatchParameters(query) {
   };
 }
 function ledgerCounts(ledger) {
+  const outbound = ledger.attempts.filter((attempt) => attempt.source !== "cache");
   return {
-    issued_requests: ledger.attempts.filter((attempt) => attempt.issued_confirmed).length,
-    unknown_reservations: ledger.attempts.filter((attempt) => !attempt.issued_confirmed).length,
-    reserved_requests: ledger.attempts.length
+    issued_requests: outbound.filter((attempt) => attempt.issued_confirmed).length,
+    unknown_reservations: outbound.filter((attempt) => !attempt.issued_confirmed).length,
+    reserved_requests: outbound.length,
+    cache_imports: ledger.attempts.filter((attempt) => attempt.source === "cache").length
   };
 }
 function decodePricingResponse(bytes) {
@@ -9831,6 +9835,78 @@ async function main(args = process.argv.slice(2)) {
 }
 if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path4.basename(process.argv[1]) === "fetch-retail-price-evidence.mjs" && path4.resolve(process.argv[1]) === fileURLToPath3(import.meta.url)) process.exit(await main());
 
+// tools/scripts/_lib/retail-catalog.mjs
+var ENDPOINT2 = "https://prices.azure.com/api/retail/prices";
+var FILTERS2 = ["serviceName", "armSkuName", "armRegionName", "productName", "skuName", "meterName", "priceType"];
+var QUERY_KEYS2 = [...FILTERS2, "currencyCode"];
+var CACHE_TTL_MS = 24 * 60 * 60 * 1e3;
+function validateCatalogQuery(query, options = {}) {
+  if (!query || typeof query !== "object" || Array.isArray(query)) {
+    throw new Error("query must be an object");
+  }
+  for (const [key, value] of Object.entries(query)) {
+    if (!QUERY_KEYS2.includes(key) || typeof value !== "string" || value.length > 200 || [...value].some((c) => c.charCodeAt(0) < 32)) {
+      throw new Error(`Invalid catalog query field: ${key}`);
+    }
+  }
+  const allowedPriceTypes = options.allowReservation ? ["Consumption", "Reservation"] : ["Consumption"];
+  if (!query.serviceName?.trim() || !allowedPriceTypes.includes(query.priceType) || !/^[A-Z]{3}$/.test(query.currencyCode ?? "")) {
+    throw new Error("Explicit serviceName, valid priceType, and 3-letter currencyCode are required");
+  }
+}
+function buildRetailCatalogUrl(query, options = {}) {
+  validateCatalogQuery(query, options);
+  const url = new URL(ENDPOINT2);
+  url.searchParams.set(
+    "$filter",
+    FILTERS2.filter((key) => Object.hasOwn(query, key)).map((key) => `${key} eq '${query[key].replaceAll("'", "''")}'`).join(" and ")
+  );
+  url.searchParams.set("currencyCode", query.currencyCode);
+  return url;
+}
+function validateCatalogPage(body, query) {
+  if (!body || typeof body !== "object" || !Array.isArray(body.Items)) {
+    throw new Error("Invalid Retail Prices API payload");
+  }
+  if (body.BillingCurrency !== query.currencyCode) {
+    throw new Error("Returned currency differs from requested currency");
+  }
+  if (body.NextPageLink !== null && typeof body.NextPageLink !== "string") {
+    throw new Error("Missing pagination termination metadata");
+  }
+  for (const row of body.Items) {
+    if (!row || typeof row !== "object") throw new Error("Invalid meter row");
+    if (row.currencyCode !== query.currencyCode || row.type !== query.priceType) {
+      throw new Error("Returned meter currency or priceType differs from query");
+    }
+    if (typeof row.retailPrice !== "number" || !Number.isFinite(row.retailPrice) || row.retailPrice < 0) {
+      throw new Error("Invalid retailPrice");
+    }
+    if (typeof row.tierMinimumUnits !== "number" || !Number.isFinite(row.tierMinimumUnits) || row.tierMinimumUnits < 0) {
+      throw new Error("Missing or invalid tierMinimumUnits");
+    }
+    for (const key of ["meterId", "productName", "skuName", "meterName", "unitOfMeasure", "effectiveStartDate"]) {
+      if (typeof row[key] !== "string" || !row[key]) throw new Error(`Missing meter field: ${key}`);
+    }
+    for (const key of FILTERS2.filter((k) => k !== "priceType" && Object.hasOwn(query, k))) {
+      if (row[key] !== query[key]) throw new Error(`Returned meter does not match ${key}`);
+    }
+  }
+}
+function validateCatalogNextPageLink(link, query, previousUrl, previousItemsCount, options = {}) {
+  const initial = buildRetailCatalogUrl(query, options);
+  const candidate = new URL(link);
+  const prior = new URL(previousUrl);
+  const priorSkip = Number(prior.searchParams.get("$skip") ?? 0);
+  const nextSkipRaw = candidate.searchParams.get("$skip") ?? "";
+  const priorTop = prior.searchParams.get("$top");
+  const nextTop = candidate.searchParams.get("$top");
+  if (candidate.origin !== initial.origin || candidate.pathname !== initial.pathname || candidate.username || candidate.password || candidate.hash || candidate.searchParams.get("$filter") !== initial.searchParams.get("$filter") || candidate.searchParams.get("currencyCode") !== query.currencyCode || [...candidate.searchParams.keys()].some((k) => !["$filter", "currencyCode", "$skip", "$top"].includes(k)) || [...candidate.searchParams.keys()].some((k) => candidate.searchParams.getAll(k).length !== 1) || !/^\d+$/.test(nextSkipRaw) || Number(nextSkipRaw) <= priorSkip || Number.isInteger(previousItemsCount) && previousItemsCount > 0 && Number(nextSkipRaw) !== priorSkip + previousItemsCount || priorTop !== nextTop || nextTop !== null && !/^\d+$/.test(nextTop)) {
+    throw new Error("Unsafe, discontinuous, or query-changing pagination link");
+  }
+  return candidate;
+}
+
 // tools/scripts/render-sku-manifest-md.mjs
 import fs5 from "node:fs";
 import path5 from "node:path";
@@ -10294,7 +10370,8 @@ function maxRequestsFor(obj) {
 var ALLOWED_DATA_SOURCES = /* @__PURE__ */ new Set([
   "Azure MCP pricing_get",
   "Azure MCP pricing_get + Azure Retail Prices API (direct fallback)",
-  "Azure Retail Prices API (direct fallback)"
+  "Azure Retail Prices API (direct fallback)",
+  "Azure Retail Prices API"
 ]);
 var VARIABLE_SERVICE_NAMES = /* @__PURE__ */ new Set(["Key Vault", "Log Analytics", "Azure DNS"]);
 function serviceRecipe(line) {
@@ -11293,7 +11370,7 @@ function validateOriginalRequest(estimate, catalogs, options, errors) {
         }
       }
     }
-    const attemptIds = evidence.source === "mcp" ? [evidence.call_id] : evidence.attempts.map((attempt) => attempt.call_id);
+    const attemptIds = evidence.source === "mcp" ? [evidence.call_id] : evidence.source === "cache" ? [] : evidence.attempts.map((attempt) => attempt.call_id);
     for (const id of attemptIds) {
       const attempt = ledgerInfo.ledger.attempts.find((entry) => entry.call_id === id);
       if (attempt.request_binding_path !== evidence.request_binding_path || attempt.request_binding_sha256 !== evidence.request_binding_sha256)
@@ -11442,6 +11519,64 @@ function loadExactEvidence(entries, options, errors) {
           rows.push(...parsed.Items);
           currentTimestamp(page.queried_at, options, filename, errors);
         }
+      } else if (evidence.schema_version === "retail-catalog-evidence-v1") {
+        if (!evidence.ledger_path) throw new Error("Missing durable catalog request ledger");
+        const queryOpts = {
+          allowReservation: Boolean(options.allowReservation && evidence.query?.priceType === "Reservation")
+        };
+        const ledgerSnapshot = read(evidence.ledger_path);
+        snapshots.push(ledgerSnapshot);
+        const ledger = JSON.parse(ledgerSnapshot.bytes);
+        ledgerInfo = { path: ledgerSnapshot.path, ledger };
+        if (!Array.isArray(evidence.pages) || !evidence.pages.length) {
+          throw new Error("Incomplete retail catalog evidence pages");
+        }
+        if (evidence.source === "cache") {
+          if (evidence.cached !== true || evidence.requests_used !== 0) {
+            throw new Error("Cached catalog evidence must report cached=true and requests_used=0");
+          }
+          const cacheAttempt = ledger.attempts?.find(
+            (item) => item.source === "cache" && item.state === "completed" && item.query_hash === evidence.query_hash && item.request_binding_sha256 === evidence.request_binding_sha256
+          );
+          if (!cacheAttempt) throw new Error("Cached catalog evidence lacks durable ledger provenance");
+        } else if (evidence.source === "direct") {
+          if (!Array.isArray(evidence.attempts) || evidence.requests_used !== evidence.attempts.length || evidence.attempts.length < evidence.pages.length) {
+            throw new Error("Incomplete direct catalog evidence attempts");
+          }
+          for (const directAttempt of evidence.attempts) {
+            const ledgerAttempt = ledger.attempts?.find((item) => item.call_id === directAttempt?.call_id);
+            if (!ledgerAttempt || ledgerAttempt.source !== "direct" || !ledgerAttempt.issued_confirmed || ledgerAttempt.state !== directAttempt.state || !ledgerAttempt.evidence_path) {
+              throw new Error("Direct catalog attempt lacks durable ledger provenance");
+            }
+            const attemptSnapshot = read(ledgerAttempt.evidence_path);
+            snapshots.push(attemptSnapshot);
+            const durableAttempt = JSON.parse(attemptSnapshot.bytes);
+            if (sha256(rawPageBytes(durableAttempt)) !== durableAttempt.response_sha256) {
+              throw new Error("Durable catalog attempt page SHA-256 mismatch");
+            }
+          }
+        } else {
+          throw new Error("Unsupported retail-catalog-evidence-v1 source");
+        }
+        const expectedInitialUrl = buildRetailCatalogUrl(evidence.query, queryOpts).href;
+        for (const [index, page] of evidence.pages.entries()) {
+          if (sha256(rawPageBytes(page)) !== page.response_sha256) throw new Error("Raw catalog page SHA-256 mismatch");
+          const parsed = JSON.parse(page.raw_response);
+          validateCatalogPage(parsed, evidence.query);
+          if (index === 0 && page.url !== expectedInitialUrl) {
+            throw new Error("Catalog page 0 URL differs from canonical query");
+          }
+          if (index < evidence.pages.length - 1) {
+            if (parsed.NextPageLink !== evidence.pages[index + 1].url) {
+              throw new Error("Incomplete catalog evidence pagination chain");
+            }
+            validateCatalogNextPageLink(parsed.NextPageLink, evidence.query, page.url, parsed.Items.length, queryOpts);
+          } else if (parsed.NextPageLink !== null) {
+            throw new Error("Incomplete catalog evidence pagination (missing terminal null NextPageLink)");
+          }
+          rows.push(...parsed.Items);
+          currentTimestamp(page.queried_at, options, filename, errors);
+        }
       } else throw new Error("Unsupported evidence schema");
       const isMcpCapture = evidence.schema_version === "pricing-response-evidence-v1";
       const meters = [];
@@ -11487,7 +11622,8 @@ function loadExactEvidence(entries, options, errors) {
       }
       if (ledgerInfo?.ledger.schema_version !== "pricing-request-ledger-v1")
         throw new Error("Invalid durable request ledger schema");
-      if (ledgerInfo.ledger.attempts.length + (ledgerInfo.ledger.external_requests_used ?? 0) > maxRequestsFor(ledgerInfo.ledger))
+      const outboundLedgerCount = ledgerInfo.ledger.attempts.filter((a) => a.source !== "cache").length;
+      if (outboundLedgerCount + (ledgerInfo.ledger.external_requests_used ?? 0) > maxRequestsFor(ledgerInfo.ledger))
         throw new Error("Collection ledger exceeds the shared pricing budget");
       catalogs.set(filename, {
         meters,
@@ -11522,6 +11658,23 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
     errors
   );
   const authority = validateOriginalRequest(estimate, catalogs, options, errors);
+  if (estimate.selection_binding_path || estimate.selection_binding_sha256) {
+    try {
+      if (!estimate.selection_binding_path || !estimate.selection_binding_sha256) {
+        throw new Error("selection_binding_path and selection_binding_sha256 must both be present");
+      }
+      const selSnap = readSnapshot(resolveWorkspacePath(estimate.selection_binding_path, options.cwd));
+      if (selSnap.sha256 !== estimate.selection_binding_sha256) {
+        throw new Error("Selection binding SHA-256 mismatch");
+      }
+      const selDoc = JSON.parse(selSnap.bytes);
+      if (selDoc?.schema_version !== "pricing-selection-binding-v1" || selDoc?.request_sha256 !== estimate.request_sha256) {
+        throw new Error("Selection binding does not match current request_sha256");
+      }
+    } catch (selErr) {
+      errors.push(`Selection binding invalid: ${selErr.message}`);
+    }
+  }
   if (!catalogs.size) errors.push("Every COMPLETE result requires exact captured evidence");
   const used = /* @__PURE__ */ new Set();
   const seen = /* @__PURE__ */ new Set();
@@ -11643,8 +11796,9 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
           (value) => value.toLowerCase().split(/[^a-z0-9]+/).includes(String(input.redundancy).toLowerCase())
         ))
           throw new Error("Requested redundancy is unverifiable from native identity");
+        const explicitSelectionMatch = Boolean(estimate.selection_binding_sha256 && component.selected_meter_identity) && component.selected_meter_identity === identity(first);
         const applicable = catalog.meters.filter(
-          (row) => (companionBandwidth ? normalizeQueryGroupService(row.serviceName) === "Bandwidth" : serviceMatchesLine(row, input.service_name) && skuMatchesNative(input.sku, row, input.service_name)) && row.type === expectedPriceType && (!expectedReservationTerm || row.reservationTerm === expectedReservationTerm) && row.unitOfMeasure === first.unitOfMeasure && row.armRegionName === first.armRegionName && (companionBandwidth || !input.product_name || row.productName === input.product_name) && (companionBandwidth || meterMatchesRequest(input.meter_name, row.meterName)) && (!applicableUsage?.meter_name || row.meterName === applicableUsage.meter_name)
+          (row) => (companionBandwidth ? normalizeQueryGroupService(row.serviceName) === "Bandwidth" : serviceMatchesLine(row, input.service_name) && skuMatchesNative(input.sku, row, input.service_name)) && row.type === expectedPriceType && (!expectedReservationTerm || row.reservationTerm === expectedReservationTerm) && row.unitOfMeasure === first.unitOfMeasure && row.armRegionName === first.armRegionName && (companionBandwidth || !input.product_name || row.productName === input.product_name) && (companionBandwidth || meterMatchesRequest(input.meter_name, row.meterName)) && (!applicableUsage?.meter_name || row.meterName === applicableUsage.meter_name) && (!explicitSelectionMatch || identity(row) === component.selected_meter_identity)
         );
         if (new Set(applicable.map(identity)).size > 1)
           throw new Error("Ambiguous native product/meter applicability; request must select exact product/meter");
@@ -11799,7 +11953,7 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
   if (Number(estimate.mcp_calls_used) < mcpIssued || Number(estimate.direct_api_calls_used ?? 0) < directIssued || Number(estimate.mcp_calls_used) + Number(estimate.direct_api_calls_used ?? 0) !== mcpIssued + directIssued + external)
     errors.push("Published issued-call accounting must match the durable ledger");
   if ((estimate.unknown_request_reservations ?? 0) !== unknown || [...ledgers.values()].some(
-    (ledger) => ledger.attempts.length + (ledger.external_requests_used ?? 0) > maxRequestsFor(ledger)
+    (ledger) => ledger.attempts.filter((a) => a.source !== "cache").length + (ledger.external_requests_used ?? 0) > maxRequestsFor(ledger)
   ))
     errors.push("Unknown reservations and conservative request budget must match the durable ledger");
   if ([...catalogs.values()].some(({ evidence }) => evidence.schema_version === "retail-price-evidence-v1") && typeof estimate.data_source === "string" && !estimate.data_source.includes("direct fallback"))

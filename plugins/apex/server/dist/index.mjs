@@ -3261,8 +3261,8 @@ var require_utils2 = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path33) {
-      let input2 = path33;
+    function removeDotSegments(path35) {
+      let input2 = path35;
       const output2 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3336,11 +3336,11 @@ var require_utils2 = __commonJS({
       }
       return output2.join("");
     }
-    function removeDotSegmentsRelative(path33) {
-      if (path33 === "" || path33[0] === "/") {
-        return removeDotSegments(path33);
+    function removeDotSegmentsRelative(path35) {
+      if (path35 === "" || path35[0] === "/") {
+        return removeDotSegments(path35);
       }
-      const segments = path33.split("/");
+      const segments = path35.split("/");
       const last = segments.length - 1;
       const output2 = [];
       let trailingDirectory = false;
@@ -3703,8 +3703,8 @@ var require_schemes2 = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path33 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path33 && path33 !== "/" ? path33 : void 0;
+        const path35 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path35 && path35 !== "/" ? path35 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -8065,12 +8065,12 @@ var require_dist2 = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats3(ajv, list, fs32, exportName) {
+    function addFormats3(ajv, list, fs34, exportName) {
       var _a3;
       var _b;
       (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 ? _a3 : _b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs32[f]);
+        ajv.addFormat(f, fs34[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -8952,10 +8952,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path33) {
-  if (!path33)
+function getElementAtPath(obj, path35) {
+  if (!path35)
     return obj;
-  return path33.reduce((acc, key) => acc?.[key], obj);
+  return path35.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -9295,11 +9295,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path33, issues) {
+function prefixIssues(path35, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path33);
+    iss.path.unshift(path35);
     return iss;
   });
 }
@@ -9761,16 +9761,16 @@ function flattenError(error62, mapper = (issue2) => issue2.message) {
 }
 function formatError(error62, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error63, path33 = []) => {
+  const processError = (error63, path35 = []) => {
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path33, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path35, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path35, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path35, ...issue2.path]);
       } else {
-        const fullpath = [...path33, ...issue2.path];
+        const fullpath = [...path35, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -9809,17 +9809,17 @@ function formatError(error62, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error62, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error63, path33 = []) => {
+  const processError = (error63, path35 = []) => {
     var _a3;
     for (const issue2 of error63.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path33, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path35, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path35, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path33, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path35, ...issue2.path]);
       } else {
-        const fullpath = [...path33, ...issue2.path];
+        const fullpath = [...path35, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -9858,8 +9858,8 @@ function treeifyError(error62, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path33 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path33) {
+  const path35 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path35) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -26997,13 +26997,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path33 = ref.slice(1).split("/").filter(Boolean);
-  if (path33.length === 0) {
+  const path35 = ref.slice(1).split("/").filter(Boolean);
+  if (path35.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path33[0] === defsKey) {
-    const key = path33[1] === void 0 ? void 0 : decodeJSONPointerSegment(path33[1]);
+  if (path35[0] === defsKey) {
+    const key = path35[1] === void 0 ? void 0 : decodeJSONPointerSegment(path35[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -31431,9 +31431,9 @@ var rev2026Codec = {
     });
     const parsed = buildSchemas2026().RequestMetaEnvelopeSchema.safeParse(meta3);
     if (!parsed.success) for (const issue2 of parsed.error.issues) {
-      const path33 = issue2.path.map(String);
-      const key = path33.length > 0 ? path33.join(".") : "_meta";
-      if (path33.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
+      const path35 = issue2.path.map(String);
+      const key = path35.length > 0 ? path35.join(".") : "_meta";
+      if (path35.length === 1 && issues.some((existing) => existing.key === key && existing.problem === "missing")) continue;
       issues.push({
         key,
         problem: issue2.message
@@ -31760,17 +31760,17 @@ function scanXMcpHeaderDeclarations(inputSchema) {
   const declarations = [];
   const seenLower = /* @__PURE__ */ new Map();
   let numberFault;
-  const visit2 = (node2, path33, reachable) => {
+  const visit2 = (node2, path35, reachable) => {
     if (node2 === null || typeof node2 !== "object") return void 0;
     const schema = node2;
     if (X_MCP_HEADER_KEY in schema) {
-      if (!reachable || path33.length === 0) return `${pathName(path33)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
+      if (!reachable || path35.length === 0) return `${pathName(path35)}: x-mcp-header is only permitted on properties statically reachable via a chain of 'properties' keys (not under items, additionalProperties, oneOf/anyOf/allOf/not, if/then/else, or $ref)`;
       const raw = schema[X_MCP_HEADER_KEY];
-      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path33)}: x-mcp-header MUST be a non-empty string`;
-      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path33)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
+      if (typeof raw !== "string" || raw.length === 0) return `${pathName(path35)}: x-mcp-header MUST be a non-empty string`;
+      if (!RFC9110_TOKEN.test(raw)) return `${pathName(path35)}: x-mcp-header '${raw}' is not a valid RFC 9110 token (no spaces, control characters or HTTP delimiters)`;
       const type = typeof schema.type === "string" ? schema.type : void 0;
       if (type === void 0 || !PERMITTED_X_MCP_HEADER_TYPES.has(type)) {
-        const fault$1 = `${pathName(path33)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
+        const fault$1 = `${pathName(path35)}: x-mcp-header is only permitted on primitive-typed properties (string, integer, boolean); got ${type ?? "<none>"}`;
         if (type !== "number") return fault$1;
         numberFault ??= fault$1;
       }
@@ -31779,14 +31779,14 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (prior !== void 0) return `x-mcp-header '${raw}' is not case-insensitively unique (also declared as '${prior}')`;
       seenLower.set(lower, raw);
       declarations.push({
-        path: path33,
+        path: path35,
         headerName: raw,
         type
       });
     }
     const properties = schema.properties;
     if (properties !== null && typeof properties === "object") for (const [key, child] of Object.entries(properties)) {
-      const fault$1 = visit2(child, [...path33, key], reachable);
+      const fault$1 = visit2(child, [...path35, key], reachable);
       if (fault$1 !== void 0) return fault$1;
     }
     for (const k of NON_REACHABLE_SUBSCHEMA_KEYWORDS) {
@@ -31794,7 +31794,7 @@ function scanXMcpHeaderDeclarations(inputSchema) {
       if (sub === void 0) continue;
       const branches = Array.isArray(sub) ? sub : sub !== null && typeof sub === "object" && OBJECT_VALUED_SUBSCHEMA_KEYWORDS.has(k) ? Object.values(sub) : [sub];
       for (const branch of branches) {
-        const fault$1 = visit2(branch, [...path33, `<${k}>`], false);
+        const fault$1 = visit2(branch, [...path35, `<${k}>`], false);
         if (fault$1 !== void 0) return fault$1;
       }
     }
@@ -31839,8 +31839,8 @@ var OBJECT_VALUED_SUBSCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
   "$defs",
   "definitions"
 ]);
-function pathName(path33) {
-  return path33.length === 0 ? "<root>" : path33.join(".");
+function pathName(path35) {
+  return path35.length === 0 ? "<root>" : path35.join(".");
 }
 var HEADER_MISMATCH_ERROR_CODE = -32020;
 var INBOUND_VALIDATION_LADDER = [
@@ -32132,7 +32132,7 @@ var PROPERTY_KEYS_BY_TYPE = {
   array: shapeKeys([UntitledMultiSelectEnumSchemaSchema, TitledMultiSelectEnumSchemaSchema])
 };
 var SUPPORTED_STRING_FORMATS = new Set(StringSchemaSchema.shape.format.unwrap().options);
-function walkProperty(node2, path33, vendor, unsupported) {
+function walkProperty(node2, path35, vendor, unsupported) {
   if (!isJsonObject(node2)) return node2;
   const allowedKeys = typeof node2.type === "string" && Object.hasOwn(PROPERTY_KEYS_BY_TYPE, node2.type) ? PROPERTY_KEYS_BY_TYPE[node2.type] : void 0;
   if (allowedKeys === void 0) return node2;
@@ -32140,8 +32140,8 @@ function walkProperty(node2, path33, vendor, unsupported) {
   for (const [key, value] of Object.entries(node2)) if (allowedKeys.has(key) || isAnnotationOnlyJsonSchemaKeyword(key)) pruned[key] = value;
   else if (key === "pattern" && node2.type === "string" && typeof node2.format === "string") {
     if (!SUPPORTED_STRING_FORMATS.has(node2.format)) pruned[key] = value;
-    else if (typeof value !== "string" || !isLibraryFormatPattern(node2.format, value, vendor)) unsupported.push(`${path33}.${key}`);
-  } else unsupported.push(`${path33}.${key}`);
+    else if (typeof value !== "string" || !isLibraryFormatPattern(node2.format, value, vendor)) unsupported.push(`${path35}.${key}`);
+  } else unsupported.push(`${path35}.${key}`);
   return pruned;
 }
 function walkRequestedSchema(converted, vendor) {
@@ -32158,11 +32158,11 @@ function describeUnsupportedProperties(pruned, fallback) {
   const offenders = Object.entries(pruned.properties).filter(([, node2]) => !parseSchema(PrimitiveSchemaDefinitionSchema, node2).success).map(([name]) => `properties.${name}`);
   return offenders.length > 0 ? offenders.join(", ") : fallback;
 }
-function findDroppedConstraintPaths(original, parsed, path33 = "") {
-  if (Array.isArray(original) && Array.isArray(parsed)) return original.flatMap((item, index) => findDroppedConstraintPaths(item, parsed[index], `${path33}[${index}]`));
+function findDroppedConstraintPaths(original, parsed, path35 = "") {
+  if (Array.isArray(original) && Array.isArray(parsed)) return original.flatMap((item, index) => findDroppedConstraintPaths(item, parsed[index], `${path35}[${index}]`));
   if (!isJsonObject(original) || !isJsonObject(parsed)) return [];
   return Object.entries(original).flatMap(([key, value]) => {
-    const childPath = path33 ? `${path33}.${key}` : key;
+    const childPath = path35 ? `${path35}.${key}` : key;
     if (!Object.prototype.hasOwnProperty.call(parsed, key)) return isAnnotationOnlyJsonSchemaKeyword(key) ? [] : [childPath];
     return findDroppedConstraintPaths(value, parsed[key], childPath);
   });
@@ -36303,8 +36303,8 @@ var require_utils = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     for (let i = 0; i < str.length; i++) if (str[i] === token) ind++;
     return ind;
   }
-  function removeDotSegments(path33) {
-    let input2 = path33;
+  function removeDotSegments(path35) {
+    let input2 = path35;
     const output2 = [];
     let nextSlash = -1;
     let len = 0;
@@ -36642,8 +36642,8 @@ var require_schemes = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     }
     if (wsComponent.resourceName) {
       const queryIndex = wsComponent.resourceName.indexOf("?");
-      const path33 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-      wsComponent.path = path33 && path33 !== "/" ? path33 : void 0;
+      const path35 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+      wsComponent.path = path35 && path35 !== "/" ? path35 : void 0;
       wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
       wsComponent.resourceName = void 0;
     }
@@ -40746,11 +40746,11 @@ var require_dist = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     if (!f) throw new Error(`Unknown format "${name}"`);
     return f;
   };
-  function addFormats3(ajv, list, fs32, exportName) {
+  function addFormats3(ajv, list, fs34, exportName) {
     var _a3;
     var _b;
     (_a3 = (_b = ajv.opts.code).formats) !== null && _a3 !== void 0 || (_b.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`);
-    for (const f of list) ajv.addFormat(f, fs32[f]);
+    for (const f of list) ajv.addFormat(f, fs34[f]);
   }
   module.exports = exports = formatsPlugin;
   Object.defineProperty(exports, "__esModule", { value: true });
@@ -43372,11 +43372,11 @@ function resolveWorkflowGraphFile() {
 }
 
 // tools/mcp-servers/apex-mcp/src/server.ts
-import { createHash as createHash9 } from "node:crypto";
+import { createHash as createHash10 } from "node:crypto";
 import { spawnSync as spawnSync5 } from "node:child_process";
-import fs31 from "node:fs";
-import os5 from "node:os";
-import path32 from "node:path";
+import fs33 from "node:fs";
+import os6 from "node:os";
+import path34 from "node:path";
 
 // tools/mcp-servers/apex-mcp/node_modules/@modelcontextprotocol/server/dist/index.mjs
 var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
@@ -43908,9 +43908,9 @@ if (false) {
 }
 
 // tools/scripts/cost-estimate.mjs
-import { createHash as createHash4, randomUUID as randomUUID2 } from "node:crypto";
-import fs8 from "node:fs";
-import path8 from "node:path";
+import { createHash as createHash5, randomUUID as randomUUID2 } from "node:crypto";
+import fs9 from "node:fs";
+import path9 from "node:path";
 
 // tools/scripts/fetch-retail-price-evidence.mjs
 import { lstatSync, readFileSync, existsSync, readdirSync } from "node:fs";
@@ -44209,10 +44209,12 @@ function reserveQuery({
     if (prior.length) {
       const previous = prior.at(-1);
       const retryableError = previous.state === "error" && ([408, 429, 500, 502, 503, 504].includes(previous.http_status) || isFailedOffloadNoticeAttempt(previous, cwd));
-      if (!retry_of || previous.call_id !== retry_of || prior.length !== 1 || !retryableError)
+      const maxRetriesForSource = source === "direct" && [429, 503].includes(previous.http_status) ? 2 : 1;
+      if (!retry_of || previous.call_id !== retry_of || prior.length > maxRetriesForSource || !retryableError)
         throw new Error("Unchanged query already reserved; replay evidence or resolve its existing reservation");
     }
-    if (ledger.attempts.length + ledger.external_requests_used >= maxBudget)
+    const outboundCount = ledger.attempts.filter((a) => a.source !== "cache").length;
+    if (outboundCount + ledger.external_requests_used >= maxBudget)
       throw new Error("Shared pricing request budget exhausted");
     const attempt = {
       call_id,
@@ -44460,10 +44462,12 @@ function prepareQueriesBatch({
   });
 }
 function ledgerCounts(ledger) {
+  const outbound = ledger.attempts.filter((attempt) => attempt.source !== "cache");
   return {
-    issued_requests: ledger.attempts.filter((attempt) => attempt.issued_confirmed).length,
-    unknown_reservations: ledger.attempts.filter((attempt) => !attempt.issued_confirmed).length,
-    reserved_requests: ledger.attempts.length
+    issued_requests: outbound.filter((attempt) => attempt.issued_confirmed).length,
+    unknown_reservations: outbound.filter((attempt) => !attempt.issued_confirmed).length,
+    reserved_requests: outbound.length,
+    cache_imports: ledger.attempts.filter((attempt) => attempt.source === "cache").length
   };
 }
 function decodePricingResponse(bytes) {
@@ -45634,11 +45638,471 @@ async function fetchRetailEvidence(request, fetcher = fetch, options = {}) {
 }
 if (false) process.exit(await main());
 
-// tools/scripts/render-sku-manifest-md.mjs
+// tools/scripts/_lib/retail-catalog.mjs
+import { createHash as createHash4 } from "node:crypto";
 import fs7 from "node:fs";
+import os4 from "node:os";
 import path7 from "node:path";
+var ENDPOINT2 = "https://prices.azure.com/api/retail/prices";
+var FILTERS2 = ["serviceName", "armSkuName", "armRegionName", "productName", "skuName", "meterName", "priceType"];
+var QUERY_KEYS2 = [...FILTERS2, "currencyCode"];
+var MAX_PAGES = 4;
+var CACHE_TTL_MS = 24 * 60 * 60 * 1e3;
+var NETWORK_BLOCK_CODES = /* @__PURE__ */ new Set([
+  "ENOTFOUND",
+  "EAI_AGAIN",
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "CERT_HAS_EXPIRED",
+  "ERR_TLS_CERT_ALTNAME_INVALID"
+]);
+function validateCatalogQuery(query, options = {}) {
+  if (!query || typeof query !== "object" || Array.isArray(query)) {
+    throw new Error("query must be an object");
+  }
+  for (const [key, value] of Object.entries(query)) {
+    if (!QUERY_KEYS2.includes(key) || typeof value !== "string" || value.length > 200 || [...value].some((c) => c.charCodeAt(0) < 32)) {
+      throw new Error(`Invalid catalog query field: ${key}`);
+    }
+  }
+  const allowedPriceTypes = options.allowReservation ? ["Consumption", "Reservation"] : ["Consumption"];
+  if (!query.serviceName?.trim() || !allowedPriceTypes.includes(query.priceType) || !/^[A-Z]{3}$/.test(query.currencyCode ?? "")) {
+    throw new Error("Explicit serviceName, valid priceType, and 3-letter currencyCode are required");
+  }
+}
+function buildRetailCatalogUrl(query, options = {}) {
+  validateCatalogQuery(query, options);
+  const url2 = new URL(ENDPOINT2);
+  url2.searchParams.set(
+    "$filter",
+    FILTERS2.filter((key) => Object.hasOwn(query, key)).map((key) => `${key} eq '${query[key].replaceAll("'", "''")}'`).join(" and ")
+  );
+  url2.searchParams.set("currencyCode", query.currencyCode);
+  return url2;
+}
+function validateCatalogPage(body, query) {
+  if (!body || typeof body !== "object" || !Array.isArray(body.Items)) {
+    throw new Error("Invalid Retail Prices API payload");
+  }
+  if (body.BillingCurrency !== query.currencyCode) {
+    throw new Error("Returned currency differs from requested currency");
+  }
+  if (body.NextPageLink !== null && typeof body.NextPageLink !== "string") {
+    throw new Error("Missing pagination termination metadata");
+  }
+  for (const row of body.Items) {
+    if (!row || typeof row !== "object") throw new Error("Invalid meter row");
+    if (row.currencyCode !== query.currencyCode || row.type !== query.priceType) {
+      throw new Error("Returned meter currency or priceType differs from query");
+    }
+    if (typeof row.retailPrice !== "number" || !Number.isFinite(row.retailPrice) || row.retailPrice < 0) {
+      throw new Error("Invalid retailPrice");
+    }
+    if (typeof row.tierMinimumUnits !== "number" || !Number.isFinite(row.tierMinimumUnits) || row.tierMinimumUnits < 0) {
+      throw new Error("Missing or invalid tierMinimumUnits");
+    }
+    for (const key of ["meterId", "productName", "skuName", "meterName", "unitOfMeasure", "effectiveStartDate"]) {
+      if (typeof row[key] !== "string" || !row[key]) throw new Error(`Missing meter field: ${key}`);
+    }
+    for (const key of FILTERS2.filter((k) => k !== "priceType" && Object.hasOwn(query, k))) {
+      if (row[key] !== query[key]) throw new Error(`Returned meter does not match ${key}`);
+    }
+  }
+}
+function validateCatalogNextPageLink(link, query, previousUrl, previousItemsCount, options = {}) {
+  const initial = buildRetailCatalogUrl(query, options);
+  const candidate = new URL(link);
+  const prior = new URL(previousUrl);
+  const priorSkip = Number(prior.searchParams.get("$skip") ?? 0);
+  const nextSkipRaw = candidate.searchParams.get("$skip") ?? "";
+  const priorTop = prior.searchParams.get("$top");
+  const nextTop = candidate.searchParams.get("$top");
+  if (candidate.origin !== initial.origin || candidate.pathname !== initial.pathname || candidate.username || candidate.password || candidate.hash || candidate.searchParams.get("$filter") !== initial.searchParams.get("$filter") || candidate.searchParams.get("currencyCode") !== query.currencyCode || [...candidate.searchParams.keys()].some((k) => !["$filter", "currencyCode", "$skip", "$top"].includes(k)) || [...candidate.searchParams.keys()].some((k) => candidate.searchParams.getAll(k).length !== 1) || !/^\d+$/.test(nextSkipRaw) || Number(nextSkipRaw) <= priorSkip || Number.isInteger(previousItemsCount) && previousItemsCount > 0 && Number(nextSkipRaw) !== priorSkip + previousItemsCount || priorTop !== nextTop || nextTop !== null && !/^\d+$/.test(nextTop)) {
+    throw new Error("Unsafe, discontinuous, or query-changing pagination link");
+  }
+  return candidate;
+}
+function assertNotSymlinkPath(targetPath) {
+  let current = path7.resolve(targetPath);
+  const root = path7.parse(current).root;
+  while (current !== root) {
+    try {
+      const st = fs7.lstatSync(current);
+      if (st.isSymbolicLink()) {
+        throw new Error(`Cache path must not traverse a symlink: ${current}`);
+      }
+    } catch (err) {
+      if (err.code !== "ENOENT") throw err;
+    }
+    current = path7.dirname(current);
+  }
+}
+function resolvePricingCacheDir(explicitDir = null) {
+  const raw = explicitDir || (process.env.APEX_PRICING_CACHE_DIR || "").trim() || path7.join(os4.homedir(), ".apex", "pricing-cache");
+  const resolved = path7.resolve(raw);
+  assertNotSymlinkPath(resolved);
+  fs7.mkdirSync(resolved, { recursive: true, mode: 448 });
+  return resolved;
+}
+function readVerifiedCacheEntry(cacheDir, query, options = {}) {
+  const queryHash = digestObject(query);
+  const cacheFile = path7.join(cacheDir, `${queryHash}.json`);
+  try {
+    const st = fs7.lstatSync(cacheFile);
+    if (st.isSymbolicLink() || !st.isFile()) return null;
+  } catch {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(fs7.readFileSync(cacheFile, "utf8"));
+    if (parsed?.schema_version !== "retail-catalog-cache-v1" || digestObject(parsed.query) !== queryHash || !Array.isArray(parsed.pages) || parsed.pages.length === 0 || parsed.pages.length > MAX_PAGES) {
+      return null;
+    }
+    const now = options.now ?? Date.now();
+    const ttlMs = options.cacheTtlMs ?? CACHE_TTL_MS;
+    const initial = buildRetailCatalogUrl(query, options);
+    for (let i = 0; i < parsed.pages.length; i++) {
+      const page = parsed.pages[i];
+      if (!page || typeof page.raw_response !== "string" || typeof page.url !== "string") return null;
+      const digest = createHash4("sha256").update(rawPageBytes(page)).digest("hex");
+      if (digest !== page.response_sha256) return null;
+      const age = now - Date.parse(page.queried_at);
+      if (!Number.isFinite(age) || age < 0 || age > ttlMs) return null;
+      const body = JSON.parse(page.raw_response);
+      validateCatalogPage(body, query);
+      if (i === 0 && page.url !== initial.href) return null;
+      if (i < parsed.pages.length - 1) {
+        if (body.NextPageLink !== parsed.pages[i + 1].url) return null;
+        validateCatalogNextPageLink(body.NextPageLink, query, page.url, body.Items.length, options);
+      } else if (body.NextPageLink !== null) {
+        return null;
+      }
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+function writeCacheEntryAtomic(cacheDir, query, pages) {
+  const queryHash = digestObject(query);
+  const cacheFile = path7.join(cacheDir, `${queryHash}.json`);
+  const lock = acquirePricingLock(`${cacheFile}.lock`);
+  try {
+    assertNotSymlinkPath(cacheFile);
+    const tmpFile = `${cacheFile}.${process.pid}.${Date.now()}.tmp`;
+    const payload = {
+      schema_version: "retail-catalog-cache-v1",
+      query,
+      query_hash: queryHash,
+      cached_at: (/* @__PURE__ */ new Date()).toISOString(),
+      pages
+    };
+    fs7.writeFileSync(tmpFile, `${JSON.stringify(payload, null, 2)}
+`, { encoding: "utf8", mode: 384 });
+    renameSyncAtomic(tmpFile, cacheFile);
+  } finally {
+    releasePricingLock(lock);
+  }
+}
+async function paceOutboundRequest(cacheDir, minDelayMs) {
+  if (!minDelayMs || minDelayMs <= 0) return;
+  const paceFile = path7.join(cacheDir, ".pace");
+  const lock = acquirePricingLock(`${paceFile}.lock`);
+  let waitMs = 0;
+  try {
+    const now = Date.now();
+    let last = 0;
+    if (fs7.existsSync(paceFile)) {
+      last = Number(fs7.readFileSync(paceFile, "utf8").trim()) || 0;
+    }
+    const earliest = last + minDelayMs;
+    waitMs = Math.max(0, earliest - now);
+    fs7.writeFileSync(paceFile, String(Math.max(now, earliest)), "utf8");
+  } finally {
+    releasePricingLock(lock);
+  }
+  if (waitMs > 0) {
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+  }
+}
+function isNetworkBlockedError(cause) {
+  const code = cause?.code ?? cause?.cause?.code;
+  if (code && NETWORK_BLOCK_CODES.has(String(code))) return true;
+  const msg = String(cause?.message ?? "");
+  return /ENOTFOUND|ECONNREFUSED|certificate|self-signed|proxy|407/i.test(msg);
+}
+function parseRetryAfterMs(response, retryPass) {
+  const header = response?.headers?.get?.("retry-after") ?? response?.headers?.["retry-after"];
+  if (header) {
+    const secs = Number(header);
+    if (Number.isFinite(secs) && secs >= 0 && secs <= 30) return Math.round(secs * 1e3);
+  }
+  return Math.min(4e3, 1e3 * 2 ** (retryPass - 1));
+}
+async function fetchRetailCatalogQuery({
+  query,
+  outputPath: outputPath2,
+  requestBindingPath,
+  remainingRequests = 20,
+  budgetTier = "standard",
+  bypassCache = false,
+  cacheDir = null,
+  cacheTtlMs = CACHE_TTL_MS,
+  minDelayMs = null,
+  fetcher = fetch,
+  cwd = process.cwd()
+}) {
+  const allowReservation = query?.priceType === "Reservation";
+  const queryOpts = { allowReservation };
+  const initial = buildRetailCatalogUrl(query, queryOpts);
+  safePath(outputPath2);
+  const evDir = evidenceDirectory(outputPath2);
+  const resolvedCacheDir = resolvePricingCacheDir(cacheDir);
+  const queryHash = digestObject(query);
+  const ledgerPath = path7.join(evDir, "request-ledger.json");
+  const bindingSnapshot = readSnapshot(path7.resolve(cwd, requestBindingPath));
+  const bindingRel = path7.relative(cwd, bindingSnapshot.path).replaceAll("\\", "/");
+  const bundlePath = path7.join(evDir, `catalog-${queryHash.slice(0, 16)}-${bindingSnapshot.sha256.slice(0, 8)}.json`);
+  const relBundlePath = path7.relative(cwd, bundlePath).replaceAll("\\", "/");
+  if (fs7.existsSync(bundlePath)) {
+    const existing = JSON.parse(readSnapshot(bundlePath).bytes);
+    if (existing?.schema_version === "retail-catalog-evidence-v1" && existing?.status === "COMPLETE" && existing?.query_hash === queryHash && existing?.request_binding_sha256 === bindingSnapshot.sha256) {
+      return { evidence: existing, evidencePath: bundlePath, relativeEvidencePath: relBundlePath, cacheHit: true, httpCalls: 0 };
+    }
+  }
+  if (!bypassCache) {
+    const cached2 = readVerifiedCacheEntry(resolvedCacheDir, query, { ...queryOpts, cacheTtlMs });
+    if (cached2) {
+      const evidence2 = {
+        schema_version: "retail-catalog-evidence-v1",
+        status: "COMPLETE",
+        source: "cache",
+        cached: true,
+        data_source: "Azure Retail Prices API",
+        query,
+        query_hash: queryHash,
+        queried_at: cached2.pages[0].queried_at,
+        pages: cached2.pages,
+        attempts: [],
+        requests_used: 0,
+        ledger_path: path7.relative(cwd, ledgerPath).replaceAll("\\", "/"),
+        request_binding_path: bindingRel,
+        request_binding_sha256: bindingSnapshot.sha256
+      };
+      withLedger(outputPath2, (ledger) => {
+        if (budgetTier === "portfolio") ledger.budget_tier = "portfolio";
+        const cacheCallId = `cache-${queryHash.slice(0, 12)}-${bindingSnapshot.sha256.slice(0, 8)}`;
+        if (!ledger.attempts.some((a) => a.call_id === cacheCallId)) {
+          ledger.attempts.push({
+            call_id: cacheCallId,
+            source: "cache",
+            query,
+            query_hash: queryHash,
+            state: "completed",
+            planned_at: (/* @__PURE__ */ new Date()).toISOString(),
+            issued_at: cached2.pages[0].queried_at,
+            issued_confirmed: true,
+            evidence_path: relBundlePath,
+            request_binding_path: bindingRel,
+            request_binding_sha256: bindingSnapshot.sha256
+          });
+        }
+      });
+      if (!fs7.existsSync(bundlePath)) {
+        writeExclusive(bundlePath, `${JSON.stringify(evidence2, null, 2)}
+`);
+      }
+      return { evidence: evidence2, evidencePath: bundlePath, relativeEvidencePath: relBundlePath, cacheHit: true, httpCalls: 0 };
+    }
+  }
+  const effectiveDelayMs = minDelayMs ?? (fetcher === fetch ? 250 : 0);
+  const pages = [];
+  const attempts = [];
+  let next = initial;
+  let httpCalls = 0;
+  const maxRetries = 2;
+  for (let pageIdx = 0; pageIdx < MAX_PAGES; pageIdx++) {
+    let pageBody = null;
+    const baseCallId = `cat-${queryHash.slice(0, 12)}-p${pageIdx}`;
+    for (let retryPass = 0; retryPass <= maxRetries; retryPass++) {
+      const callId = retryPass === 0 ? baseCallId : `${baseCallId}-r${retryPass}`;
+      const retryOf = retryPass === 0 ? void 0 : retryPass === 1 ? baseCallId : `${baseCallId}-r${retryPass - 1}`;
+      const pageQuery = { ...query, page_url: next.href };
+      const reservation = reserveQuery({
+        output: outputPath2,
+        query: pageQuery,
+        call_id: callId,
+        retry_of: retryOf,
+        source: "direct",
+        request_binding_path: bindingRel,
+        remaining_requests: remainingRequests,
+        cwd
+      });
+      if (reservation.state === "completed" && reservation.evidence_path) {
+        const replay = JSON.parse(readSnapshot(path7.resolve(cwd, reservation.evidence_path)).bytes);
+        if (createHash4("sha256").update(rawPageBytes(replay)).digest("hex") !== replay.response_sha256) {
+          throw new Error("Saved catalog page hash mismatch");
+        }
+        pageBody = JSON.parse(replay.raw_response);
+        validateCatalogPage(pageBody, query);
+        pages.push(replay);
+        attempts.push({
+          call_id: callId,
+          url: next.href,
+          state: "completed",
+          http_status: 200,
+          issued_at: reservation.issued_at ?? replay.queried_at,
+          evidence_path: reservation.evidence_path
+        });
+        break;
+      }
+      const issuedAt = (/* @__PURE__ */ new Date()).toISOString();
+      updateAttempt(outputPath2, callId, { state: "issued", issued_at: issuedAt });
+      await paceOutboundRequest(resolvedCacheDir, effectiveDelayMs);
+      httpCalls++;
+      let response;
+      try {
+        response = await fetcher(next, { redirect: "error", signal: AbortSignal.timeout(15e3) });
+      } catch (fetchErr) {
+        updateAttempt(outputPath2, callId, {
+          state: "error",
+          issued_confirmed: true,
+          failure_stage: "fetch"
+        });
+        const wrapped = new Error(
+          `Retail Prices API fetch failed (${fetchErr.message}). If outbound HTTPS to prices.azure.com is blocked by corporate proxy/firewall, fall back to apex-azure-mcp/pricing.`
+        );
+        wrapped.networkBlocked = isNetworkBlockedError(fetchErr);
+        wrapped.cause = fetchErr;
+        throw wrapped;
+      }
+      const status = response?.status ?? 200;
+      const rawBytes = response.arrayBuffer ? Buffer.from(await response.arrayBuffer()) : Buffer.from(await response.text(), "utf8");
+      const rawText = rawBytes.toString("utf8");
+      const responseSha = createHash4("sha256").update(rawBytes).digest("hex");
+      const pageFile = path7.join(evDir, `${callId}.page.json`);
+      const relPageFile = path7.relative(cwd, pageFile).replaceAll("\\", "/");
+      const pageRecord = {
+        url: next.href,
+        queried_at: issuedAt,
+        raw_response: rawText,
+        response_sha256: responseSha,
+        raw_encoding: "utf8"
+      };
+      if (status === 429 || status === 503) {
+        if (!fs7.existsSync(pageFile)) writeExclusive(pageFile, `${JSON.stringify(pageRecord, null, 2)}
+`);
+        updateAttempt(outputPath2, callId, {
+          state: "error",
+          issued_confirmed: true,
+          http_status: status,
+          evidence_path: relPageFile
+        });
+        attempts.push({
+          call_id: callId,
+          url: next.href,
+          state: "error",
+          http_status: status,
+          issued_at: issuedAt,
+          evidence_path: relPageFile
+        });
+        if (retryPass < maxRetries) {
+          const backoffMs = fetcher === fetch ? parseRetryAfterMs(response, retryPass + 1) : 0;
+          if (backoffMs > 0) await new Promise((resolve) => setTimeout(resolve, backoffMs));
+          continue;
+        }
+        throw new Error(`Retail Prices API rate-limited/unavailable (HTTP ${status}) after ${maxRetries} retries`);
+      }
+      if (!response.ok || status !== 200) {
+        updateAttempt(outputPath2, callId, {
+          state: "error",
+          issued_confirmed: true,
+          http_status: status
+        });
+        const err = new Error(`Retail Prices API returned HTTP ${status}`);
+        if (status === 407) err.networkBlocked = true;
+        throw err;
+      }
+      pageBody = JSON.parse(rawText);
+      validateCatalogPage(pageBody, query);
+      if (!fs7.existsSync(pageFile)) writeExclusive(pageFile, `${JSON.stringify(pageRecord, null, 2)}
+`);
+      updateAttempt(outputPath2, callId, {
+        state: "completed",
+        issued_confirmed: true,
+        http_status: 200,
+        evidence_path: relPageFile,
+        response_sha256: responseSha
+      });
+      pages.push(pageRecord);
+      attempts.push({
+        call_id: callId,
+        url: next.href,
+        state: "completed",
+        http_status: 200,
+        issued_at: issuedAt,
+        evidence_path: relPageFile
+      });
+      break;
+    }
+    if (!pageBody) throw new Error("Failed to obtain Retail Prices API page");
+    if (pageBody.NextPageLink === null) {
+      next = null;
+      break;
+    }
+    if (pageIdx === MAX_PAGES - 1) {
+      throw new Error(
+        `Incomplete catalog pagination (> ${MAX_PAGES} pages) for ${query.serviceName} (${query.armRegionName ?? "any"}); narrow query with productName/skuName/armSkuName`
+      );
+    }
+    next = validateCatalogNextPageLink(pageBody.NextPageLink, query, next.href, pageBody.Items.length, queryOpts);
+  }
+  const totalItems = pages.reduce((sum, p) => sum + JSON.parse(p.raw_response).Items.length, 0);
+  if (totalItems > 0) {
+    try {
+      writeCacheEntryAtomic(resolvedCacheDir, query, pages);
+    } catch {
+    }
+  }
+  const evidence = {
+    schema_version: "retail-catalog-evidence-v1",
+    status: "COMPLETE",
+    source: "direct",
+    cached: false,
+    data_source: "Azure Retail Prices API",
+    query,
+    query_hash: queryHash,
+    queried_at: pages[0].queried_at,
+    pages,
+    attempts,
+    requests_used: attempts.length,
+    ledger_path: path7.relative(cwd, ledgerPath).replaceAll("\\", "/"),
+    request_binding_path: bindingRel,
+    request_binding_sha256: bindingSnapshot.sha256
+  };
+  if (!fs7.existsSync(bundlePath)) {
+    writeExclusive(bundlePath, `${JSON.stringify(evidence, null, 2)}
+`);
+  }
+  return {
+    evidence,
+    evidencePath: bundlePath,
+    relativeEvidencePath: relBundlePath,
+    cacheHit: false,
+    httpCalls,
+    ledgerCounts: withLedger(outputPath2, (l) => ledgerCounts(l))
+  };
+}
+
+// tools/scripts/render-sku-manifest-md.mjs
+import fs8 from "node:fs";
+import path8 from "node:path";
 import { fileURLToPath as fileURLToPath4 } from "node:url";
-var ROOT = path7.resolve(path7.dirname(fileURLToPath4(import.meta.url)), "../..");
+var ROOT = path8.resolve(path8.dirname(fileURLToPath4(import.meta.url)), "../..");
 function parseArgs(argv) {
   const args = { project: null, in: null, out: null, root: null };
   for (let i = 0; i < argv.length; i++) {
@@ -45651,15 +46115,15 @@ function parseArgs(argv) {
   return args;
 }
 function resolvePaths(args) {
-  const workspaceRoot = path7.resolve(args.root || process.cwd());
-  if (args.in && args.out) return { inPath: path7.resolve(workspaceRoot, args.in), outPath: path7.resolve(workspaceRoot, args.out), workspaceRoot };
+  const workspaceRoot = path8.resolve(args.root || process.cwd());
+  if (args.in && args.out) return { inPath: path8.resolve(workspaceRoot, args.in), outPath: path8.resolve(workspaceRoot, args.out), workspaceRoot };
   if (!args.project) {
     throw new Error("Usage: render-sku-manifest-md.mjs <project> [--root <dir>] | --in <json> --out <md>");
   }
-  const projDir = path7.join(workspaceRoot, "agent-output", args.project);
+  const projDir = path8.join(workspaceRoot, "agent-output", args.project);
   return {
     inPath: resolveContractPath(projDir, "sku-manifest.json"),
-    outPath: path7.join(projDir, "sku-manifest.md"),
+    outPath: path8.join(projDir, "sku-manifest.md"),
     workspaceRoot
   };
 }
@@ -46040,26 +46504,26 @@ function renderManifest(json2) {
 }
 function renderSkuManifestFile({ project = null, inPath: rawIn = null, outPath: rawOut = null, root = process.cwd() } = {}) {
   const { inPath, outPath, workspaceRoot } = resolvePaths({ project, in: rawIn, out: rawOut, root });
-  if (!fs7.existsSync(inPath)) {
+  if (!fs8.existsSync(inPath)) {
     throw new Error(`[render-sku-manifest-md] JSON not found: ${inPath}`);
   }
   let json2;
   try {
-    json2 = JSON.parse(fs7.readFileSync(inPath, "utf-8"));
+    json2 = JSON.parse(fs8.readFileSync(inPath, "utf-8"));
   } catch (err) {
     throw new Error(`[render-sku-manifest-md] Failed to parse JSON: ${err.message}`);
   }
   const rendered = renderManifest(json2);
   selfValidate(json2, rendered);
-  if (fs7.existsSync(outPath)) {
-    const existing = fs7.readFileSync(outPath, "utf-8");
+  if (fs8.existsSync(outPath)) {
+    const existing = fs8.readFileSync(outPath, "utf-8");
     if (existing === rendered) {
-      return { written: false, outPath, relativeOutPath: path7.relative(workspaceRoot, outPath), revision: json2.current_revision, rendered };
+      return { written: false, outPath, relativeOutPath: path8.relative(workspaceRoot, outPath), revision: json2.current_revision, rendered };
     }
   }
-  fs7.mkdirSync(path7.dirname(outPath), { recursive: true });
-  fs7.writeFileSync(outPath, rendered, "utf-8");
-  return { written: true, outPath, relativeOutPath: path7.relative(workspaceRoot, outPath), revision: json2.current_revision, rendered };
+  fs8.mkdirSync(path8.dirname(outPath), { recursive: true });
+  fs8.writeFileSync(outPath, rendered, "utf-8");
+  return { written: true, outPath, relativeOutPath: path8.relative(workspaceRoot, outPath), revision: json2.current_revision, rendered };
 }
 function main(argv = process.argv.slice(2)) {
   try {
@@ -46097,7 +46561,8 @@ function maxRequestsFor(obj) {
 var ALLOWED_DATA_SOURCES = /* @__PURE__ */ new Set([
   "Azure MCP pricing_get",
   "Azure MCP pricing_get + Azure Retail Prices API (direct fallback)",
-  "Azure Retail Prices API (direct fallback)"
+  "Azure Retail Prices API (direct fallback)",
+  "Azure Retail Prices API"
 ]);
 var VARIABLE_SERVICE_NAMES = /* @__PURE__ */ new Set(["Key Vault", "Log Analytics", "Azure DNS"]);
 function serviceRecipe(line) {
@@ -46371,7 +46836,7 @@ function resolveWorkspacePath(targetPath, cwd = process.cwd()) {
 }
 function assertNotSymlink(filePath, label) {
   try {
-    const stat = fs8.lstatSync(filePath);
+    const stat = fs9.lstatSync(filePath);
     if (stat.isSymbolicLink()) {
       throw new Error(`${label} must not be a symbolic link: ${filePath}`);
     }
@@ -46577,12 +47042,12 @@ function normalizeCostRequest(rawRequest, options = {}) {
   let lines = [];
   if (mode === "manifest_path") {
     manifestPath = resolveWorkspacePath(rawRequest.manifest_path, cwd);
-    if (!options.readManifestFile && !fs8.existsSync(manifestPath)) {
+    if (!options.readManifestFile && !fs9.existsSync(manifestPath)) {
       const pdir = projectDirFromPath(manifestPath);
-      if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path8.basename(manifestPath));
+      if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path9.basename(manifestPath));
     }
     const manifest = JSON.parse(
-      options.readManifestFile ? Buffer.from(options.readManifestFile(manifestPath)).toString("utf8") : fs8.readFileSync(manifestPath, "utf8")
+      options.readManifestFile ? Buffer.from(options.readManifestFile(manifestPath)).toString("utf8") : fs9.readFileSync(manifestPath, "utf8")
     );
     manifestServiceIds = manifest.services.map((s) => s.id);
     const manifestIdSet = new Set(manifestServiceIds);
@@ -46732,10 +47197,10 @@ function validateCostRequest(rawRequest, options = {}) {
   safePath(normalized.output_path);
   safePath(normalized.draft_path);
   if (normalized.manifest_path) safePath(normalized.manifest_path);
-  if (fs8.existsSync(normalized.output_path) && !normalized.overwrite && !normalized.recovery) {
+  if (fs9.existsSync(normalized.output_path) && !normalized.overwrite && !normalized.recovery) {
     unresolved.push(`output_path already exists and overwrite is false: ${normalized.output_path}`);
   }
-  if (fs8.existsSync(normalized.draft_path) && !normalized.recovery?.draft_path) {
+  if (fs9.existsSync(normalized.draft_path) && !normalized.recovery?.draft_path) {
     unresolved.push(
       `Stale temporary draft already exists (preserve or clear before running): ${normalized.draft_path}`
     );
@@ -46953,7 +47418,7 @@ function bindCostRequest(rawRequest, { requestPath, cwd = process.cwd() } = {}) 
   if (digestObject(pricingRequestSnapshot(normalizeCostRequest(rawRequest, { cwd }))) !== digestObject(request_snapshot))
     throw new Error("Manifest changed during request binding");
   assertSnapshots([source, ...sourceFiles]);
-  const portable = (filename2) => path8.relative(cwd, filename2).replaceAll(path8.sep, "/");
+  const portable = (filename2) => path9.relative(cwd, filename2).replaceAll(path9.sep, "/");
   const binding = {
     schema_version: "pricing-request-binding-v1",
     request_path: portable(source.path),
@@ -46967,14 +47432,14 @@ function bindCostRequest(rawRequest, { requestPath, cwd = process.cwd() } = {}) 
       original_base64: snapshot2.bytes.toString("base64")
     }))
   };
-  const filename = path8.join(
+  const filename = path9.join(
     evidenceDirectory(normalized.output_path),
     `request-${source.sha256}-${binding.request_sha256}.json`
   );
   const bytes = `${JSON.stringify(binding, null, 2)}
 `;
   let bindingDigest = sha256(bytes);
-  if (fs8.existsSync(filename)) {
+  if (fs9.existsSync(filename)) {
     const existing = readSnapshot(filename);
     if (existing.sha256 !== bindingDigest) {
       const saved = JSON.parse(existing.bytes);
@@ -47004,12 +47469,12 @@ function validateOriginalRequest(estimate, catalogs, options, errors) {
   const original = readSource(options.requestPath);
   snapshots.push(original);
   const rawRequest = JSON.parse(original.bytes);
-  const derivedReference = path8.join(
-    path8.dirname(rawRequest.output_path),
+  const derivedReference = path9.join(
+    path9.dirname(rawRequest.output_path),
     "pricing-evidence",
     `request-${original.sha256}-${estimate.request_sha256}.json`
   );
-  const bindingReference = options.requestBindingPath ?? (path8.isAbsolute(derivedReference) ? path8.relative(options.cwd, derivedReference).replaceAll(path8.sep, "/") : derivedReference);
+  const bindingReference = options.requestBindingPath ?? (path9.isAbsolute(derivedReference) ? path9.relative(options.cwd, derivedReference).replaceAll(path9.sep, "/") : derivedReference);
   let currentSnapshot;
   try {
     currentSnapshot = readEvidence(bindingReference);
@@ -47050,7 +47515,7 @@ function validateOriginalRequest(estimate, catalogs, options, errors) {
         throw new Error("Original manifest billing inputs changed after preflight");
     }
   }
-  const currentLedgerReference = path8.join(path8.dirname(bindingReference), "request-ledger.json");
+  const currentLedgerReference = path9.join(path9.dirname(bindingReference), "request-ledger.json");
   const currentLedgerSnapshot = readEvidence(currentLedgerReference);
   snapshots.push(currentLedgerSnapshot);
   const currentLedger = JSON.parse(currentLedgerSnapshot.bytes);
@@ -47082,7 +47547,7 @@ function validateOriginalRequest(estimate, catalogs, options, errors) {
         if (sha256(bytes) !== binding.request_source_sha256 || digestObject(normalizedArchive(JSON.parse(bytes), binding)) !== binding.request_sha256)
           throw new Error("Historical collection original request is unverified");
       } else if (capture.request_binding_sha256 !== currentSnapshot.sha256 || bindingSnapshot.path !== currentSnapshot.path) {
-        const sameEvidenceDir = path8.dirname(bindingSnapshot.path) === path8.dirname(currentSnapshot.path);
+        const sameEvidenceDir = path9.dirname(bindingSnapshot.path) === path9.dirname(currentSnapshot.path);
         const sameNormalizedRequest = binding.request_sha256 === current.request_sha256 && stableJson(binding.request_snapshot) === stableJson(current.request_snapshot);
         let priorSourceVerified = false;
         if (sameEvidenceDir && sameNormalizedRequest) {
@@ -47096,7 +47561,7 @@ function validateOriginalRequest(estimate, catalogs, options, errors) {
         }
       }
     }
-    const attemptIds = evidence.source === "mcp" ? [evidence.call_id] : evidence.attempts.map((attempt) => attempt.call_id);
+    const attemptIds = evidence.source === "mcp" ? [evidence.call_id] : evidence.source === "cache" ? [] : evidence.attempts.map((attempt) => attempt.call_id);
     for (const id of attemptIds) {
       const attempt = ledgerInfo.ledger.attempts.find((entry) => entry.call_id === id);
       if (attempt.request_binding_path !== evidence.request_binding_path || attempt.request_binding_sha256 !== evidence.request_binding_sha256)
@@ -47162,7 +47627,7 @@ function loadExactEvidence(entries, options, errors) {
           throw new Error("Missing native query/call provenance");
         const raw = read(evidence.raw_path);
         snapshots.push(raw);
-        if (path8.dirname(raw.path) !== path8.dirname(snapshot2.path))
+        if (path9.dirname(raw.path) !== path9.dirname(snapshot2.path))
           throw new Error("Raw evidence escaped evidence directory");
         if (raw.sha256 !== evidence.response_sha256) throw new Error("Raw evidence SHA-256 mismatch");
         const decoded = decodePricingResponse(raw.bytes);
@@ -47170,7 +47635,7 @@ function loadExactEvidence(entries, options, errors) {
           throw new Error("Normalized result differs from original bytes");
         rows.push(...decoded);
         currentTimestamp(evidence.queried_at, options, filename, errors);
-        const ledgerSnapshot = read(path8.join(path8.dirname(entry.evidence_path), "request-ledger.json"));
+        const ledgerSnapshot = read(path9.join(path9.dirname(entry.evidence_path), "request-ledger.json"));
         snapshots.push(ledgerSnapshot);
         const ledger = JSON.parse(ledgerSnapshot.bytes);
         ledgerInfo = { path: ledgerSnapshot.path, ledger };
@@ -47245,6 +47710,64 @@ function loadExactEvidence(entries, options, errors) {
           rows.push(...parsed.Items);
           currentTimestamp(page.queried_at, options, filename, errors);
         }
+      } else if (evidence.schema_version === "retail-catalog-evidence-v1") {
+        if (!evidence.ledger_path) throw new Error("Missing durable catalog request ledger");
+        const queryOpts = {
+          allowReservation: Boolean(options.allowReservation && evidence.query?.priceType === "Reservation")
+        };
+        const ledgerSnapshot = read(evidence.ledger_path);
+        snapshots.push(ledgerSnapshot);
+        const ledger = JSON.parse(ledgerSnapshot.bytes);
+        ledgerInfo = { path: ledgerSnapshot.path, ledger };
+        if (!Array.isArray(evidence.pages) || !evidence.pages.length) {
+          throw new Error("Incomplete retail catalog evidence pages");
+        }
+        if (evidence.source === "cache") {
+          if (evidence.cached !== true || evidence.requests_used !== 0) {
+            throw new Error("Cached catalog evidence must report cached=true and requests_used=0");
+          }
+          const cacheAttempt = ledger.attempts?.find(
+            (item) => item.source === "cache" && item.state === "completed" && item.query_hash === evidence.query_hash && item.request_binding_sha256 === evidence.request_binding_sha256
+          );
+          if (!cacheAttempt) throw new Error("Cached catalog evidence lacks durable ledger provenance");
+        } else if (evidence.source === "direct") {
+          if (!Array.isArray(evidence.attempts) || evidence.requests_used !== evidence.attempts.length || evidence.attempts.length < evidence.pages.length) {
+            throw new Error("Incomplete direct catalog evidence attempts");
+          }
+          for (const directAttempt of evidence.attempts) {
+            const ledgerAttempt = ledger.attempts?.find((item) => item.call_id === directAttempt?.call_id);
+            if (!ledgerAttempt || ledgerAttempt.source !== "direct" || !ledgerAttempt.issued_confirmed || ledgerAttempt.state !== directAttempt.state || !ledgerAttempt.evidence_path) {
+              throw new Error("Direct catalog attempt lacks durable ledger provenance");
+            }
+            const attemptSnapshot = read(ledgerAttempt.evidence_path);
+            snapshots.push(attemptSnapshot);
+            const durableAttempt = JSON.parse(attemptSnapshot.bytes);
+            if (sha256(rawPageBytes(durableAttempt)) !== durableAttempt.response_sha256) {
+              throw new Error("Durable catalog attempt page SHA-256 mismatch");
+            }
+          }
+        } else {
+          throw new Error("Unsupported retail-catalog-evidence-v1 source");
+        }
+        const expectedInitialUrl = buildRetailCatalogUrl(evidence.query, queryOpts).href;
+        for (const [index, page] of evidence.pages.entries()) {
+          if (sha256(rawPageBytes(page)) !== page.response_sha256) throw new Error("Raw catalog page SHA-256 mismatch");
+          const parsed = JSON.parse(page.raw_response);
+          validateCatalogPage(parsed, evidence.query);
+          if (index === 0 && page.url !== expectedInitialUrl) {
+            throw new Error("Catalog page 0 URL differs from canonical query");
+          }
+          if (index < evidence.pages.length - 1) {
+            if (parsed.NextPageLink !== evidence.pages[index + 1].url) {
+              throw new Error("Incomplete catalog evidence pagination chain");
+            }
+            validateCatalogNextPageLink(parsed.NextPageLink, evidence.query, page.url, parsed.Items.length, queryOpts);
+          } else if (parsed.NextPageLink !== null) {
+            throw new Error("Incomplete catalog evidence pagination (missing terminal null NextPageLink)");
+          }
+          rows.push(...parsed.Items);
+          currentTimestamp(page.queried_at, options, filename, errors);
+        }
       } else throw new Error("Unsupported evidence schema");
       const isMcpCapture = evidence.schema_version === "pricing-response-evidence-v1";
       const meters = [];
@@ -47290,7 +47813,8 @@ function loadExactEvidence(entries, options, errors) {
       }
       if (ledgerInfo?.ledger.schema_version !== "pricing-request-ledger-v1")
         throw new Error("Invalid durable request ledger schema");
-      if (ledgerInfo.ledger.attempts.length + (ledgerInfo.ledger.external_requests_used ?? 0) > maxRequestsFor(ledgerInfo.ledger))
+      const outboundLedgerCount = ledgerInfo.ledger.attempts.filter((a) => a.source !== "cache").length;
+      if (outboundLedgerCount + (ledgerInfo.ledger.external_requests_used ?? 0) > maxRequestsFor(ledgerInfo.ledger))
         throw new Error("Collection ledger exceeds the shared pricing budget");
       catalogs.set(filename, {
         meters,
@@ -47325,6 +47849,23 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
     errors
   );
   const authority = validateOriginalRequest(estimate, catalogs, options, errors);
+  if (estimate.selection_binding_path || estimate.selection_binding_sha256) {
+    try {
+      if (!estimate.selection_binding_path || !estimate.selection_binding_sha256) {
+        throw new Error("selection_binding_path and selection_binding_sha256 must both be present");
+      }
+      const selSnap = readSnapshot(resolveWorkspacePath(estimate.selection_binding_path, options.cwd));
+      if (selSnap.sha256 !== estimate.selection_binding_sha256) {
+        throw new Error("Selection binding SHA-256 mismatch");
+      }
+      const selDoc = JSON.parse(selSnap.bytes);
+      if (selDoc?.schema_version !== "pricing-selection-binding-v1" || selDoc?.request_sha256 !== estimate.request_sha256) {
+        throw new Error("Selection binding does not match current request_sha256");
+      }
+    } catch (selErr) {
+      errors.push(`Selection binding invalid: ${selErr.message}`);
+    }
+  }
   if (!catalogs.size) errors.push("Every COMPLETE result requires exact captured evidence");
   const used = /* @__PURE__ */ new Set();
   const seen = /* @__PURE__ */ new Set();
@@ -47446,8 +47987,9 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
           (value) => value.toLowerCase().split(/[^a-z0-9]+/).includes(String(input2.redundancy).toLowerCase())
         ))
           throw new Error("Requested redundancy is unverifiable from native identity");
+        const explicitSelectionMatch = Boolean(estimate.selection_binding_sha256 && component.selected_meter_identity) && component.selected_meter_identity === identity(first);
         const applicable = catalog.meters.filter(
-          (row) => (companionBandwidth ? normalizeQueryGroupService(row.serviceName) === "Bandwidth" : serviceMatchesLine(row, input2.service_name) && skuMatchesNative(input2.sku, row, input2.service_name)) && row.type === expectedPriceType && (!expectedReservationTerm || row.reservationTerm === expectedReservationTerm) && row.unitOfMeasure === first.unitOfMeasure && row.armRegionName === first.armRegionName && (companionBandwidth || !input2.product_name || row.productName === input2.product_name) && (companionBandwidth || meterMatchesRequest(input2.meter_name, row.meterName)) && (!applicableUsage?.meter_name || row.meterName === applicableUsage.meter_name)
+          (row) => (companionBandwidth ? normalizeQueryGroupService(row.serviceName) === "Bandwidth" : serviceMatchesLine(row, input2.service_name) && skuMatchesNative(input2.sku, row, input2.service_name)) && row.type === expectedPriceType && (!expectedReservationTerm || row.reservationTerm === expectedReservationTerm) && row.unitOfMeasure === first.unitOfMeasure && row.armRegionName === first.armRegionName && (companionBandwidth || !input2.product_name || row.productName === input2.product_name) && (companionBandwidth || meterMatchesRequest(input2.meter_name, row.meterName)) && (!applicableUsage?.meter_name || row.meterName === applicableUsage.meter_name) && (!explicitSelectionMatch || identity(row) === component.selected_meter_identity)
         );
         if (new Set(applicable.map(identity)).size > 1)
           throw new Error("Ambiguous native product/meter applicability; request must select exact product/meter");
@@ -47602,7 +48144,7 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
   if (Number(estimate.mcp_calls_used) < mcpIssued || Number(estimate.direct_api_calls_used ?? 0) < directIssued || Number(estimate.mcp_calls_used) + Number(estimate.direct_api_calls_used ?? 0) !== mcpIssued + directIssued + external)
     errors.push("Published issued-call accounting must match the durable ledger");
   if ((estimate.unknown_request_reservations ?? 0) !== unknown2 || [...ledgers.values()].some(
-    (ledger) => ledger.attempts.length + (ledger.external_requests_used ?? 0) > maxRequestsFor(ledger)
+    (ledger) => ledger.attempts.filter((a) => a.source !== "cache").length + (ledger.external_requests_used ?? 0) > maxRequestsFor(ledger)
   ))
     errors.push("Unknown reservations and conservative request budget must match the durable ledger");
   if ([...catalogs.values()].some(({ evidence }) => evidence.schema_version === "retail-price-evidence-v1") && typeof estimate.data_source === "string" && !estimate.data_source.includes("direct fallback"))
@@ -47667,23 +48209,23 @@ function validateEvidenceReferences(estimate, cwd) {
       errors.push(`${label}: calculation is required`);
     }
     let evidenceFile = resolveWorkspacePath(entry.evidence_path, cwd);
-    if (!fs8.existsSync(evidenceFile)) {
+    if (!fs9.existsSync(evidenceFile)) {
       const pdir = projectDirFromPath(evidenceFile);
       if (isLayoutV2(pdir)) evidenceFile = resolveProjectFile(pdir, entry.evidence_path);
     }
-    if (!fs8.existsSync(evidenceFile)) {
+    if (!fs9.existsSync(evidenceFile)) {
       errors.push(`${label}: evidence file does not exist: ${entry.evidence_path}`);
       continue;
     }
     try {
-      const payload = JSON.parse(fs8.readFileSync(evidenceFile, "utf8"));
+      const payload = JSON.parse(fs9.readFileSync(evidenceFile, "utf8"));
       if (payload.schema_version !== "retail-price-evidence-v1" || !Array.isArray(payload.pages)) {
         errors.push(`${label}: invalid retail-price-evidence-v1 structure in ${entry.evidence_path}`);
         continue;
       }
       const catalogMeterIds = /* @__PURE__ */ new Set();
       for (const page of payload.pages) {
-        const digest = createHash4("sha256").update(String(page.raw_response ?? "")).digest("hex");
+        const digest = createHash5("sha256").update(String(page.raw_response ?? "")).digest("hex");
         if (digest !== page.response_sha256) {
           errors.push(`${label}: SHA-256 mismatch in ${entry.evidence_path}`);
         }
@@ -47940,7 +48482,7 @@ function matchManifestServiceId(resource, serviceIds) {
   return null;
 }
 function buildCompactSummary(estimate, outputPath2, cwd = process.cwd()) {
-  const relPath = outputPath2.startsWith(`${cwd}${path8.sep}`) ? path8.relative(cwd, outputPath2).replaceAll("\\", "/") : outputPath2;
+  const relPath = outputPath2.startsWith(`${cwd}${path9.sep}`) ? path9.relative(cwd, outputPath2).replaceAll("\\", "/") : outputPath2;
   if (estimate.purpose === "rate-quote")
     return [
       `RATE QUOTE ${estimate.status}`,
@@ -47971,9 +48513,9 @@ function publishEstimate(options = {}) {
   const resolvedOptions = { ...options };
   if (options.manifestPath) {
     let manifestPath = resolveWorkspacePath(options.manifestPath, options.cwd);
-    if (!fs8.existsSync(manifestPath)) {
+    if (!fs9.existsSync(manifestPath)) {
       const pdir = projectDirFromPath(manifestPath);
-      if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path8.basename(manifestPath));
+      if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path9.basename(manifestPath));
     }
     resolvedOptions.manifestPath = manifestPath;
   }
@@ -47982,7 +48524,7 @@ function publishEstimate(options = {}) {
   try {
     for (const target of targets) {
       safePath(target);
-      fs8.mkdirSync(path8.dirname(target), { recursive: true });
+      fs9.mkdirSync(path9.dirname(target), { recursive: true });
       const lock = `${target}.pricing-lock`;
       locks.push(acquirePricingLock(lock));
     }
@@ -47994,25 +48536,25 @@ function publishEstimate(options = {}) {
 function recoverPublication(outputPath2, draftPath, manifestPath, options) {
   const cwd = options.cwd ?? process.cwd();
   const journalPath = `${outputPath2}.publication.json`;
-  if (!fs8.existsSync(journalPath)) return null;
+  if (!fs9.existsSync(journalPath)) return null;
   const journal = JSON.parse(readSnapshot(journalPath).bytes);
-  const allowed = new Set(manifestPath ? [manifestPath, path8.join(path8.dirname(manifestPath), "sku-manifest.md")] : []);
+  const allowed = new Set(manifestPath ? [manifestPath, path9.join(path9.dirname(manifestPath), "sku-manifest.md")] : []);
   if (journal.schema_version !== "pricing-publication-v1" || journal.output_path !== outputPath2 || !Array.isArray(journal.entries) || journal.entries.some((item) => !allowed.has(item.target)))
     throw new Error("Publication recovery scope differs; preserve the existing journal");
-  if (fs8.existsSync(draftPath) && readSnapshot(draftPath).sha256 !== journal.draft_sha256)
+  if (fs9.existsSync(draftPath) && readSnapshot(draftPath).sha256 !== journal.draft_sha256)
     throw new Error("Publication recovery requires the unchanged original draft");
-  if (fs8.existsSync(outputPath2)) {
+  if (fs9.existsSync(outputPath2)) {
     const snapshot2 = readSnapshot(outputPath2);
     if (snapshot2.sha256 !== journal.output_sha256 || journal.entries.some((item) => readSnapshot(item.target).sha256 !== item.staged_sha256))
       throw new Error("Interrupted publication conflicts with current files; preserve journal");
     const estimate = JSON.parse(snapshot2.bytes);
     const validation = validateEstimate(estimate, { ...options, cwd, legacyAudit: false });
     if (!validation.ok) throw new Error(`Interrupted publication evidence is invalid: ${validation.errors.join("; ")}`);
-    fs8.unlinkSync(journalPath);
+    fs9.unlinkSync(journalPath);
     return { estimate, summary: buildCompactSummary(estimate, outputPath2, cwd) };
   }
   for (const item of journal.entries) {
-    const current = fs8.existsSync(item.target) ? readSnapshot(item.target) : null;
+    const current = fs9.existsSync(item.target) ? readSnapshot(item.target) : null;
     if (current?.sha256 === item.original_sha256 || !current && !item.original_sha256) continue;
     if (current?.sha256 !== item.staged_sha256)
       throw new Error("Interrupted publication target changed externally; preserve journal");
@@ -48022,9 +48564,9 @@ function recoverPublication(outputPath2, draftPath, manifestPath, options) {
       const rollback = `${item.target}.${randomUUID2()}.rollback`;
       writeExclusive(rollback, bytes);
       renameSyncAtomic(rollback, item.target);
-    } else fs8.unlinkSync(item.target);
+    } else fs9.unlinkSync(item.target);
   }
-  fs8.unlinkSync(journalPath);
+  fs9.unlinkSync(journalPath);
   return null;
 }
 function publishLocked(options) {
@@ -48032,19 +48574,19 @@ function publishLocked(options) {
   const draftPath = resolveWorkspacePath(options.draftPath, cwd);
   const outputPath2 = resolveWorkspacePath(options.outputPath, cwd);
   let manifestPath = options.manifestPath ? resolveWorkspacePath(options.manifestPath, cwd) : null;
-  if (manifestPath && !fs8.existsSync(manifestPath)) {
+  if (manifestPath && !fs9.existsSync(manifestPath)) {
     const pdir = projectDirFromPath(manifestPath);
-    if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path8.basename(manifestPath));
+    if (isLayoutV2(pdir)) manifestPath = resolveContractPath(pdir, path9.basename(manifestPath));
   }
   const recovered = recoverPublication(outputPath2, draftPath, manifestPath, options);
   if (recovered) return recovered;
   assertNotSymlink(draftPath, "draftPath");
   assertNotSymlink(outputPath2, "outputPath");
   if (manifestPath) assertNotSymlink(manifestPath, "manifestPath");
-  if (!fs8.existsSync(draftPath)) {
+  if (!fs9.existsSync(draftPath)) {
     throw new Error(`Draft file does not exist: ${draftPath}`);
   }
-  if (fs8.existsSync(outputPath2)) {
+  if (fs9.existsSync(outputPath2)) {
     const err = new Error(
       `refuse_on_exists: ${outputPath2} already exists; preserve evidence and select a new publication path`
     );
@@ -48061,7 +48603,7 @@ function publishLocked(options) {
     assertSnapshots(snapshots);
     writeExclusive(outputPath2, `${JSON.stringify(estimate, null, 2)}
 `);
-    if (readSnapshot(draftPath).sha256 === draftSnapshot.sha256) fs8.unlinkSync(draftPath);
+    if (readSnapshot(draftPath).sha256 === draftSnapshot.sha256) fs9.unlinkSync(draftPath);
     return { estimate, summary: buildCompactSummary(estimate, outputPath2, cwd) };
   }
   const calcErrors = [];
@@ -48164,18 +48706,18 @@ function publishLocked(options) {
       const manifestStage = stage(manifestPath, `${JSON.stringify(manifest, null, 2)}
 `, manifestSnapshot);
       if (options.renderMarkdown === true) {
-        const manifestMdPath = path8.join(path8.dirname(manifestPath), "sku-manifest.md");
+        const manifestMdPath = path9.join(path9.dirname(manifestPath), "sku-manifest.md");
         {
           safePath(manifestMdPath);
-          const originalMd = fs8.existsSync(manifestMdPath) ? readSnapshot(manifestMdPath) : null;
+          const originalMd = fs9.existsSync(manifestMdPath) ? readSnapshot(manifestMdPath) : null;
           if (originalMd) snapshots.push(originalMd);
           const markdownStage = `${manifestMdPath}.${randomUUID2()}.pending`;
           try {
             const renderedText = renderManifest(manifest);
             selfValidate(manifest, renderedText);
-            fs8.writeFileSync(markdownStage, renderedText, "utf8");
+            fs9.writeFileSync(markdownStage, renderedText, "utf8");
           } catch (err) {
-            if (fs8.existsSync(markdownStage)) fs8.unlinkSync(markdownStage);
+            if (fs9.existsSync(markdownStage)) fs9.unlinkSync(markdownStage);
             throw new Error(`Manifest Markdown render failed; publication not committed (${err.message})`);
           }
           staged.push({
@@ -48216,16 +48758,16 @@ function publishLocked(options) {
         assertSnapshots([item.original]);
         renameSyncAtomic(item.filename, item.target);
       } else {
-        fs8.linkSync(item.filename, item.target);
-        fs8.unlinkSync(item.filename);
+        fs9.linkSync(item.filename, item.target);
+        fs9.unlinkSync(item.filename);
       }
       committed.push(item);
     }
     assertSnapshots(snapshots.filter((snapshot2) => !committed.some((item) => item.target === snapshot2.path)));
     writeExclusive(outputPath2, outputBytes);
     outputCommitted = true;
-    if (readSnapshot(draftPath).sha256 === draftSnapshot.sha256) fs8.unlinkSync(draftPath);
-    fs8.unlinkSync(journalPath);
+    if (readSnapshot(draftPath).sha256 === draftSnapshot.sha256) fs9.unlinkSync(draftPath);
+    fs9.unlinkSync(journalPath);
     ownsJournal = false;
   } catch (error62) {
     if (outputCommitted) throw error62;
@@ -48235,12 +48777,12 @@ function publishLocked(options) {
         const rollback = `${item.target}.${randomUUID2()}.rollback`;
         writeExclusive(rollback, item.original.bytes);
         renameSyncAtomic(rollback, item.target);
-      } else fs8.unlinkSync(item.target);
+      } else fs9.unlinkSync(item.target);
     }
-    if (ownsJournal && !fs8.existsSync(outputPath2)) fs8.unlinkSync(journalPath);
+    if (ownsJournal && !fs9.existsSync(outputPath2)) fs9.unlinkSync(journalPath);
     throw error62;
   } finally {
-    for (const item of staged) if (fs8.existsSync(item.filename)) fs8.unlinkSync(item.filename);
+    for (const item of staged) if (fs9.existsSync(item.filename)) fs9.unlinkSync(item.filename);
   }
   const summary = buildCompactSummary(estimate, outputPath2, cwd);
   return { estimate, summary };
@@ -48315,7 +48857,7 @@ function executePricingQueryBatch({
   const raw = JSON.parse(readSnapshot(resolvedRequest, void 0, cwd).bytes);
   const preflight = validateCostRequest(raw, { cwd });
   if (!preflight.ok) throw new Error(`Preflight failed: ${preflight.unresolved_items.join("; ")}`);
-  if (path8.dirname(output2) !== path8.dirname(preflight.normalized.output_path))
+  if (path9.dirname(output2) !== path9.dirname(preflight.normalized.output_path))
     throw new Error("Output must share request evidence directory");
   const normalizedItems = items.map((entry) => {
     if (!entry || typeof entry !== "object") throw new Error("Each batch query entry must be an object");
@@ -48363,7 +48905,7 @@ function executePricingQueryLifecycle({
   const preflight = validateCostRequest(raw, { cwd });
   if (!preflight.ok) throw new Error(`Preflight failed: ${preflight.unresolved_items.join("; ")}`);
   const query = JSON.parse(readSnapshot(resolvedQuery, void 0, cwd).bytes);
-  if (path8.dirname(output2) !== path8.dirname(preflight.normalized.output_path))
+  if (path9.dirname(output2) !== path9.dirname(preflight.normalized.output_path))
     throw new Error("Output must share request evidence directory");
   assertQueryAppliesToPreflight(preflight, query);
   const binding = bindCostRequest(raw, { requestPath: resolvedRequest, cwd });
@@ -48408,11 +48950,11 @@ if (false) {
 }
 
 // tools/scripts/derive-sku-allowlist.mjs
-import fs9 from "node:fs";
-import path9 from "node:path";
+import fs10 from "node:fs";
+import path10 from "node:path";
 import { fileURLToPath as fileURLToPath5 } from "node:url";
 import { globSync } from "node:fs";
-var ROOT2 = path9.resolve(path9.dirname(fileURLToPath5(import.meta.url)), "../..");
+var ROOT2 = path10.resolve(path10.dirname(fileURLToPath5(import.meta.url)), "../..");
 var SKU_PATH_SUFFIXES = [".sku.name", ".skuName", ".sku_name", ".vmSize"];
 var RESOURCE_TYPE_TO_SERVICE = {
   "Microsoft.Web/serverFarms": "App Service Plan",
@@ -48480,14 +49022,14 @@ function snapshotsEqual(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 function processProject(project, { root = ROOT2, quiet = false } = {}) {
-  const projDir = path9.join(root, "agent-output", project);
+  const projDir = path10.join(root, "agent-output", project);
   const governancePath = resolveContractPath(projDir, "04-governance-constraints.json");
   const manifestPath = resolveContractPath(projDir, "sku-manifest.json");
-  if (!fs9.existsSync(governancePath)) {
+  if (!fs10.existsSync(governancePath)) {
     if (!quiet) console.log(`  \u2139\uFE0F  ${project}: no 04-governance-constraints.json \u2014 nothing to derive`);
     return 0;
   }
-  if (!fs9.existsSync(manifestPath)) {
+  if (!fs10.existsSync(manifestPath)) {
     if (!quiet) console.log(`  \u2139\uFE0F  ${project}: no sku-manifest.json \u2014 cannot patch projection`);
     return 0;
   }
@@ -48540,10 +49082,10 @@ function runDeriveSkuAllowlist({ project = null, all = false, checkOnly = false,
     const findings = [];
     for (const proj of projects) {
       const governancePath = resolveContractPath(
-        path9.join(root, "agent-output", proj),
+        path10.join(root, "agent-output", proj),
         "04-governance-constraints.json"
       );
-      if (!fs9.existsSync(governancePath)) continue;
+      if (!fs10.existsSync(governancePath)) continue;
       const governance = readJson(governancePath);
       const projection = deriveProjection(governance);
       if (projection === null) continue;
@@ -48566,14 +49108,665 @@ if (false) {
   process.exit(main());
 }
 
+// tools/scripts/_lib/deterministic-pricer.mjs
+import fs11 from "node:fs";
+import path11 from "node:path";
+var HOURS_PER_MONTH2 = 730;
+var DAYS_PER_MONTH2 = 365 / 12;
+function meterIdentity(meter) {
+  return stableJson({
+    ...Object.fromEntries(
+      METER_FIELDS.filter((f) => !["tierMinimumUnits", "retailPrice"].includes(f)).map((f) => [f, meter[f]])
+    ),
+    ...meter.reservationTerm ? { reservationTerm: meter.reservationTerm } : {}
+  });
+}
+function unitConversionForDimension(nativeUnit, dimension, usageUnit) {
+  const native = String(nativeUnit ?? "").trim();
+  const dim = String(dimension ?? "").trim();
+  const u = String(usageUnit ?? dim).trim();
+  if (/^(1\s*\/?\s*)?hours?$/i.test(native)) {
+    if (dim === "cu_hours" || u === "cu_hours") {
+      return { native_unit: native, usage_unit: "cu_hours", units_per_native_unit: 1, reason: "1:1 CU-hour" };
+    }
+    if (dim === "hours" || u === "hours" || !dim) {
+      return { native_unit: native, usage_unit: "hours", units_per_native_unit: 1, reason: "1:1 hourly" };
+    }
+    return null;
+  }
+  if (/^(1\s*\/\s*)?days?$/i.test(native)) {
+    if (dim === "days" || u === "days" || !dim) {
+      return { native_unit: native, usage_unit: "days", units_per_native_unit: 1, reason: "1:1 daily" };
+    }
+    return null;
+  }
+  if (/^(1\s*\/\s*)?months?$/i.test(native)) {
+    if (["months", "protected_instances", "circuits", "zones"].includes(u)) {
+      return { native_unit: native, usage_unit: u, units_per_native_unit: 1, reason: "1:1 monthly" };
+    }
+    if (!dim || dim === "months") {
+      return { native_unit: native, usage_unit: "months", units_per_native_unit: 1, reason: "1:1 monthly" };
+    }
+    return null;
+  }
+  if (/^(1\s*)?GB(\s*\/\s*Month)?$/.test(native)) {
+    if (["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb"].includes(u) || ["capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb"].includes(dim)) {
+      const targetUnit = ["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb"].includes(u) ? u : dim;
+      return { native_unit: native, usage_unit: targetUnit, units_per_native_unit: 1, reason: "1:1 GB" };
+    }
+    return null;
+  }
+  if (native === "1") {
+    if (["zones", "months", "protected_instances", "circuits"].includes(u) || dim === "zones") {
+      return { native_unit: native, usage_unit: u || dim, units_per_native_unit: 1, reason: "1:1 unit" };
+    }
+    return null;
+  }
+  if (["operations", "requests", "queries", "tokens", "request_units", "emails", "activity_runs"].includes(dim) || ["operations", "requests", "queries", "tokens", "request_units", "emails", "activity_runs"].includes(u) || ["read_operations", "write_operations"].includes(dim)) {
+    const targetUnit = ["read_operations", "write_operations"].includes(dim) ? "operations" : ["operations", "requests", "queries", "tokens", "request_units", "emails", "activity_runs"].includes(u) ? u : dim;
+    if (/^(?:1K\b|1,?000(?!,?\d))/i.test(native)) {
+      return { native_unit: native, usage_unit: targetUnit, units_per_native_unit: 1e3, reason: "1K operations per native unit" };
+    }
+    if (/^(?:10K\b|10,?000(?!,?\d))/i.test(native)) {
+      return { native_unit: native, usage_unit: targetUnit, units_per_native_unit: 1e4, reason: "10K operations per native unit" };
+    }
+    if (/^(?:1M\b|1,?000,?000(?!,?\d))/i.test(native)) {
+      return { native_unit: native, usage_unit: targetUnit, units_per_native_unit: 1e6, reason: "1M units per native unit" };
+    }
+  }
+  return null;
+}
+function lineUsageSpecs(line) {
+  const raw = Array.isArray(line.usage) ? line.usage : line.usage ? [line.usage] : [];
+  const specs = [];
+  for (let i = 0; i < raw.length; i++) {
+    const entry = raw[i];
+    if (!entry || typeof entry !== "object") continue;
+    if (typeof entry.dimension === "string") {
+      specs.push({
+        usage_index: i,
+        dimension: entry.dimension,
+        amount: entry.amount,
+        unit: entry.unit ?? entry.dimension,
+        scope: entry.scope ?? "per-instance",
+        meter_name: entry.meter_name ?? null
+      });
+    } else {
+      for (const [key, val] of Object.entries(entry)) {
+        if (["scope", "unit", "meter_name", "zero_usage_confirmed"].includes(key)) continue;
+        if (typeof val === "number" && Number.isFinite(val)) {
+          specs.push({
+            usage_index: i,
+            dimension: key,
+            amount: val,
+            unit: entry.unit ?? key,
+            scope: entry.scope ?? "per-instance",
+            meter_name: entry.meter_name ?? null
+          });
+        }
+      }
+    }
+  }
+  if (specs.length === 0 && serviceRecipe(line) === null) {
+    const svcLower = String(line.service_name ?? "").toLowerCase();
+    const isFixedDisk = (svcLower.includes("managed disk") || /managed disks/i.test(line.product_name ?? "")) && /^(?:E|P|S)\d+/i.test(String(line.sku ?? "").trim());
+    specs.push({
+      usage_index: null,
+      dimension: isFixedDisk ? "months" : "hours",
+      amount: isFixedDisk ? 1 : line.hours_per_month ?? HOURS_PER_MONTH2,
+      unit: isFixedDisk ? "months" : "hours",
+      scope: "per-instance",
+      meter_name: null,
+      implicit: true
+    });
+  }
+  return specs;
+}
+function planCatalogQueries(normalizedLines, currency, queryOverrides = []) {
+  const planned = /* @__PURE__ */ new Map();
+  const add = (query) => {
+    const clean = Object.fromEntries(
+      Object.entries(query).filter(([, v]) => typeof v === "string" && v.trim().length > 0)
+    );
+    validateCatalogQuery(clean, { allowReservation: clean.priceType === "Reservation" });
+    const key = digestObject(clean);
+    if (!planned.has(key)) planned.set(key, clean);
+  };
+  for (const line of normalizedLines) {
+    const svc = normalizeQueryGroupService(line.service_name);
+    const region = line.billing_region ?? line.region;
+    const priceType = line.commitment?.type === "reservation" ? "Reservation" : "Consumption";
+    const base = { serviceName: svc, currencyCode: currency, priceType };
+    const sku = String(line.sku ?? "").trim();
+    const svcLower = String(line.service_name ?? "").toLowerCase();
+    if (svc === "Virtual Machines") {
+      add({ ...base, armRegionName: region, armSkuName: sku });
+    } else if (svc === "Azure App Service") {
+      add({ ...base, armRegionName: region, skuName: sku });
+    } else if (svc === "Application Gateway") {
+      if (/^waf_?v2$/i.test(sku)) {
+        add({ ...base, armRegionName: region, productName: "Application Gateway WAF v2" });
+      } else if (/^standard_?v2$/i.test(sku)) {
+        add({ ...base, armRegionName: region, productName: "Application Gateway Standard v2" });
+      } else if (/^basic_?v2$/i.test(sku)) {
+        add({ ...base, armRegionName: region, productName: "Application Gateway Basic v2" });
+      } else {
+        add({ ...base, armRegionName: region });
+      }
+    } else if (svc === "Azure Cosmos DB") {
+      if (/^serverless$/i.test(sku)) {
+        add({ ...base, armRegionName: region, productName: "Azure Cosmos DB serverless" });
+        add({ ...base, armRegionName: region, productName: "Azure Cosmos DB", meterName: "Data Stored" });
+      } else {
+        add({ ...base, armRegionName: region, productName: "Azure Cosmos DB" });
+      }
+    } else if (svc === "Storage") {
+      if (svcLower.includes("managed disk") || /managed disks/i.test(line.product_name ?? "") || /^(?:E|P|S)\d+/i.test(sku)) {
+        add({ ...base, armRegionName: region, skuName: sku });
+      } else {
+        add({ ...base, armRegionName: region, productName: "Blob Storage", skuName: sku.replace(/^Standard_/i, "Hot ").replace(/^Premium_/i, "Premium ") });
+      }
+    } else if (svc === "NAT Gateway") {
+      add({ ...base, armRegionName: "Global", productName: "NAT Gateway" });
+    } else if (svc === "Virtual Network") {
+      if (/private\s+(?:link|endpoint)/i.test(`${line.service_name} ${line.name} ${line.product_name ?? ""}`)) {
+        add({ ...base, armRegionName: "Global", productName: "Virtual Network Private Link" });
+      } else if (/public\s*ip|ip\s*address/i.test(`${line.service_name} ${line.name} ${line.product_name ?? ""}`)) {
+        add({ ...base, armRegionName: region, productName: "IP Addresses" });
+      } else {
+        add({ ...base, armRegionName: region });
+      }
+    } else if (svc === "Azure DNS") {
+      const isPrivate = /private/i.test(`${line.name} ${line.sku} ${line.product_name ?? ""}`);
+      add({ ...base, productName: "Azure DNS", ...isPrivate ? { skuName: "Private" } : {} });
+    } else if (svc === "Container Registry") {
+      add({ ...base, armRegionName: region, skuName: sku });
+    } else if (svc === "Key Vault") {
+      add({ ...base, armRegionName: region, skuName: sku });
+    } else if (svc === "Log Analytics") {
+      add({ ...base, armRegionName: region });
+    } else {
+      add({ ...base, armRegionName: region, ...line.product_name ? { productName: line.product_name } : {} });
+    }
+    const specs = lineUsageSpecs(line);
+    if (specs.some((s) => s.dimension === "egress_gb")) {
+      add({ serviceName: "Bandwidth", armRegionName: region, currencyCode: currency, priceType: "Consumption" });
+    }
+  }
+  for (const override of queryOverrides ?? []) {
+    if (override && typeof override === "object") add(override);
+  }
+  return [...planned.values()];
+}
+function matchMetersForSpec(line, spec, allCatalogEntries) {
+  const expectedPriceType = line.commitment?.type === "reservation" ? "Reservation" : "Consumption";
+  const companionBandwidth = spec.dimension === "egress_gb";
+  const allowSpot = /\bspot\b/i.test(`${line.sku ?? ""} ${line.name ?? ""}`);
+  const allowDevTest = /\bdev\/?test\b/i.test(`${line.sku ?? ""} ${line.name ?? ""}`);
+  const osLower = typeof line.operating_system === "string" ? line.operating_system.trim().toLowerCase() : null;
+  const grouped = /* @__PURE__ */ new Map();
+  for (const entry of allCatalogEntries) {
+    for (const meter of entry.meters) {
+      if (meter.type !== expectedPriceType) continue;
+      if (!allowSpot && /\b(spot|low priority)\b/i.test(`${meter.skuName} ${meter.meterName} ${meter.productName}`)) continue;
+      if (!allowDevTest && /\bdev\/?test\b/i.test(`${meter.productName} ${meter.meterName}`)) continue;
+      if (companionBandwidth) {
+        if (normalizeQueryGroupService(meter.serviceName) !== "Bandwidth") continue;
+      } else {
+        if (!serviceMatchesLine(meter, line.service_name)) continue;
+        if (!skuMatchesNative(line.sku, meter, line.service_name)) continue;
+        if (/private\s*(?:link|endpoint)/i.test(String(line.service_name ?? "")) && !/private\s*(?:link|endpoint)/i.test(`${meter.productName} ${meter.meterName}`)) {
+          continue;
+        }
+      }
+      if (line.product_name && !companionBandwidth && meter.productName !== line.product_name) continue;
+      if (spec.meter_name && meter.meterName !== spec.meter_name) continue;
+      if (line.meter_name && !companionBandwidth && meter.meterName !== line.meter_name) continue;
+      if (osLower === "linux" && /\bwindows\b/i.test(meter.productName)) continue;
+      if (osLower === "windows" && !/\bwindows\b/i.test(meter.productName)) continue;
+      if (spec.dimension === "read_operations" && !/\bread\b/i.test(meter.meterName)) continue;
+      if (spec.dimension === "write_operations" && !/\bwrite\b/i.test(meter.meterName)) continue;
+      if (spec.dimension === "cu_hours" && !/\bcapacity\s*unit/i.test(meter.meterName)) continue;
+      if (spec.dimension === "hours" && normalizeQueryGroupService(line.service_name) === "Application Gateway" && /\bcapacity\s*unit/i.test(meter.meterName)) continue;
+      if (spec.dimension === "ingress_gb" && /\begress\b/i.test(meter.meterName)) continue;
+      if (spec.dimension === "egress_gb" && /\bingress\b/i.test(meter.meterName)) continue;
+      const conv = unitConversionForDimension(meter.unitOfMeasure, spec.dimension, spec.unit);
+      if (!conv) continue;
+      const idKey = meterIdentity(meter);
+      if (!grouped.has(idKey)) {
+        grouped.set(idKey, {
+          identity: idKey,
+          evidencePath: entry.relativeEvidencePath,
+          conversion: conv,
+          bands: []
+        });
+      }
+      const group = grouped.get(idKey);
+      if (group.evidencePath === entry.relativeEvidencePath) {
+        group.bands.push(meter);
+      }
+    }
+  }
+  return [...grouped.values()].map((group) => {
+    const sorted = [...group.bands].sort((a, b) => a.tierMinimumUnits - b.tierMinimumUnits);
+    const first = sorted[0];
+    return {
+      identity: group.identity,
+      evidence_path: group.evidencePath,
+      meter_id: first.meterId,
+      service_name: first.serviceName,
+      product_name: first.productName,
+      sku_name: first.skuName,
+      meter_name: first.meterName,
+      arm_region_name: first.armRegionName,
+      unit_of_measure: first.unitOfMeasure,
+      retail_price: first.retailPrice,
+      effective_start_date: first.effectiveStartDate,
+      tier_count: sorted.length,
+      has_free_tier_grant: sorted.length > 1 && sorted[0].retailPrice === 0,
+      unit_conversion: group.conversion,
+      row_sha256: sorted.map((m) => digestObject(m)),
+      tier_bands: sorted.length > 1 ? sorted.map((m) => ({ tierMinimumUnits: m.tierMinimumUnits, retailPrice: m.retailPrice })) : null
+    };
+  });
+}
+function catalogSessionPath(workspaceRoot, requestPath, requestSha) {
+  const dir = path11.dirname(resolveWorkspacePath(requestPath, workspaceRoot));
+  return path11.join(dir, `catalog-session-${requestSha.slice(0, 12)}.json`);
+}
+async function fetchCatalogForRequest({
+  requestPath,
+  outputPath: outputPath2 = null,
+  bypassCache = false,
+  queryOverrides = [],
+  cacheDir = null,
+  cacheTtlMs = void 0,
+  fetcher = fetch,
+  cwd = process.cwd()
+}) {
+  const resolvedRequest = resolveWorkspacePath(requestPath, cwd);
+  const raw = JSON.parse(readSnapshot(resolvedRequest, void 0, cwd).bytes);
+  const preflight = validateCostRequest(raw, { cwd });
+  if (!preflight.ok) {
+    return { ok: false, preflight_errors: preflight.unresolved_items };
+  }
+  if (preflight.normalized.purpose === "rate-quote") {
+    throw new Error("fetch_catalog supports monthly-estimate and candidate_sets requests; use the legacy workflow for rate-quote");
+  }
+  const effectiveOutput = outputPath2 ? resolveWorkspacePath(outputPath2, cwd) : preflight.normalized.output_path;
+  const binding = bindCostRequest(raw, { requestPath: resolvedRequest, cwd });
+  const snapshot2 = pricingRequestSnapshot(preflight.normalized);
+  const requestSha = digestObject(snapshot2);
+  const queries = planCatalogQueries(preflight.normalized.lines, preflight.normalized.currency, queryOverrides);
+  const catalogEntries = [];
+  let cacheHits = 0;
+  let httpCalls = 0;
+  const fetchErrors = [];
+  for (const query of queries) {
+    try {
+      const res = await fetchRetailCatalogQuery({
+        query,
+        outputPath: effectiveOutput,
+        requestBindingPath: binding.request_binding_path,
+        remainingRequests: preflight.normalized.remaining_requests,
+        budgetTier: preflight.normalized.budget_tier ?? "standard",
+        bypassCache,
+        cacheDir,
+        cacheTtlMs,
+        fetcher,
+        cwd
+      });
+      if (res.cacheHit) cacheHits++;
+      httpCalls += res.httpCalls;
+      const meters = res.evidence.pages.flatMap((p) => JSON.parse(p.raw_response).Items.map(normalizeMeter));
+      catalogEntries.push({
+        query,
+        evidence: res.evidence,
+        relativeEvidencePath: res.relativeEvidencePath,
+        meters
+      });
+    } catch (err) {
+      fetchErrors.push({
+        query,
+        error: err.message,
+        network_blocked: Boolean(err.networkBlocked)
+      });
+    }
+  }
+  const matched = [];
+  const needsSelection = [];
+  const unresolved = [];
+  for (const line of snapshot2.lines) {
+    const lineSha = digestObject(line);
+    const specs = lineUsageSpecs(line);
+    for (const spec of specs) {
+      const candidates = matchMetersForSpec(line, spec, catalogEntries);
+      const key = {
+        line_name: line.name,
+        request_line_sha256: lineSha,
+        usage_index: spec.usage_index,
+        dimension: spec.dimension,
+        amount: spec.amount,
+        scope: spec.scope
+      };
+      if (candidates.length === 1) {
+        matched.push({ ...key, selected: candidates[0] });
+      } else if (candidates.length > 1) {
+        needsSelection.push({ ...key, candidates });
+      } else {
+        unresolved.push({ ...key, service_name: line.service_name, sku: line.sku, region: line.region });
+      }
+    }
+  }
+  const sessionFile = catalogSessionPath(cwd, resolvedRequest, requestSha);
+  const sessionDoc = {
+    schema_version: "pricing-catalog-session-v1",
+    request_path: path11.relative(cwd, resolvedRequest).replaceAll("\\", "/"),
+    output_path: path11.relative(cwd, effectiveOutput).replaceAll("\\", "/"),
+    request_sha256: requestSha,
+    request_binding_path: binding.request_binding_path,
+    request_binding_sha256: binding.request_binding_sha256,
+    created_at: (/* @__PURE__ */ new Date()).toISOString(),
+    evidence_files: catalogEntries.map((e) => ({
+      source: e.evidence.source,
+      evidence_path: e.relativeEvidencePath,
+      response_sha256: e.evidence.pages[0]?.response_sha256,
+      queried_at: e.evidence.queried_at
+    })),
+    matched,
+    needs_selection: needsSelection,
+    unresolved,
+    fetch_errors: fetchErrors
+  };
+  fs11.mkdirSync(path11.dirname(sessionFile), { recursive: true });
+  fs11.writeFileSync(sessionFile, `${JSON.stringify(sessionDoc, null, 2)}
+`, "utf8");
+  return {
+    ok: fetchErrors.length === 0,
+    session_path: path11.relative(cwd, sessionFile).replaceAll("\\", "/"),
+    request_sha256: requestSha,
+    queries_planned: queries.length,
+    cache_hits: cacheHits,
+    http_calls: httpCalls,
+    matched: matched.map((m) => ({
+      line_name: m.line_name,
+      request_line_sha256: m.request_line_sha256,
+      usage_index: m.usage_index,
+      dimension: m.dimension,
+      meter_id: m.selected.meter_id,
+      product_name: m.selected.product_name,
+      meter_name: m.selected.meter_name,
+      unit_of_measure: m.selected.unit_of_measure,
+      retail_price: m.selected.retail_price,
+      has_free_tier_grant: m.selected.has_free_tier_grant
+    })),
+    needs_selection: needsSelection.map((n) => ({
+      line_name: n.line_name,
+      request_line_sha256: n.request_line_sha256,
+      usage_index: n.usage_index,
+      dimension: n.dimension,
+      candidates: n.candidates.map((c) => ({
+        meter_id: c.meter_id,
+        product_name: c.product_name,
+        sku_name: c.sku_name,
+        meter_name: c.meter_name,
+        unit_of_measure: c.unit_of_measure,
+        retail_price: c.retail_price,
+        tier_count: c.tier_count,
+        has_free_tier_grant: c.has_free_tier_grant
+      }))
+    })),
+    unresolved,
+    fetch_errors: fetchErrors
+  };
+}
+function buildAndPublishEstimate({
+  requestPath,
+  outputPath: outputPath2 = null,
+  manifestPath = null,
+  selections = [],
+  overwrite = false,
+  renderMarkdown = false,
+  cwd = process.cwd()
+}) {
+  const resolvedRequest = resolveWorkspacePath(requestPath, cwd);
+  const raw = JSON.parse(readSnapshot(resolvedRequest, void 0, cwd).bytes);
+  const preflight = validateCostRequest(raw, { cwd });
+  if (!preflight.ok) {
+    throw new Error(`Preflight failed: ${preflight.unresolved_items.join("; ")}`);
+  }
+  const effectiveOutput = outputPath2 ? resolveWorkspacePath(outputPath2, cwd) : preflight.normalized.output_path;
+  const snapshot2 = pricingRequestSnapshot(preflight.normalized);
+  const requestSha = digestObject(snapshot2);
+  const sessionFile = catalogSessionPath(cwd, resolvedRequest, requestSha);
+  if (!fs11.existsSync(sessionFile)) {
+    throw new Error(`Catalog session not found (${sessionFile}); run apex_cost(action="fetch_catalog") first`);
+  }
+  const session = JSON.parse(readSnapshot(sessionFile).bytes);
+  if (session.request_sha256 !== requestSha) {
+    throw new Error("Catalog session does not match current preflight request_sha256; re-run fetch_catalog");
+  }
+  const selectionList = Array.isArray(selections) ? selections : [];
+  const findSelection = (item) => selectionList.find(
+    (sel) => sel && (sel.request_line_sha256 && sel.request_line_sha256 === item.request_line_sha256 || !sel.request_line_sha256 && sel.line_name === item.line_name) && (sel.dimension === void 0 || sel.dimension === item.dimension) && (sel.usage_index === void 0 || sel.usage_index === item.usage_index)
+  );
+  const componentsByLineSha = /* @__PURE__ */ new Map();
+  const usedEvidencePaths = /* @__PURE__ */ new Set();
+  const explicitSelectionRecords = [];
+  const missingSelections = [];
+  for (const m of session.matched) {
+    const sel = findSelection(m);
+    const chosen = m.selected;
+    usedEvidencePaths.add(chosen.evidence_path);
+    explicitSelectionRecords.push({
+      request_line_sha256: m.request_line_sha256,
+      usage_index: m.usage_index,
+      dimension: m.dimension,
+      meter_id: chosen.meter_id,
+      product_name: chosen.product_name,
+      selected_meter_identity: chosen.identity,
+      resolution: "auto-matched"
+    });
+    const comp = buildComponentFromCandidate(m, chosen, sel, true);
+    if (!componentsByLineSha.has(m.request_line_sha256)) componentsByLineSha.set(m.request_line_sha256, []);
+    componentsByLineSha.get(m.request_line_sha256).push(comp);
+  }
+  for (const n of session.needs_selection) {
+    const sel = findSelection(n);
+    if (!sel || !sel.meter_id) {
+      missingSelections.push(`${n.line_name} (${n.dimension}): ambiguous meter requires explicit selection by meter_id`);
+      continue;
+    }
+    const matches = n.candidates.filter(
+      (c) => c.meter_id === sel.meter_id && (!sel.product_name || c.product_name === sel.product_name)
+    );
+    if (matches.length !== 1) {
+      throw new Error(
+        `Invalid selection for '${n.line_name}' (${n.dimension}): meter_id '${sel.meter_id}' matched ${matches.length} candidates`
+      );
+    }
+    const chosen = matches[0];
+    usedEvidencePaths.add(chosen.evidence_path);
+    explicitSelectionRecords.push({
+      request_line_sha256: n.request_line_sha256,
+      usage_index: n.usage_index,
+      dimension: n.dimension,
+      meter_id: chosen.meter_id,
+      product_name: chosen.product_name,
+      selected_meter_identity: chosen.identity
+    });
+    const comp = buildComponentFromCandidate(n, chosen, sel, true);
+    if (!componentsByLineSha.has(n.request_line_sha256)) componentsByLineSha.set(n.request_line_sha256, []);
+    componentsByLineSha.get(n.request_line_sha256).push(comp);
+  }
+  if (missingSelections.length > 0) {
+    throw new Error(`Missing required meter selections: ${missingSelections.join("; ")}`);
+  }
+  const ledgerCountsSnapshot = withLedger(effectiveOutput, (ledger) => ({
+    mcp: ledger.attempts.filter((a) => a.source === "mcp" && a.issued_confirmed).length,
+    direct: ledger.attempts.filter((a) => a.source === "direct" && a.issued_confirmed).length,
+    unknown: ledger.attempts.filter((a) => !a.issued_confirmed).length,
+    external: ledger.external_requests_used ?? 0
+  }));
+  const draftPath = `${effectiveOutput}.tmp`;
+  const unresolvedList = [...session.unresolved ?? [], ...session.fetch_errors ?? []];
+  if (unresolvedList.length > 0) {
+    const failedDraft = {
+      schema_version: "cost-estimate-v2",
+      purpose: preflight.normalized.purpose,
+      status: "FAILED",
+      project_name: preflight.normalized.project_name,
+      region: preflight.normalized.region,
+      currency: preflight.normalized.currency,
+      budget_tier: preflight.normalized.budget_tier ?? "standard",
+      request_snapshot: snapshot2,
+      request_sha256: requestSha,
+      monthly_total: null,
+      yearly_total: null,
+      resources: [],
+      optimization_notes: [],
+      savings_status: "NOT_APPLICABLE",
+      savings_reason: "Estimate failed due to unresolved catalog meters or fetch errors.",
+      eligible_strategies: [],
+      data_source: "Azure Retail Prices API",
+      queried_at: session.evidence_files[0]?.queried_at ?? (/* @__PURE__ */ new Date()).toISOString(),
+      confidence: "Low",
+      unresolved_items: unresolvedList.map(
+        (u) => typeof u === "string" ? u : `${u.line_name ?? u.query?.serviceName ?? "unknown"}: ${u.error ?? "no matching catalog meter"}`
+      ),
+      mcp_calls_used: ledgerCountsSnapshot.mcp,
+      direct_api_calls_used: ledgerCountsSnapshot.direct + ledgerCountsSnapshot.external,
+      budget_exceeded: false
+    };
+    fs11.writeFileSync(draftPath, `${JSON.stringify(failedDraft, null, 2)}
+`, "utf8");
+    return publishEstimate({
+      draftPath,
+      outputPath: effectiveOutput,
+      requestPath: resolvedRequest,
+      ...manifestPath ? { manifestPath: resolveWorkspacePath(manifestPath, cwd) } : {},
+      overwrite,
+      renderMarkdown,
+      cwd
+    });
+  }
+  let selectionBindingMeta = {};
+  if (explicitSelectionRecords.length > 0) {
+    const evDir = evidenceDirectory(effectiveOutput);
+    const selBindingDoc = {
+      schema_version: "pricing-selection-binding-v1",
+      request_sha256: requestSha,
+      selections: explicitSelectionRecords
+    };
+    const selBytes = `${JSON.stringify(selBindingDoc, null, 2)}
+`;
+    const selSha = sha256(Buffer.from(selBytes, "utf8"));
+    const selPath = path11.join(evDir, `selection-${selSha.slice(0, 16)}.json`);
+    if (!fs11.existsSync(selPath)) writeExclusive(selPath, selBytes);
+    selectionBindingMeta = {
+      selection_binding_path: path11.relative(cwd, selPath).replaceAll("\\", "/"),
+      selection_binding_sha256: selSha
+    };
+  }
+  const evidenceRefs = session.evidence_files.filter((e) => usedEvidencePaths.has(e.evidence_path));
+  const resources = snapshot2.lines.map((line) => {
+    const lineSha = digestObject(line);
+    const comps = componentsByLineSha.get(lineSha) ?? [];
+    return {
+      name: line.name,
+      service_name: line.service_name,
+      sku: line.sku,
+      region: line.region,
+      quantity: line.quantity,
+      ...line.decision_id !== void 0 ? { decision_id: line.decision_id } : {},
+      ...line.resource_id !== void 0 ? { resource_id: line.resource_id } : {},
+      ...line.charge_id !== void 0 ? { charge_id: line.charge_id } : {},
+      notes: `${line.service_name} (${line.sku}) priced deterministically from Azure Retail Prices API`,
+      request_line_sha256: lineSha,
+      components: comps
+    };
+  });
+  const draft = {
+    schema_version: "cost-estimate-v2",
+    purpose: preflight.normalized.purpose,
+    status: "COMPLETE",
+    project_name: preflight.normalized.project_name,
+    region: preflight.normalized.region,
+    currency: preflight.normalized.currency,
+    budget_tier: preflight.normalized.budget_tier ?? "standard",
+    request_snapshot: snapshot2,
+    request_sha256: requestSha,
+    ...selectionBindingMeta,
+    evidence: evidenceRefs,
+    queried_at: evidenceRefs[0]?.queried_at ?? (/* @__PURE__ */ new Date()).toISOString(),
+    data_source: "Azure Retail Prices API",
+    confidence: "High",
+    savings_status: "NOT_APPLICABLE",
+    savings_reason: "On-demand retail pricing estimate",
+    eligible_strategies: [],
+    unresolved_items: [],
+    optimization_notes: [],
+    mcp_calls_used: ledgerCountsSnapshot.mcp,
+    direct_api_calls_used: ledgerCountsSnapshot.direct + ledgerCountsSnapshot.external,
+    ...ledgerCountsSnapshot.unknown > 0 ? { unknown_request_reservations: ledgerCountsSnapshot.unknown } : {},
+    budget_exceeded: false,
+    resources
+  };
+  fs11.writeFileSync(draftPath, `${JSON.stringify(draft, null, 2)}
+`, "utf8");
+  return publishEstimate({
+    draftPath,
+    outputPath: effectiveOutput,
+    requestPath: resolvedRequest,
+    ...manifestPath ? { manifestPath: resolveWorkspacePath(manifestPath, cwd) } : {},
+    overwrite,
+    renderMarkdown,
+    cwd
+  });
+}
+function buildComponentFromCandidate(item, chosen, sel, includeExplicitIdentity) {
+  const comp = {
+    evidence_ref: {
+      evidence_path: chosen.evidence_path,
+      row_sha256: chosen.row_sha256
+    },
+    product_name: chosen.product_name,
+    meter_name: chosen.meter_name,
+    meter_id: chosen.meter_id,
+    billing_region: chosen.arm_region_name,
+    unit_of_measure: chosen.unit_of_measure,
+    effective_start_date: chosen.effective_start_date,
+    usage_dimension: item.dimension,
+    usage_scope: item.scope,
+    usage_amount: item.amount,
+    unit_conversion: chosen.unit_conversion
+  };
+  if (item.usage_index !== null && item.usage_index !== void 0) {
+    comp.usage_index = item.usage_index;
+  }
+  if (chosen.tier_bands) {
+    comp.tier_bands = chosen.tier_bands;
+    if (sel?.exclude_free_tier_grant === true) {
+      comp.exclude_free_tier_grant = true;
+      comp.free_grant_exclusion_reason = sel.free_grant_exclusion_reason ?? "Shared free tier grant excluded by caller applicability selection";
+    }
+  } else {
+    comp.retail_price = chosen.retail_price;
+  }
+  if (includeExplicitIdentity) {
+    comp.selected_meter_identity = chosen.identity;
+  }
+  return comp;
+}
+
 // tools/scripts/format-bicep-tree.mjs
 import { spawnSync as spawnSync2 } from "node:child_process";
-import fs10 from "node:fs";
-import os4 from "node:os";
-import path10 from "node:path";
+import fs12 from "node:fs";
+import os5 from "node:os";
+import path12 from "node:path";
 function listBicepFiles(dir, out = []) {
-  for (const entry of fs10.readdirSync(dir, { withFileTypes: true })) {
-    const full = path10.join(dir, entry.name);
+  for (const entry of fs12.readdirSync(dir, { withFileTypes: true })) {
+    const full = path12.join(dir, entry.name);
     if (entry.isDirectory()) listBicepFiles(full, out);
     else if (entry.isFile() && entry.name.endsWith(".bicep")) out.push(full);
   }
@@ -48605,9 +49798,9 @@ function formatBicepTree({ projectDir, workspaceRoot = null, check: check2 = fal
     const contained = resolveContainedPath(workspaceRoot, projectDir, { allowMissing: false });
     absDir = contained.realPath;
   } else {
-    absDir = path10.resolve(projectDir);
+    absDir = path12.resolve(projectDir);
   }
-  if (!fs10.existsSync(absDir) || !fs10.statSync(absDir).isDirectory()) {
+  if (!fs12.existsSync(absDir) || !fs12.statSync(absDir).isDirectory()) {
     return { ok: false, exitCode: 2, fileCount: 0, driftedFiles: [], message: `project directory not found: ${projectDir}` };
   }
   const files = listBicepFiles(absDir);
@@ -48621,21 +49814,21 @@ function formatBicepTree({ projectDir, workspaceRoot = null, check: check2 = fal
     };
   }
   if (check2) {
-    const tmpRoot = fs10.mkdtempSync(path10.join(os4.tmpdir(), "apex-bicep-fmt-"));
+    const tmpRoot = fs12.mkdtempSync(path12.join(os5.tmpdir(), "apex-bicep-fmt-"));
     try {
-      const snapshotDir = path10.join(tmpRoot, "snapshot");
-      fs10.cpSync(absDir, snapshotDir, { recursive: true });
-      const pattern2 = `${snapshotDir.split(path10.sep).join("/")}/**/*.bicep`;
+      const snapshotDir = path12.join(tmpRoot, "snapshot");
+      fs12.cpSync(absDir, snapshotDir, { recursive: true });
+      const pattern2 = `${snapshotDir.split(path12.sep).join("/")}/**/*.bicep`;
       const formatted2 = runBicepFormat(pattern2, { bicepBin });
       if (formatted2.exitCode !== 0) {
         return { ok: false, exitCode: formatted2.exitCode, fileCount: files.length, driftedFiles: [], message: formatted2.error };
       }
       const driftedFiles = [];
       for (const origFile of files) {
-        const rel = path10.relative(absDir, origFile);
-        const snapFile = path10.join(snapshotDir, rel);
-        if (!fs10.existsSync(snapFile) || !fs10.readFileSync(origFile).equals(fs10.readFileSync(snapFile))) {
-          driftedFiles.push(rel.split(path10.sep).join("/"));
+        const rel = path12.relative(absDir, origFile);
+        const snapFile = path12.join(snapshotDir, rel);
+        if (!fs12.existsSync(snapFile) || !fs12.readFileSync(origFile).equals(fs12.readFileSync(snapFile))) {
+          driftedFiles.push(rel.split(path12.sep).join("/"));
         }
       }
       if (driftedFiles.length > 0) {
@@ -48655,10 +49848,10 @@ function formatBicepTree({ projectDir, workspaceRoot = null, check: check2 = fal
         message: `format-bicep-tree: OK (${files.length} file(s) already formatted)`
       };
     } finally {
-      fs10.rmSync(tmpRoot, { recursive: true, force: true });
+      fs12.rmSync(tmpRoot, { recursive: true, force: true });
     }
   }
-  const pattern = `${absDir.split(path10.sep).join("/")}/**/*.bicep`;
+  const pattern = `${absDir.split(path12.sep).join("/")}/**/*.bicep`;
   const formatted = runBicepFormat(pattern, { bicepBin });
   if (formatted.exitCode !== 0) {
     return { ok: false, exitCode: formatted.exitCode, fileCount: files.length, driftedFiles: [], message: formatted.error };
@@ -48676,26 +49869,26 @@ if (false) {
 }
 
 // tools/scripts/record-review.mjs
-import fs13 from "node:fs";
-import path13 from "node:path";
-import { createHash as createHash7, randomUUID as randomUUID3 } from "node:crypto";
+import fs15 from "node:fs";
+import path15 from "node:path";
+import { createHash as createHash8, randomUUID as randomUUID3 } from "node:crypto";
 import { isDeepStrictEqual as isDeepStrictEqual2 } from "node:util";
 
 // tools/scripts/validate-challenger-findings.mjs
-import fs12 from "node:fs";
-import path12 from "node:path";
-import { createHash as createHash6 } from "node:crypto";
+import fs14 from "node:fs";
+import path14 from "node:path";
+import { createHash as createHash7 } from "node:crypto";
 
 // tools/scripts/_lib/review-compatibility.mjs
-import fs11 from "node:fs";
-import path11 from "node:path";
+import fs13 from "node:fs";
+import path13 from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { createHash as createHash5 } from "node:crypto";
+import { createHash as createHash6 } from "node:crypto";
 var GUIDANCE = ["checklists_sha", "protocol_sha", "reviewer_contract_sha", "reviewer_definition_sha"];
 var snapshot = (cache) => Object.fromEntries(GUIDANCE.map((key) => [key, cache?.[key] ?? null]));
 function reviewCompatibility(original, current, root = process.cwd()) {
-  const registry2 = path11.join(root, "tools/registry/review-contract.json");
-  const policy = fs11.existsSync(registry2) ? JSON.parse(fs11.readFileSync(registry2, "utf8")) : null;
+  const registry2 = path13.join(root, "tools/registry/review-contract.json");
+  const policy = fs13.existsSync(registry2) ? JSON.parse(fs13.readFileSync(registry2, "utf8")) : null;
   if (policy && (policy.contract !== "review-v1" || !Array.isArray(policy.editorial_compatibility)))
     throw new Error("Unsupported review compatibility contract");
   if (isDeepStrictEqual(original, current)) return "exact";
@@ -48704,7 +49897,7 @@ function reviewCompatibility(original, current, root = process.cwd()) {
   if (!isDeepStrictEqual(preserved(original), preserved(current))) return "unknown";
   if (!policy) return "unknown";
   const { artifact_hash: originalHash, ...provenance } = original;
-  if (createHash5("sha256").update(Object.values(provenance).join("\n---\n")).digest("hex") !== originalHash)
+  if (createHash6("sha256").update(Object.values(provenance).join("\n---\n")).digest("hex") !== originalHash)
     return "unknown";
   const matches = policy.editorial_compatibility.filter(
     (entry) => entry.classification === "editorial" && typeof entry.rationale === "string" && entry.rationale.trim() && isDeepStrictEqual(entry.from, snapshot(original)) && isDeepStrictEqual(entry.to, snapshot(current))
@@ -48716,10 +49909,10 @@ function supportingInputCompatible(inputPath, recordedSha, actualSha, root = pro
   if (typeof inputPath !== "string") return false;
   if (isPrivatePolicyReference(inputPath)) return false;
   if (inputPath.startsWith("agent-output/") && !/\.(?:py|png|svg)$/i.test(inputPath)) return false;
-  const registry2 = path11.join(root, "tools/registry/review-contract.json");
-  if (!fs11.existsSync(registry2)) return false;
+  const registry2 = path13.join(root, "tools/registry/review-contract.json");
+  if (!fs13.existsSync(registry2)) return false;
   try {
-    const policy = JSON.parse(fs11.readFileSync(registry2, "utf8"));
+    const policy = JSON.parse(fs13.readFileSync(registry2, "utf8"));
     const entries = policy?.supporting_input_compatibility;
     if (!Array.isArray(entries)) return false;
     return entries.some(
@@ -51402,7 +52595,7 @@ function isProjectRootArtifactPath(inputPath) {
   return !parts.includes("_meta");
 }
 function mutableInputProblem(inputPath) {
-  const name = path12.basename(String(inputPath));
+  const name = path14.basename(String(inputPath));
   const isRootOnlyMutable = ROOT_ONLY_MUTABLE_INPUT_NAMES.has(name) && isProjectRootArtifactPath(inputPath);
   if (!ALWAYS_MUTABLE_INPUT_NAMES.has(name) && !isRootOnlyMutable && !name.endsWith("-decisions.json")) return null;
   return `${name} is a mutable parent-owned file that a later step must change, so a review that freezes it fails strict freshness. Remove it from supporting inputs and quote what you read from it in the review text instead (for sku-manifest.json, its current_revision).`;
@@ -51414,36 +52607,36 @@ function findingId(finding) {
       throw new Error(`Finding identity requires ${field}`);
     }
   }
-  return createHash6("sha256").update([finding.category, finding.claim, finding.artifact_section].join("|")).digest("hex").slice(0, 8);
+  return createHash7("sha256").update([finding.category, finding.claim, finding.artifact_section].join("|")).digest("hex").slice(0, 8);
 }
 function resolvePluginAsset(relative, root) {
   const pluginRoot = (process.env.APEX_PLUGIN_ROOT || process.env.PLUGIN_ROOT || "").trim();
   const candidates = [];
   if (pluginRoot) {
-    const pRoot = path12.resolve(pluginRoot);
+    const pRoot = path14.resolve(pluginRoot);
     if (relative.startsWith(".github/skills/")) {
-      candidates.push(path12.resolve(pRoot, relative.slice(".github/".length)));
+      candidates.push(path14.resolve(pRoot, relative.slice(".github/".length)));
     } else if (relative.startsWith(".github/agents/_subagents/")) {
-      candidates.push(path12.resolve(pRoot, "com.github.copilot/agents", path12.basename(relative)));
+      candidates.push(path14.resolve(pRoot, "com.github.copilot/agents", path14.basename(relative)));
     } else if (relative.startsWith("tools/scripts/")) {
-      candidates.push(path12.resolve(pRoot, "server/scripts", relative.slice("tools/scripts/".length)));
+      candidates.push(path14.resolve(pRoot, "server/scripts", relative.slice("tools/scripts/".length)));
     } else if (relative.startsWith("tools/schemas/")) {
-      candidates.push(path12.resolve(pRoot, "server/schemas", relative.slice("tools/schemas/".length)));
+      candidates.push(path14.resolve(pRoot, "server/schemas", relative.slice("tools/schemas/".length)));
     }
-    candidates.push(path12.resolve(pRoot, relative));
+    candidates.push(path14.resolve(pRoot, relative));
   }
-  candidates.push(path12.resolve(root, relative));
+  candidates.push(path14.resolve(root, relative));
   for (const candidate of candidates) {
-    if (fs12.existsSync(candidate)) return candidate;
+    if (fs14.existsSync(candidate)) return candidate;
   }
   return candidates[0];
 }
 function cacheInputs(artifactPath, root = process.cwd(), reviewer) {
   const mode = reviewerMode(reviewer);
-  const read = (relative) => fs12.readFileSync(resolvePluginAsset(relative, root));
-  const hash2 = (bytes) => createHash6("sha256").update(bytes).digest("hex");
-  let artifact = isPrivatePolicyReference(artifactPath) ? resolvePrivatePolicyReference(root, artifactPath) : path12.resolve(root, artifactPath);
-  if (!fs12.existsSync(artifact)) {
+  const read = (relative) => fs14.readFileSync(resolvePluginAsset(relative, root));
+  const hash2 = (bytes) => createHash7("sha256").update(bytes).digest("hex");
+  let artifact = isPrivatePolicyReference(artifactPath) ? resolvePrivatePolicyReference(root, artifactPath) : path14.resolve(root, artifactPath);
+  if (!fs14.existsSync(artifact)) {
     const pdir = projectDirFromPath(artifact);
     if (isLayoutV2(pdir)) {
       artifact = resolveProjectFile(pdir, artifactPath);
@@ -51452,19 +52645,19 @@ function cacheInputs(artifactPath, root = process.cwd(), reviewer) {
   const entries = [];
   const ignored = /* @__PURE__ */ new Set([".git", ".terraform", "node_modules", ".venv", "__pycache__"]);
   const visit2 = (target) => {
-    const stat = fs12.lstatSync(target);
+    const stat = fs14.lstatSync(target);
     if (stat.isSymbolicLink()) throw new Error(`Review artifacts cannot contain symlinks: ${target}`);
     if (stat.isDirectory()) {
-      for (const name of fs12.readdirSync(target).sort()) {
-        if (!ignored.has(name)) visit2(path12.join(target, name));
+      for (const name of fs14.readdirSync(target).sort()) {
+        if (!ignored.has(name)) visit2(path14.join(target, name));
       }
     } else if (stat.isFile()) {
-      entries.push([path12.relative(artifact, target).split(path12.sep).join("/"), hash2(fs12.readFileSync(target))]);
+      entries.push([path14.relative(artifact, target).split(path14.sep).join("/"), hash2(fs14.readFileSync(target))]);
     } else throw new Error(`Unsupported review artifact: ${target}`);
   };
   visit2(artifact);
   if (!entries.length) throw new Error("Review artifact directory contains no files");
-  const artifactSha = fs12.lstatSync(artifact).isDirectory() ? hash2(JSON.stringify(entries)) : entries[0][1];
+  const artifactSha = fs14.lstatSync(artifact).isDirectory() ? hash2(JSON.stringify(entries)) : entries[0][1];
   const worker = read(mode === "legacy" ? STRUCTURED_REVIEWER_DEFINITION : ONE_SHOT_REVIEW_CONTRACT);
   const models = mode === "legacy" ? parseFrontmatter(worker.toString("utf8"))?.model : void 0;
   const model = Array.isArray(models) ? models[0] : null;
@@ -51497,7 +52690,7 @@ function verifyCache(file2, doc, root = process.cwd(), execution = doc.review_ex
     r.error(`${file2}: cache_inputs.model must be present only for an explicitly pinned legacy reviewer`);
   }
   const reviewer = doc.cache_inputs?.reviewer;
-  const project = execution?.project_name ?? path12.basename(projectDirFromPath(path12.resolve(root, doc.challenged_artifact)));
+  const project = execution?.project_name ?? path14.basename(projectDirFromPath(path14.resolve(root, doc.challenged_artifact)));
   for (const expectedInput of requiredPrivateReviewInputs(root, project, doc.artifact_type, doc.challenged_artifact)) {
     if (!doc.supporting_inputs?.some(
       (input2) => input2.path === expectedInput.path && input2.sha256 === expectedInput.sha256
@@ -51525,7 +52718,7 @@ function verifyCache(file2, doc, root = process.cwd(), execution = doc.review_ex
           if (!input2 || typeof input2.path !== "string" || !/^[a-f0-9]{64}$/.test(input2.sha256 || "")) {
             throw new Error("invalid supporting input record");
           }
-          const resolved = isPrivatePolicyReference(input2.path) ? resolvePrivatePolicyReference(root, input2.path, project) : path12.resolve(root, input2.path);
+          const resolved = isPrivatePolicyReference(input2.path) ? resolvePrivatePolicyReference(root, input2.path, project) : path14.resolve(root, input2.path);
           if (seen.has(resolved)) throw new Error("duplicate supporting input");
           seen.add(resolved);
           const mutable = mutableInputProblem(input2.path);
@@ -51737,7 +52930,7 @@ function normalizeReviewDoc(doc, input2, root) {
   const entries = Array.isArray(doc.batch_results) ? doc.batch_results : [doc];
   for (const entry of entries) {
     if (!object2(entry)) continue;
-    if (nonempty(entry.challenged_artifact) && nonempty(input2?.artifact_path) && path13.resolve(root, entry.challenged_artifact) === path13.resolve(root, input2.artifact_path)) {
+    if (nonempty(entry.challenged_artifact) && nonempty(input2?.artifact_path) && path15.resolve(root, entry.challenged_artifact) === path15.resolve(root, input2.artifact_path)) {
       entry.challenged_artifact = input2.artifact_path;
     }
     if (object2(input2?.cache_inputs) && !Object.hasOwn(entry, "cache_inputs")) {
@@ -51764,7 +52957,7 @@ function normalizeReviewDoc(doc, input2, root) {
       if (typeof finding.traces_to === "string") {
         finding.traces_to = finding.traces_to.trim() ? [finding.traces_to] : [];
       }
-      if (object2(finding.suggested_fix) && nonempty(finding.suggested_fix.artifact_path) && nonempty(input2?.artifact_path) && path13.resolve(root, finding.suggested_fix.artifact_path) === path13.resolve(root, input2.artifact_path)) {
+      if (object2(finding.suggested_fix) && nonempty(finding.suggested_fix.artifact_path) && nonempty(input2?.artifact_path) && path15.resolve(root, finding.suggested_fix.artifact_path) === path15.resolve(root, input2.artifact_path)) {
         finding.suggested_fix.artifact_path = input2.artifact_path;
       }
       if (nonempty(finding.category) && nonempty(finding.claim) && nonempty(finding.artifact_section)) {
@@ -51856,19 +53049,19 @@ function loadVerifiedReviewFileEnvelope(envelope, root) {
     "APEX_REVIEW_FILE requires request_id, project_name, step, review_depth, request_path, and 64-hex request_sha256"
   );
   requireEvidence(
-    !path13.isAbsolute(envelope.request_path) && !envelope.request_path.includes("\\") && !envelope.request_path.split("/").some((part) => ["", ".", ".."].includes(part)),
+    !path15.isAbsolute(envelope.request_path) && !envelope.request_path.includes("\\") && !envelope.request_path.split("/").some((part) => ["", ".", ".."].includes(part)),
     "APEX_REVIEW_FILE request_path must be a normalized workspace-relative path"
   );
-  const realRoot = fs13.realpathSync(root);
+  const realRoot = fs15.realpathSync(root);
   let cursor = realRoot;
   for (const part of envelope.request_path.split("/")) {
-    cursor = path13.join(cursor, part);
-    const stat = fs13.lstatSync(cursor);
+    cursor = path15.join(cursor, part);
+    const stat = fs15.lstatSync(cursor);
     requireEvidence(!stat.isSymbolicLink(), "APEX_REVIEW_FILE request_path must not traverse symlinks");
   }
-  requireEvidence(fs13.statSync(cursor).isFile(), "APEX_REVIEW_FILE request_path must be a regular file");
-  const rawBytes = fs13.readFileSync(cursor);
-  const actualSha = createHash7("sha256").update(rawBytes).digest("hex");
+  requireEvidence(fs15.statSync(cursor).isFile(), "APEX_REVIEW_FILE request_path must be a regular file");
+  const rawBytes = fs15.readFileSync(cursor);
+  const actualSha = createHash8("sha256").update(rawBytes).digest("hex");
   requireEvidence(
     actualSha === envelope.request_sha256,
     "APEX_REVIEW_FILE request_sha256 does not match current request file bytes"
@@ -51876,7 +53069,7 @@ function loadVerifiedReviewFileEnvelope(envelope, root) {
   const input2 = JSON.parse(rawBytes.toString("utf8"));
   requireEvidence(object2(input2), "Saved review request file must contain one JSON object");
   requireEvidence(
-    nonempty(input2.project_name) && cursor.startsWith(`${path13.join(realRoot, "agent-output", input2.project_name, "_meta")}${path13.sep}`),
+    nonempty(input2.project_name) && cursor.startsWith(`${path15.join(realRoot, "agent-output", input2.project_name, "_meta")}${path15.sep}`),
     "APEX_REVIEW_FILE request_path must reside under agent-output/<project_name>/_meta/"
   );
   requireEvidence(
@@ -51920,8 +53113,8 @@ function resolveReviewer(events, requestId) {
   return { workerId: starts[0].agentId, parentId: dispatch.agentId ?? "root" };
 }
 function parseEvents2(eventsPath, { allowTrailingPartial = false } = {}) {
-  requireEvidence(path13.isAbsolute(eventsPath), "--events must be an absolute native events.jsonl path");
-  const rawLines = fs13.readFileSync(eventsPath, "utf8").split(/\r?\n/);
+  requireEvidence(path15.isAbsolute(eventsPath), "--events must be an absolute native events.jsonl path");
+  const rawLines = fs15.readFileSync(eventsPath, "utf8").split(/\r?\n/);
   const nonEmpty = rawLines.filter((line) => line.trim());
   const events = [];
   for (const [index, line] of nonEmpty.entries()) {
@@ -51952,30 +53145,30 @@ function hasRequestCandidate(events, requestId) {
 }
 function resolveEventsFromDir(eventsDir, requestId, { allowTrailingPartial = true } = {}) {
   requireEvidence(
-    nonempty(eventsDir) && path13.isAbsolute(eventsDir) && !eventsDir.split(/[\\/]/).includes(".."),
+    nonempty(eventsDir) && path15.isAbsolute(eventsDir) && !eventsDir.split(/[\\/]/).includes(".."),
     "--events-dir must be a normalized absolute directory path"
   );
   requireEvidence(nonempty(requestId), "--events-dir requires --request-id");
-  const dirStat = fs13.lstatSync(eventsDir);
+  const dirStat = fs15.lstatSync(eventsDir);
   requireEvidence(!dirStat.isSymbolicLink() && dirStat.isDirectory(), "--events-dir must be a real directory");
   const candidates = [];
-  const direct = path13.join(eventsDir, "events.jsonl");
-  if (fs13.existsSync(direct)) {
-    const stat = fs13.lstatSync(direct);
+  const direct = path15.join(eventsDir, "events.jsonl");
+  if (fs15.existsSync(direct)) {
+    const stat = fs15.lstatSync(direct);
     requireEvidence(!stat.isSymbolicLink(), "Symlinked events.jsonl in --events-dir is forbidden");
     if (stat.isFile()) candidates.push(direct);
   }
-  const entries = fs13.readdirSync(eventsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  const entries = fs15.readdirSync(eventsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
   requireEvidence(entries.length <= 2e3, "--events-dir exceeds bounded session scan limit");
   for (const entry of entries) {
     if (entry.name === "events.jsonl") continue;
-    const childPath = path13.join(eventsDir, entry.name);
-    const childStat = fs13.lstatSync(childPath);
+    const childPath = path15.join(eventsDir, entry.name);
+    const childStat = fs15.lstatSync(childPath);
     if (childStat.isSymbolicLink()) continue;
     if (!childStat.isDirectory()) continue;
-    const nested = path13.join(childPath, "events.jsonl");
+    const nested = path15.join(childPath, "events.jsonl");
     try {
-      const nestedStat = fs13.lstatSync(nested);
+      const nestedStat = fs15.lstatSync(nested);
       requireEvidence(!nestedStat.isSymbolicLink(), "Symlinked nested events.jsonl in --events-dir is forbidden");
       if (nestedStat.isFile()) candidates.push(nested);
     } catch (error62) {
@@ -52186,8 +53379,8 @@ function extractReview(events, workerId, parentId, { root = process.cwd() } = {}
       const readPath = toolStart.data?.arguments?.path;
       const message = toolFinish.data?.error?.message ?? toolFinish.data?.result?.message;
       const errorCode = toolFinish.data?.error?.code ?? toolFinish.data?.result?.code;
-      const privateInput = nonempty(readPath) && path13.isAbsolute(readPath) && Array.isArray(input2.private_inputs) && input2.private_inputs.find(
-        (entry) => object2(entry) && isPrivatePolicyReference(entry.reference) && nonempty(entry.read_path) && path13.isAbsolute(entry.read_path) && readPath === path13.join(path13.dirname(path13.dirname(entry.read_path)), path13.basename(entry.read_path))
+      const privateInput = nonempty(readPath) && path15.isAbsolute(readPath) && Array.isArray(input2.private_inputs) && input2.private_inputs.find(
+        (entry) => object2(entry) && isPrivatePolicyReference(entry.reference) && nonempty(entry.read_path) && path15.isAbsolute(entry.read_path) && readPath === path15.join(path15.dirname(path15.dirname(entry.read_path)), path15.basename(entry.read_path))
       );
       const privateCorrection = privateInput && (errorCode === void 0 || ["failure", "ENOENT"].includes(errorCode)) && [
         "File not found",
@@ -52250,23 +53443,23 @@ function outputPath(root, project, output2) {
   requireEvidence(nonempty(project) && /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(project), "Invalid project_name");
   requireEvidence(nonempty(output2), "Missing output path");
   requireEvidence(!output2.split(/[\\/]/).includes(".."), "Output traversal is forbidden");
-  const resolved = path13.resolve(root, output2);
-  const projectRoot = path13.join(root, "agent-output", project);
+  const resolved = path15.resolve(root, output2);
+  const projectRoot = path15.join(root, "agent-output", project);
   requireEvidence(
-    resolved.startsWith(`${projectRoot}${path13.sep}`) && resolved.endsWith(".json"),
+    resolved.startsWith(`${projectRoot}${path15.sep}`) && resolved.endsWith(".json"),
     "Output must be JSON within agent-output/<project_name>/"
   );
-  const relative = path13.relative(root, resolved);
+  const relative = path15.relative(root, resolved);
   let current = root;
-  for (const part of relative.split(path13.sep)) {
-    current = path13.join(current, part);
+  for (const part of relative.split(path15.sep)) {
+    current = path15.join(current, part);
     try {
-      requireEvidence(!fs13.lstatSync(current).isSymbolicLink(), "Output symlink escape is forbidden");
+      requireEvidence(!fs15.lstatSync(current).isSymbolicLink(), "Output symlink escape is forbidden");
     } catch (error62) {
       if (error62.code !== "ENOENT") throw error62;
     }
   }
-  requireEvidence(fs13.statSync(path13.dirname(resolved)).isDirectory(), "Output directory must already exist");
+  requireEvidence(fs15.statSync(path15.dirname(resolved)).isDirectory(), "Output directory must already exist");
   return resolved;
 }
 function preflightReviewRequest(input2, root = process.cwd()) {
@@ -52300,12 +53493,12 @@ function preflightReviewRequest(input2, root = process.cwd()) {
     !isPrivatePolicyReference(input2.artifact_path),
     "Private policy evidence must be supporting input; the review primary remains the public summary"
   );
-  const artifact = path13.resolve(root, input2.artifact_path);
+  const artifact = path15.resolve(root, input2.artifact_path);
   requireEvidence(
-    artifact.startsWith(`${path13.resolve(root)}${path13.sep}`) && !input2.artifact_path.split(/[\\/]/).includes("..") && target !== artifact && !target.startsWith(`${artifact}${path13.sep}`),
+    artifact.startsWith(`${path15.resolve(root)}${path15.sep}`) && !input2.artifact_path.split(/[\\/]/).includes("..") && target !== artifact && !target.startsWith(`${artifact}${path15.sep}`),
     "Review artifact must remain in the workspace and output cannot be a reviewed input"
   );
-  requireEvidence(!fs13.existsSync(target) || input2.overwrite === true, "Output exists without explicit overwrite:true");
+  requireEvidence(!fs15.existsSync(target) || input2.overwrite === true, "Output exists without explicit overwrite:true");
   const expectedCache = cacheInputs(input2.artifact_path, root, input2.cache_inputs.reviewer);
   const cacheCompat = reviewCompatibility(input2.cache_inputs, expectedCache, root);
   requireEvidence(
@@ -52325,11 +53518,11 @@ function preflightReviewRequest(input2, root = process.cwd()) {
         "Invalid supporting input record"
       );
       const privateInput = isPrivatePolicyReference(support.path);
-      const resolved = privateInput ? resolvePrivatePolicyReference(root, support.path, input2.project_name) : path13.resolve(root, support.path);
+      const resolved = privateInput ? resolvePrivatePolicyReference(root, support.path, input2.project_name) : path15.resolve(root, support.path);
       const mutableProblem = mutableInputProblem(support.path);
       requireEvidence(!mutableProblem, mutableProblem);
       requireEvidence(
-        (privateInput || resolved.startsWith(`${path13.resolve(root)}${path13.sep}`)) && !support.path.split(/[\\/]/).includes("..") && !seen.has(resolved) && resolved !== target,
+        (privateInput || resolved.startsWith(`${path15.resolve(root)}${path15.sep}`)) && !support.path.split(/[\\/]/).includes("..") && !seen.has(resolved) && resolved !== target,
         "Supporting input must be unique, immutable and within the workspace"
       );
       seen.add(resolved);
@@ -52445,7 +53638,7 @@ function recordReview({
     eventsPath = resolveEventsFromDir(eventsDir, requestId, { allowTrailingPartial: true });
   }
   requireEvidence(nonempty(eventsPath), "Explicit --events is required; newest-session discovery is not supported");
-  root = fs13.realpathSync(root);
+  root = fs15.realpathSync(root);
   const events = parseEvents2(eventsPath, { allowTrailingPartial: nonempty(eventsDir) });
   if (requestId !== void 0) {
     requireEvidence(nonempty(requestId), "Request ID must be nonempty");
@@ -52481,30 +53674,30 @@ function recordReview({
     outputPath(root, input2.project_name, input2.output_path) === target,
     "--output must equal dispatched output_path"
   );
-  const artifact = path13.resolve(root, input2.artifact_path);
+  const artifact = path15.resolve(root, input2.artifact_path);
   requireEvidence(
-    target !== artifact && !target.startsWith(`${artifact}${path13.sep}`),
+    target !== artifact && !target.startsWith(`${artifact}${path15.sep}`),
     "Output cannot be a reviewed input"
   );
-  const before = fs13.existsSync(target) ? fs13.readFileSync(target) : null;
+  const before = fs15.existsSync(target) ? fs15.readFileSync(target) : null;
   requireEvidence(before === null || input2.overwrite === true, "Output exists without explicit overwrite:true");
   doc.review_execution = execution;
   checkReview(input2, doc, root);
-  const scratch = path13.join(path13.dirname(target), `.${path13.basename(target)}.${randomUUID3()}.scratch`);
+  const scratch = path15.join(path15.dirname(target), `.${path15.basename(target)}.${randomUUID3()}.scratch`);
   try {
-    fs13.writeFileSync(scratch, `${JSON.stringify(doc, null, 2)}
+    fs15.writeFileSync(scratch, `${JSON.stringify(doc, null, 2)}
 `, { flag: "wx" });
-    checkReview(input2, JSON.parse(fs13.readFileSync(scratch, "utf8")), root);
+    checkReview(input2, JSON.parse(fs15.readFileSync(scratch, "utf8")), root);
     outputPath(root, input2.project_name, output2);
-    const current = fs13.existsSync(target) ? fs13.readFileSync(target) : null;
+    const current = fs15.existsSync(target) ? fs15.readFileSync(target) : null;
     requireEvidence(isDeepStrictEqual2(current, before), "Output changed while recording review");
-    if (input2.overwrite) fs13.renameSync(scratch, target);
+    if (input2.overwrite) fs15.renameSync(scratch, target);
     else {
-      fs13.linkSync(scratch, target);
-      fs13.unlinkSync(scratch);
+      fs15.linkSync(scratch, target);
+      fs15.unlinkSync(scratch);
     }
   } finally {
-    if (fs13.existsSync(scratch)) fs13.unlinkSync(scratch);
+    if (fs15.existsSync(scratch)) fs15.unlinkSync(scratch);
   }
   return { output: target, review_execution: execution };
 }
@@ -52513,8 +53706,8 @@ if (false) {
 }
 
 // tools/scripts/apex-onboard.mjs
-import fs14 from "node:fs";
-import path14 from "node:path";
+import fs16 from "node:fs";
+import path16 from "node:path";
 var REGION_RE = /^[a-z0-9]{2,32}$/;
 var PREFIX_RE = /^[a-z0-9-]{0,16}$/;
 function validateRepoDefaults(doc) {
@@ -52564,12 +53757,12 @@ function validateRepoDefaults(doc) {
   return errors;
 }
 function loadRepoDefaults(workspaceRoot) {
-  const filePath = path14.join(path14.resolve(workspaceRoot), ".apex", "defaults.json");
-  if (!fs14.existsSync(filePath)) {
+  const filePath = path16.join(path16.resolve(workspaceRoot), ".apex", "defaults.json");
+  if (!fs16.existsSync(filePath)) {
     return { found: false, path: ".apex/defaults.json", defaults: null, errors: [] };
   }
   try {
-    const parsed = JSON.parse(fs14.readFileSync(filePath, "utf8"));
+    const parsed = JSON.parse(fs16.readFileSync(filePath, "utf8"));
     const errors = validateRepoDefaults(parsed);
     return {
       found: true,
@@ -53261,8 +54454,8 @@ if (false) {
 }
 
 // tools/scripts/validate-challenge-findings-decisions.mjs
-import fs16 from "node:fs";
-import path16 from "node:path";
+import fs18 from "node:fs";
+import path18 from "node:path";
 import { fileURLToPath as fileURLToPath7 } from "node:url";
 
 // tools/scripts/_lib/ajv-validator.mjs
@@ -53285,59 +54478,59 @@ function loadValidator(schemaOrPath) {
 }
 
 // tools/scripts/_lib/schema-loader.mjs
-import fs15 from "node:fs";
-import path15 from "node:path";
+import fs17 from "node:fs";
+import path17 from "node:path";
 import { fileURLToPath as fileURLToPath6 } from "node:url";
-var HERE = path15.dirname(fileURLToPath6(import.meta.url));
+var HERE = path17.dirname(fileURLToPath6(import.meta.url));
 var DEFAULT_SCHEMAS_DIRS = [
-  path15.resolve(HERE, "../schemas"),
-  path15.resolve(HERE, "../../schemas")
+  path17.resolve(HERE, "../schemas"),
+  path17.resolve(HERE, "../../schemas")
 ];
 function resolveSchemaPath(schemaFileName, options = {}) {
-  if (options.schemaPath) return path15.resolve(options.schemaPath);
-  if (options.schemaDir) return path15.resolve(options.schemaDir, schemaFileName);
+  if (options.schemaPath) return path17.resolve(options.schemaPath);
+  if (options.schemaDir) return path17.resolve(options.schemaDir, schemaFileName);
   const pluginRoot = (process.env.APEX_PLUGIN_ROOT || process.env.PLUGIN_ROOT || "").trim();
   if (pluginRoot) {
     for (const relDir of ["server/schemas", "tools/schemas"]) {
-      const candidate = path15.resolve(pluginRoot, relDir, schemaFileName);
-      if (fs15.existsSync(candidate)) return candidate;
+      const candidate = path17.resolve(pluginRoot, relDir, schemaFileName);
+      if (fs17.existsSync(candidate)) return candidate;
     }
   }
   for (const dir of DEFAULT_SCHEMAS_DIRS) {
-    const candidate = path15.resolve(dir, schemaFileName);
-    if (fs15.existsSync(candidate)) return candidate;
+    const candidate = path17.resolve(dir, schemaFileName);
+    if (fs17.existsSync(candidate)) return candidate;
   }
-  return path15.resolve(DEFAULT_SCHEMAS_DIRS[1], schemaFileName);
+  return path17.resolve(DEFAULT_SCHEMAS_DIRS[1], schemaFileName);
 }
 function loadSchema(schemaFileName, options = {}) {
   if (options.schema && typeof options.schema === "object") {
     return options.schema;
   }
   const fullPath = resolveSchemaPath(schemaFileName, options);
-  return JSON.parse(fs15.readFileSync(fullPath, "utf8"));
+  return JSON.parse(fs17.readFileSync(fullPath, "utf8"));
 }
 
 // tools/scripts/validate-challenge-findings-decisions.mjs
-var HERE2 = path16.dirname(fileURLToPath7(import.meta.url));
-var ROOT3 = path16.resolve(HERE2, "../..");
+var HERE2 = path18.dirname(fileURLToPath7(import.meta.url));
+var ROOT3 = path18.resolve(HERE2, "../..");
 function loadValidator2(options = {}) {
   return loadValidator(loadSchema("challenge-findings-decisions.schema.json", options));
 }
 function validateFile(validate2, file2, { root = ROOT3, quiet = false } = {}) {
   let data;
   try {
-    data = JSON.parse(fs16.readFileSync(file2, "utf8"));
+    data = JSON.parse(fs18.readFileSync(file2, "utf8"));
   } catch (err) {
-    if (!quiet) console.error(`\u274C ${path16.relative(root, file2)}: cannot read or parse JSON \u2014 ${err.message}`);
+    if (!quiet) console.error(`\u274C ${path18.relative(root, file2)}: cannot read or parse JSON \u2014 ${err.message}`);
     return false;
   }
   const ok = validate2(data);
   if (ok) {
-    if (!quiet) console.log(`\u2705 ${path16.relative(root, file2)}: valid`);
+    if (!quiet) console.log(`\u2705 ${path18.relative(root, file2)}: valid`);
     return true;
   }
   if (!quiet) {
-    console.error(`\u274C ${path16.relative(root, file2)}: schema violation`);
+    console.error(`\u274C ${path18.relative(root, file2)}: schema violation`);
     for (const err of validate2.errors ?? []) {
       console.error(`   - ${err.instancePath || "/"}: ${err.message}`);
     }
@@ -53347,12 +54540,12 @@ function validateFile(validate2, file2, { root = ROOT3, quiet = false } = {}) {
 function* walkDecisionsFiles(dir) {
   let entries;
   try {
-    entries = fs16.readdirSync(dir, { withFileTypes: true });
+    entries = fs18.readdirSync(dir, { withFileTypes: true });
   } catch {
     return;
   }
   for (const entry of entries) {
-    const full = path16.join(dir, entry.name);
+    const full = path18.join(dir, entry.name);
     if (entry.isDirectory()) {
       yield* walkDecisionsFiles(full);
     } else if (entry.isFile() && entry.name.startsWith("challenge-findings-") && entry.name.endsWith("-decisions.json")) {
@@ -53361,14 +54554,14 @@ function* walkDecisionsFiles(dir) {
   }
 }
 function validateDecisionSidecars({ files = [], all = false, root = ROOT3, schema = null, quiet = false } = {}) {
-  const workspaceRoot = path16.resolve(root);
+  const workspaceRoot = path18.resolve(root);
   const validate2 = loadValidator2({ schema });
   const targets = [];
   if (all) {
-    const base = path16.join(workspaceRoot, "agent-output");
+    const base = path18.join(workspaceRoot, "agent-output");
     for (const f of walkDecisionsFiles(base)) targets.push(f);
   } else {
-    for (const f of files) targets.push(path16.resolve(workspaceRoot, f));
+    for (const f of files) targets.push(path18.resolve(workspaceRoot, f));
   }
   const results = targets.map((file2) => ({
     file: file2,
@@ -53386,7 +54579,7 @@ function main2(argv = process.argv.slice(2)) {
   let all = false;
   const files = [];
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--root") root = path16.resolve(argv[++i]);
+    if (argv[i] === "--root") root = path18.resolve(argv[++i]);
     else if (argv[i] === "--all") all = true;
     else files.push(argv[i]);
   }
@@ -53403,8 +54596,8 @@ if (invokedAsScript) {
 }
 
 // tools/scripts/validate-iac-contract-consistency.mjs
-import fs17 from "node:fs";
-import path17 from "node:path";
+import fs19 from "node:fs";
+import path19 from "node:path";
 import { fileURLToPath as fileURLToPath8 } from "node:url";
 import { globSync as globSync2 } from "node:fs";
 
@@ -53420,7 +54613,7 @@ function createAvmTerraformReferenceRegex(flags = "gi") {
 }
 
 // tools/scripts/validate-iac-contract-consistency.mjs
-var ROOT4 = path17.resolve(path17.dirname(fileURLToPath8(import.meta.url)), "../..");
+var ROOT4 = path19.resolve(path19.dirname(fileURLToPath8(import.meta.url)), "../..");
 var AVM_BICEP_RE = createAvmBicepReferenceRegex("g");
 var AVM_TF_RE = createAvmTerraformReferenceRegex("g");
 var HEADING_RE = /^##+\s+([A-Z][a-zA-Z0-9.]+\/[a-zA-Z0-9.]+)\s*:\s*([a-z][a-z0-9-]+)\s*$/gm;
@@ -53450,12 +54643,12 @@ function defaultGlobs() {
   return ["agent-output/*/04-iac-contract.json", "agent-output/*/contracts/04-iac-contract.json"];
 }
 function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = [] } = {}) {
-  const workspaceRoot = path17.resolve(root);
+  const workspaceRoot = path19.resolve(root);
   const r2 = new Reporter("IaC Contract \u2194 Plan Consistency Validator");
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync2(pat, { cwd: workspaceRoot }).map((m) => path17.resolve(workspaceRoot, m));
+    const matched = globSync2(pat, { cwd: workspaceRoot }).map((m) => path19.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -53463,7 +54656,7 @@ function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = []
   }
   files = [...new Set(files)];
   for (const contractPath of files) {
-    const contractRel = path17.relative(workspaceRoot, contractPath);
+    const contractRel = path19.relative(workspaceRoot, contractPath);
     r2.tick();
     let contract;
     try {
@@ -53473,11 +54666,11 @@ function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = []
       continue;
     }
     const errorsBefore = r2.errors;
-    let planPath = path17.resolve(path17.dirname(contractPath), contract.plan_ref?.path ?? "");
-    if (!fs17.existsSync(planPath) && contract.plan_ref?.path) {
+    let planPath = path19.resolve(path19.dirname(contractPath), contract.plan_ref?.path ?? "");
+    if (!fs19.existsSync(planPath) && contract.plan_ref?.path) {
       planPath = resolveProjectFile(projectDirFromPath(contractPath), contract.plan_ref.path);
     }
-    if (!contract.plan_ref?.path || !fs17.existsSync(planPath)) {
+    if (!contract.plan_ref?.path || !fs19.existsSync(planPath)) {
       r2.error(contractRel, `plan_ref.path missing or not on disk: ${contract.plan_ref?.path}`);
       continue;
     }
@@ -53490,7 +54683,7 @@ function validateIacContractConsistency({ root = ROOT4, patterns: patterns2 = []
       );
       continue;
     }
-    const planText = fs17.readFileSync(planPath, "utf-8");
+    const planText = fs19.readFileSync(planPath, "utf-8");
     const refs = extractPlanReferences(planText);
     const contractLogical = new Set((contract.resources ?? []).map((res) => res.logical_name));
     if (refs.headings.length > 0) {
@@ -53557,11 +54750,11 @@ if (false) {
 }
 
 // tools/scripts/validate-iac-contract.mjs
-import fs18 from "node:fs";
-import path18 from "node:path";
+import fs20 from "node:fs";
+import path20 from "node:path";
 import { fileURLToPath as fileURLToPath9 } from "node:url";
 import { globSync as globSync3 } from "node:fs";
-var ROOT5 = path18.resolve(path18.dirname(fileURLToPath9(import.meta.url)), "../..");
+var ROOT5 = path20.resolve(path20.dirname(fileURLToPath9(import.meta.url)), "../..");
 var STAGES = ["deploy", "post-deploy", "go-live"];
 function checkUniqueLogicalNames(data, fileRel, r2) {
   const seen = /* @__PURE__ */ new Set();
@@ -53745,14 +54938,14 @@ function checkNsgRuleUniqueness(data, fileRel, r2, root = ROOT5) {
     const rules = res.inputs?.securityRules ?? res.properties?.securityRules ?? res.parameters?.securityRules;
     validateSecurityRuleNames(rules, `resources["${res.logical_name}"]`, fileRel, r2);
   }
-  const contractDir = projectDirFromPath(path18.join(root, fileRel));
+  const contractDir = projectDirFromPath(path20.join(root, fileRel));
   for (const candidateRel of [
     "04-resource-specifications.json",
     "_meta/04-resource-specifications.json",
     "_meta/scratch/04-resource-specifications.json"
   ]) {
-    const specPath = path18.join(contractDir, candidateRel);
-    if (!fs18.existsSync(specPath)) continue;
+    const specPath = path20.join(contractDir, candidateRel);
+    if (!fs20.existsSync(specPath)) continue;
     try {
       const spec = readJson(specPath);
       for (const res of spec.resources ?? []) {
@@ -53764,10 +54957,10 @@ function checkNsgRuleUniqueness(data, fileRel, r2, root = ROOT5) {
   }
   const planRef = data.plan_ref?.path;
   if (planRef) {
-    let planPath = path18.resolve(path18.dirname(path18.join(root, fileRel)), planRef);
-    if (!fs18.existsSync(planPath)) planPath = resolveProjectFile(contractDir, planRef);
-    if (fs18.existsSync(planPath)) {
-      const planText = fs18.readFileSync(planPath, "utf8");
+    let planPath = path20.resolve(path20.dirname(path20.join(root, fileRel)), planRef);
+    if (!fs20.existsSync(planPath)) planPath = resolveProjectFile(contractDir, planRef);
+    if (fs20.existsSync(planPath)) {
+      const planText = fs20.readFileSync(planPath, "utf8");
       const regex = /`securityRules`\s*—\s*`array`\s*—\s*`(\[[^\n`]+\])`/g;
       let match;
       let idx = 0;
@@ -53862,14 +55055,14 @@ function detectCycles(graph, fileRel, r2) {
   }
 }
 function checkRefHashes(data, fileRel, r2, root = ROOT5) {
-  const fileDir = path18.dirname(path18.join(root, fileRel));
+  const fileDir = path20.dirname(path20.join(root, fileRel));
   const pdir = projectDirFromPath(fileDir);
   for (const refKey of ["plan_ref", "l1m_ref"]) {
     const ref = data[refKey];
     if (!ref || !ref.sha256) continue;
-    let refPath = path18.resolve(fileDir, ref.path);
-    if (!fs18.existsSync(refPath)) refPath = resolveProjectFile(pdir, ref.path);
-    if (!fs18.existsSync(refPath)) {
+    let refPath = path20.resolve(fileDir, ref.path);
+    if (!fs20.existsSync(refPath)) refPath = resolveProjectFile(pdir, ref.path);
+    if (!fs20.existsSync(refPath)) {
       r2.warn(fileRel, `${refKey}.path not found on disk: ${ref.path} (skipping hash check)`);
       continue;
     }
@@ -53886,7 +55079,7 @@ function defaultGlobs2() {
   return ["agent-output/*/04-iac-contract.json", "agent-output/*/contracts/04-iac-contract.json"];
 }
 function validateIacContracts({ root = ROOT5, patterns: patterns2 = [], readiness = false, stage = "deploy", schema = null } = {}) {
-  const workspaceRoot = path18.resolve(root);
+  const workspaceRoot = path20.resolve(root);
   const r2 = new Reporter("IaC Contract Validator");
   if (!STAGES.includes(stage)) {
     r2.error("--stage", `must be one of ${STAGES.join(", ")}`);
@@ -53896,7 +55089,7 @@ function validateIacContracts({ root = ROOT5, patterns: patterns2 = [], readines
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs2();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync3(pat, { cwd: workspaceRoot }).map((m) => path18.resolve(workspaceRoot, m));
+    const matched = globSync3(pat, { cwd: workspaceRoot }).map((m) => path20.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -53904,7 +55097,7 @@ function validateIacContracts({ root = ROOT5, patterns: patterns2 = [], readines
   }
   files = [...new Set(files)];
   for (const filePath of files) {
-    const fileRel = path18.relative(workspaceRoot, filePath);
+    const fileRel = path20.relative(workspaceRoot, filePath);
     r2.tick();
     let data;
     try {
@@ -53946,12 +55139,12 @@ if (false) {
 }
 
 // tools/scripts/validate-iac-handoff.mjs
-import fs19 from "node:fs";
-import path19 from "node:path";
+import fs21 from "node:fs";
+import path21 from "node:path";
 import crypto4 from "node:crypto";
 import { fileURLToPath as fileURLToPath10 } from "node:url";
 import { globSync as globSync4 } from "node:fs";
-var ROOT6 = path19.resolve(path19.dirname(fileURLToPath10(import.meta.url)), "../..");
+var ROOT6 = path21.resolve(path21.dirname(fileURLToPath10(import.meta.url)), "../..");
 function assertRepositoryPath(candidate, root = ROOT6) {
   try {
     resolveContainedPath(root, candidate, { allowMissing: true });
@@ -53960,7 +55153,7 @@ function assertRepositoryPath(candidate, root = ROOT6) {
   }
 }
 function walkFiles(dir, files) {
-  const entries = fs19.readdirSync(dir, { withFileTypes: true });
+  const entries = fs21.readdirSync(dir, { withFileTypes: true });
   const bicepStems = /* @__PURE__ */ new Set();
   for (const e of entries) {
     if (e.isFile() && e.name.endsWith(".bicep")) {
@@ -53968,7 +55161,7 @@ function walkFiles(dir, files) {
     }
   }
   for (const entry of entries) {
-    const full = path19.join(dir, entry.name);
+    const full = path21.join(dir, entry.name);
     if (entry.isSymbolicLink()) throw new Error(`Symlinks are not valid handoff inputs: ${full}`);
     if (entry.isDirectory()) {
       if (entry.name === ".terraform" || entry.name === "node_modules" || entry.name === ".git") continue;
@@ -53985,8 +55178,8 @@ function walkFiles(dir, files) {
   }
 }
 function computeTreeHash(rootDir) {
-  if (!fs19.existsSync(rootDir)) return null;
-  if (fs19.lstatSync(rootDir).isSymbolicLink() || !fs19.statSync(rootDir).isDirectory()) {
+  if (!fs21.existsSync(rootDir)) return null;
+  if (fs21.lstatSync(rootDir).isSymbolicLink() || !fs21.statSync(rootDir).isDirectory()) {
     throw new Error("Tree root must be a regular directory");
   }
   const files = [];
@@ -53995,7 +55188,7 @@ function computeTreeHash(rootDir) {
   files.sort();
   const h = crypto4.createHash("sha256");
   for (const f of files) {
-    const rel = path19.relative(rootDir, f).split(path19.sep).join("/");
+    const rel = path21.relative(rootDir, f).split(path21.sep).join("/");
     const digest = sha256File(f);
     h.update(`${rel}\0${digest}\0`);
   }
@@ -54006,9 +55199,9 @@ function checkTreeHash(data, fileRel, r2, skip, root = ROOT6) {
     r2.info(fileRel, "(--skip-tree-hash \u2014 recompute skipped)");
     return;
   }
-  const rootDir = path19.resolve(root, data.tree_hash.root);
+  const rootDir = path21.resolve(root, data.tree_hash.root);
   assertRepositoryPath(rootDir, root);
-  if (!fs19.existsSync(rootDir)) {
+  if (!fs21.existsSync(rootDir)) {
     r2.error(fileRel, `tree_hash.root not found on disk: ${data.tree_hash.root}`);
     return;
   }
@@ -54048,11 +55241,11 @@ function checkValidationVerdict(data, fileRel, r2) {
 function checkL1mRefHash(data, fileRel, r2, root = ROOT6) {
   const ref = data.governance_attestation?.l1m_ref;
   if (!ref || !ref.sha256) return;
-  const fileDir = path19.dirname(path19.join(root, fileRel));
-  let refPath = path19.resolve(fileDir, ref.path);
-  if (!fs19.existsSync(refPath)) refPath = resolveProjectFile(projectDirFromPath(fileDir), ref.path);
+  const fileDir = path21.dirname(path21.join(root, fileRel));
+  let refPath = path21.resolve(fileDir, ref.path);
+  if (!fs21.existsSync(refPath)) refPath = resolveProjectFile(projectDirFromPath(fileDir), ref.path);
   assertRepositoryPath(refPath, root);
-  if (!fs19.existsSync(refPath)) {
+  if (!fs21.existsSync(refPath)) {
     r2.error(
       fileRel,
       `governance_attestation.l1m_ref.path not found on disk: ${ref.path}. The L1m artifact is required for the governance attestation chain \u2014 re-run Step 4 to regenerate it before Step 5 handoff can be trusted.`
@@ -54070,15 +55263,15 @@ function checkL1mRefHash(data, fileRel, r2, root = ROOT6) {
 function checkEntrypointExists(data, fileRel, r2, root = ROOT6) {
   const ep = data.entrypoint?.path;
   if (!ep) return;
-  const epPath = path19.resolve(root, ep);
+  const epPath = path21.resolve(root, ep);
   assertRepositoryPath(epPath, root);
-  const relative = path19.relative(path19.resolve(root, data.tree_hash.root), epPath);
-  if (relative === ".." || relative.startsWith(`..${path19.sep}`) || path19.isAbsolute(relative)) {
+  const relative = path21.relative(path21.resolve(root, data.tree_hash.root), epPath);
+  if (relative === ".." || relative.startsWith(`..${path21.sep}`) || path21.isAbsolute(relative)) {
     r2.error(fileRel, "entrypoint.path must be inside tree_hash.root");
   }
-  if (!fs19.existsSync(epPath)) {
+  if (!fs21.existsSync(epPath)) {
     r2.error(fileRel, `entrypoint.path not found on disk: ${ep}`);
-  } else if (fs19.lstatSync(epPath).isSymbolicLink() || !(["terraform-root", "terraform-module"].includes(data.entrypoint.kind) ? fs19.statSync(epPath).isDirectory() : fs19.statSync(epPath).isFile())) {
+  } else if (fs21.lstatSync(epPath).isSymbolicLink() || !(["terraform-root", "terraform-module"].includes(data.entrypoint.kind) ? fs21.statSync(epPath).isDirectory() : fs21.statSync(epPath).isFile())) {
     r2.error(fileRel, "entrypoint.path must be a regular Bicep file or Terraform root directory");
   }
 }
@@ -54086,13 +55279,13 @@ function defaultGlobs3() {
   return ["agent-output/*/05-iac-handoff.json", "agent-output/*/contracts/05-iac-handoff.json"];
 }
 function validateIacHandoffs({ root = ROOT6, patterns: patterns2 = [], skipTreeHash = false, schema = null } = {}) {
-  const workspaceRoot = path19.resolve(root);
+  const workspaceRoot = path21.resolve(root);
   const r2 = new Reporter("IaC Handoff Validator");
   const validate2 = loadValidator(loadSchema("iac-handoff.schema.json", { schema }));
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs3();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync4(pat, { cwd: workspaceRoot }).map((m) => path19.resolve(workspaceRoot, m));
+    const matched = globSync4(pat, { cwd: workspaceRoot }).map((m) => path21.resolve(workspaceRoot, m));
     files = files.concat(matched);
   }
   files = [...new Set(files)];
@@ -54101,7 +55294,7 @@ function validateIacHandoffs({ root = ROOT6, patterns: patterns2 = [], skipTreeH
     return { ok: true, files: [], errors: 0, warnings: 0, reporter: r2 };
   }
   for (const filePath of files) {
-    const fileRel = path19.relative(workspaceRoot, filePath);
+    const fileRel = path21.relative(workspaceRoot, filePath);
     r2.tick();
     let data;
     try {
@@ -54137,11 +55330,11 @@ if (false) {
 }
 
 // tools/scripts/validate-policy-property-map.mjs
-import fs20 from "node:fs";
-import path20 from "node:path";
+import fs22 from "node:fs";
+import path22 from "node:path";
 import { fileURLToPath as fileURLToPath11 } from "node:url";
 import { globSync as globSync5 } from "node:fs";
-var ROOT7 = path20.resolve(path20.dirname(fileURLToPath11(import.meta.url)), "../..");
+var ROOT7 = path22.resolve(path22.dirname(fileURLToPath11(import.meta.url)), "../..");
 function resolveJsonPointer(doc, pointer) {
   if (!pointer || pointer === "/") return doc;
   const parts = pointer.replace(/^#/, "").split("/").slice(1).map((part) => part.replace(/~1/g, "/").replace(/~0/g, "~"));
@@ -54191,11 +55384,11 @@ function checkUniquePolicyIds(data, fileRel, r2) {
   }
 }
 function checkDenyCoverage(data, fileRel, r2, root = ROOT7) {
-  const fileDir = path20.dirname(path20.join(root, fileRel));
+  const fileDir = path22.dirname(path22.join(root, fileRel));
   const pdir = projectDirFromPath(fileDir);
-  let sibling = path20.join(fileDir, "04-governance-constraints.json");
-  if (!fs20.existsSync(sibling)) sibling = resolveContractPath(pdir, "04-governance-constraints.json");
-  if (!fs20.existsSync(sibling)) {
+  let sibling = path22.join(fileDir, "04-governance-constraints.json");
+  if (!fs22.existsSync(sibling)) sibling = resolveContractPath(pdir, "04-governance-constraints.json");
+  if (!fs22.existsSync(sibling)) {
     r2.info(fileRel, "(no sibling 04-governance-constraints.json \u2014 skipping Deny coverage check)");
     return;
   }
@@ -54268,7 +55461,7 @@ function checkPolicyStatus(data, fileRel, r2) {
 function checkConstraintsRefHash(data, fileRel, r2, root = ROOT7) {
   const ref = data.constraints_ref;
   if (!ref || !ref.sha256) return;
-  const fileDir = path20.dirname(path20.join(root, fileRel));
+  const fileDir = path22.dirname(path22.join(root, fileRel));
   const pdir = projectDirFromPath(fileDir);
   let refPath = null;
   if (isPrivatePolicyReference(ref.path)) {
@@ -54278,11 +55471,11 @@ function checkConstraintsRefHash(data, fileRel, r2, root = ROOT7) {
       refPath = null;
     }
   } else {
-    refPath = path20.resolve(fileDir, ref.path);
-    if (!fs20.existsSync(refPath)) refPath = resolveProjectFile(pdir, ref.path);
-    if (!fs20.existsSync(refPath)) refPath = resolveContractPath(pdir, path20.basename(ref.path));
+    refPath = path22.resolve(fileDir, ref.path);
+    if (!fs22.existsSync(refPath)) refPath = resolveProjectFile(pdir, ref.path);
+    if (!fs22.existsSync(refPath)) refPath = resolveContractPath(pdir, path22.basename(ref.path));
   }
-  if (!refPath || !fs20.existsSync(refPath)) {
+  if (!refPath || !fs22.existsSync(refPath)) {
     r2.error(
       fileRel,
       `constraints_ref.path not found on disk: ${ref.path}. Re-run Step 3.5 governance discovery to regenerate 04-governance-constraints.json before proceeding.`
@@ -54301,13 +55494,13 @@ function defaultGlobs4() {
   return ["agent-output/*/04-policy-property-map.json", "agent-output/*/contracts/04-policy-property-map.json"];
 }
 function validatePolicyPropertyMaps({ root = ROOT7, patterns: patterns2 = [], schema = null } = {}) {
-  const workspaceRoot = path20.resolve(root);
+  const workspaceRoot = path22.resolve(root);
   const r2 = new Reporter("Policy Property Map Validator (L1m)");
   const validate2 = loadValidator(loadSchema("policy-property-map.schema.json", { schema }));
   const effectivePatterns = patterns2.length > 0 ? patterns2 : defaultGlobs4();
   let files = [];
   for (const pat of effectivePatterns) {
-    const matched = globSync5(pat, { cwd: workspaceRoot }).map((m) => path20.resolve(workspaceRoot, m));
+    const matched = globSync5(pat, { cwd: workspaceRoot }).map((m) => path22.resolve(workspaceRoot, m));
     if (patterns2.length > 0 && matched.length === 0) {
       r2.error(pat, "Explicit target matched no files; use an artifact path");
     }
@@ -54315,7 +55508,7 @@ function validatePolicyPropertyMaps({ root = ROOT7, patterns: patterns2 = [], sc
   }
   files = [...new Set(files)];
   for (const filePath of files) {
-    const fileRel = path20.relative(workspaceRoot, filePath);
+    const fileRel = path22.relative(workspaceRoot, filePath);
     r2.tick();
     let data;
     try {
@@ -54347,19 +55540,19 @@ if (false) {
 }
 
 // tools/scripts/validate-sku-manifest.mjs
-import fs22 from "node:fs";
-import path22 from "node:path";
+import fs24 from "node:fs";
+import path24 from "node:path";
 import { fileURLToPath as fileURLToPath12 } from "node:url";
 
 // tools/scripts/_lib/artifact-index.mjs
-import fs21 from "node:fs";
-import path21 from "node:path";
+import fs23 from "node:fs";
+import path23 from "node:path";
 var AGENT_OUTPUT_DIR = "agent-output";
 var artifactFiles;
 function walk(dir, output2) {
-  if (!fs21.existsSync(dir)) return;
-  for (const entry of fs21.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path21.join(dir, entry.name);
+  if (!fs23.existsSync(dir)) return;
+  for (const entry of fs23.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path23.join(dir, entry.name);
     if (entry.isDirectory()) walk(fullPath, output2);
     else output2.push(fullPath);
   }
@@ -54377,19 +55570,19 @@ function findArtifactFiles(predicate) {
 }
 
 // tools/scripts/validate-sku-manifest.mjs
-var HERE3 = path22.dirname(fileURLToPath12(import.meta.url));
-var ROOT8 = path22.resolve(process.env.APEX_ROOT || process.cwd());
+var HERE3 = path24.dirname(fileURLToPath12(import.meta.url));
+var ROOT8 = path24.resolve(process.env.APEX_ROOT || process.cwd());
 function resolveVnetPlanningRef(root = ROOT8) {
   return [
-    process.env.APEX_PLUGIN_ROOT && path22.join(process.env.APEX_PLUGIN_ROOT, "skills/apex-azure-defaults/references/vnet-planning.md"),
-    process.env.APEX_PLUGIN_ROOT && path22.join(process.env.APEX_PLUGIN_ROOT, "plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
-    process.env.PLUGIN_ROOT && path22.join(process.env.PLUGIN_ROOT, "skills/apex-azure-defaults/references/vnet-planning.md"),
-    process.env.PLUGIN_ROOT && path22.join(process.env.PLUGIN_ROOT, "plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
-    path22.resolve(HERE3, "../../skills/apex-azure-defaults/references/vnet-planning.md"),
-    path22.resolve(HERE3, "../../plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
-    path22.resolve(HERE3, "../../../../plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
-    path22.join(root, ".github/skills/apex-azure-defaults/references/vnet-planning.md")
-  ].find((p) => p && fs22.existsSync(p)) || path22.resolve(HERE3, "../../skills/apex-azure-defaults/references/vnet-planning.md");
+    process.env.APEX_PLUGIN_ROOT && path24.join(process.env.APEX_PLUGIN_ROOT, "skills/apex-azure-defaults/references/vnet-planning.md"),
+    process.env.APEX_PLUGIN_ROOT && path24.join(process.env.APEX_PLUGIN_ROOT, "plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    process.env.PLUGIN_ROOT && path24.join(process.env.PLUGIN_ROOT, "skills/apex-azure-defaults/references/vnet-planning.md"),
+    process.env.PLUGIN_ROOT && path24.join(process.env.PLUGIN_ROOT, "plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    path24.resolve(HERE3, "../../skills/apex-azure-defaults/references/vnet-planning.md"),
+    path24.resolve(HERE3, "../../plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    path24.resolve(HERE3, "../../../../plugins/apex/skills/apex-azure-defaults/references/vnet-planning.md"),
+    path24.join(root, ".github/skills/apex-azure-defaults/references/vnet-planning.md")
+  ].find((p) => p && fs24.existsSync(p)) || path24.resolve(HERE3, "../../skills/apex-azure-defaults/references/vnet-planning.md");
 }
 var PRICING_TTL_DAYS = Number(process.env.APEX_SKU_PRICING_TTL_DAYS ?? 30);
 var MANIFEST_TTL_DAYS = Number(process.env.APEX_SKU_MANIFEST_TTL_DAYS ?? 90);
@@ -54589,18 +55782,18 @@ function checkFreshness(data, fileRel, r2, now = /* @__PURE__ */ new Date()) {
 }
 function checkMdSync(filePath, data, fileRel, r2, root = ROOT8) {
   let mdPath = filePath.replace(/\.json$/, ".md");
-  if (!fs22.existsSync(mdPath)) {
-    const rootMd = path22.join(projectDirFromPath(filePath), "sku-manifest.md");
-    if (fs22.existsSync(rootMd)) mdPath = rootMd;
+  if (!fs24.existsSync(mdPath)) {
+    const rootMd = path24.join(projectDirFromPath(filePath), "sku-manifest.md");
+    if (fs24.existsSync(rootMd)) mdPath = rootMd;
   }
-  const mdRel = path22.relative(root, mdPath);
-  if (!fs22.existsSync(mdPath)) {
+  const mdRel = path24.relative(root, mdPath);
+  if (!fs24.existsSync(mdPath)) {
     r2.error(fileRel, `Companion MD missing: ${mdRel} \u2014 run 'node tools/scripts/render-sku-manifest-md.mjs <project>'`);
     return;
   }
   let md;
   try {
-    md = fs22.readFileSync(mdPath, "utf-8");
+    md = fs24.readFileSync(mdPath, "utf-8");
   } catch (err) {
     r2.error(mdRel, `Failed to read MD companion: ${err.message}`);
     return;
@@ -54620,12 +55813,12 @@ function checkMdSync(filePath, data, fileRel, r2, root = ROOT8) {
 }
 function loadVnetAttachedWhitelist(root = ROOT8) {
   const vnetPlanningRef = resolveVnetPlanningRef(root);
-  if (!fs22.existsSync(vnetPlanningRef)) {
+  if (!fs24.existsSync(vnetPlanningRef)) {
     throw new Error(
-      `vnet-planning.md not found at ${path22.relative(root, vnetPlanningRef)} \u2014 required for vnet-attached service whitelist`
+      `vnet-planning.md not found at ${path24.relative(root, vnetPlanningRef)} \u2014 required for vnet-attached service whitelist`
     );
   }
-  const text = fs22.readFileSync(vnetPlanningRef, "utf-8");
+  const text = fs24.readFileSync(vnetPlanningRef, "utf-8");
   const heading = "## vnet-attached service whitelist";
   const idx = text.indexOf(heading);
   if (idx < 0) {
@@ -54648,9 +55841,9 @@ function loadVnetAttachedWhitelist(root = ROOT8) {
 }
 function readVnetMode(manifestPath) {
   const statePath = resolveSessionStatePath(manifestPath);
-  if (!fs22.existsSync(statePath)) return void 0;
+  if (!fs24.existsSync(statePath)) return void 0;
   try {
-    const state = JSON.parse(fs22.readFileSync(statePath, "utf-8"));
+    const state = JSON.parse(fs24.readFileSync(statePath, "utf-8"));
     return state?.decisions?.vnet_mode;
   } catch {
     return void 0;
@@ -54676,7 +55869,7 @@ function checkVnetTrigger(filePath, data, fileRel, r2, vnetWhitelist) {
   }
 }
 function validateFile2(filePath, validate2, r2, vnetWhitelist, root = ROOT8) {
-  const rel = path22.relative(root, filePath).replaceAll("\\", "/");
+  const rel = path24.relative(root, filePath).replaceAll("\\", "/");
   let data;
   try {
     data = readJson(filePath);
@@ -54708,19 +55901,19 @@ function validateFile2(filePath, validate2, r2, vnetWhitelist, root = ROOT8) {
 }
 function findManifests(root = ROOT8) {
   return findArtifactFiles((file2) => /^agent-output\/[^/]+\/(?:contracts\/)?sku-manifest\.json$/.test(file2), root).map(
-    (file2) => path22.join(root, file2)
+    (file2) => path24.join(root, file2)
   );
 }
 function resolveTarget(arg, root = ROOT8) {
-  const abs = path22.resolve(root, arg);
-  if (fs22.existsSync(abs)) {
-    const stat = fs22.statSync(abs);
+  const abs = path24.resolve(root, arg);
+  if (fs24.existsSync(abs)) {
+    const stat = fs24.statSync(abs);
     if (stat.isDirectory()) return resolveContractPath(abs, "sku-manifest.json");
     return abs;
   }
-  if (!arg.includes(path22.sep) && !arg.includes("/") && !arg.endsWith(".json")) {
-    const projectGuess = resolveContractPath(path22.join(root, "agent-output", arg), "sku-manifest.json");
-    if (fs22.existsSync(projectGuess)) return projectGuess;
+  if (!arg.includes(path24.sep) && !arg.includes("/") && !arg.endsWith(".json")) {
+    const projectGuess = resolveContractPath(path24.join(root, "agent-output", arg), "sku-manifest.json");
+    if (fs24.existsSync(projectGuess)) return projectGuess;
   }
   return abs;
 }
@@ -54753,14 +55946,14 @@ function createSilentReporter() {
   };
 }
 function validateSkuManifests({ root = ROOT8, project = null, targetPath = null, quiet = true } = {}) {
-  const workspaceRoot = path22.resolve(root);
+  const workspaceRoot = path24.resolve(root);
   const r2 = quiet ? createSilentReporter() : new Reporter("SKU Manifest Validator");
   const validate2 = loadValidator(loadSchema("sku-manifest.schema.json"));
   let vnetWhitelist;
   try {
     vnetWhitelist = loadVnetAttachedWhitelist(workspaceRoot);
   } catch (err) {
-    r2.error(path22.relative(workspaceRoot, resolveVnetPlanningRef(workspaceRoot)), err.message);
+    r2.error(path24.relative(workspaceRoot, resolveVnetPlanningRef(workspaceRoot)), err.message);
     return {
       ok: false,
       files: [],
@@ -54779,15 +55972,15 @@ function validateSkuManifests({ root = ROOT8, project = null, targetPath = null,
     targets = findManifests(workspaceRoot);
   }
   for (const t of targets) {
-    if (!fs22.existsSync(t)) {
-      r2.error(path22.relative(workspaceRoot, t).replaceAll("\\", "/"), "File not found");
+    if (!fs24.existsSync(t)) {
+      r2.error(path24.relative(workspaceRoot, t).replaceAll("\\", "/"), "File not found");
       continue;
     }
     validateFile2(t, validate2, r2, vnetWhitelist, workspaceRoot);
   }
   return {
     ok: r2.errors === 0,
-    files: targets.map((t) => path22.relative(workspaceRoot, t).replaceAll("\\", "/")),
+    files: targets.map((t) => path24.relative(workspaceRoot, t).replaceAll("\\", "/")),
     errors: r2.errorList ?? [],
     warnings: r2.warningList ?? [],
     errorCount: r2.errors,
@@ -54799,8 +55992,8 @@ if (false) {
 }
 
 // tools/scripts/validate-iac-security-baseline.mjs
-import fs23 from "node:fs";
-import path23 from "node:path";
+import fs25 from "node:fs";
+import path25 from "node:path";
 var BICEP_VIOLATIONS = [
   [/minimumTlsVersion\s*:\s*'TLS1_0'/i, "TLS 1.0 is NOT allowed \u2014 MUST be TLS1_2 or higher"],
   [/minimumTlsVersion\s*:\s*'TLS1_1'/i, "TLS 1.1 is NOT allowed \u2014 MUST be TLS1_2 or higher"],
@@ -54918,10 +56111,10 @@ var TERRAFORM_WARNINGS = [
 ];
 function walkFiles2(dir, ext) {
   const results = [];
-  if (!fs23.existsSync(dir)) return results;
-  for (const entry of fs23.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+  if (!fs25.existsSync(dir)) return results;
+  for (const entry of fs25.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (entry.name === ".terraform" || entry.name === "node_modules" || entry.name === ".git") continue;
-    const full = path23.join(dir, entry.name);
+    const full = path25.join(dir, entry.name);
     if (entry.isDirectory()) results.push(...walkFiles2(full, ext));
     else if (entry.isFile() && entry.name.endsWith(ext)) results.push(full);
   }
@@ -54938,14 +56131,14 @@ function isDedicatedWebApp(content, filePath) {
   return /^\s*module\s+"[^"]+"\s*\{/.test(declaration) && /^\s*source\s*=\s*"Azure\/avm-res-web-site\/azurerm"\s*$/m.test(content);
 }
 function validateIacSecurityBaseline({ root = process.cwd(), projectDir = null, publicWebApps = [] } = {}) {
-  const workspaceRoot = path23.resolve(root);
+  const workspaceRoot = path25.resolve(root);
   const violations = [];
   const warnings = [];
   const scannedFiles = [];
   const publicWebFiles = /* @__PURE__ */ new Set();
   for (const file2 of publicWebApps) {
-    const resolved = path23.isAbsolute(file2) ? path23.resolve(file2) : path23.resolve(workspaceRoot, file2);
-    if (!fs23.existsSync(resolved) || !fs23.statSync(resolved).isFile() || !/\.(bicep|tf)$/.test(resolved)) {
+    const resolved = path25.isAbsolute(file2) ? path25.resolve(file2) : path25.resolve(workspaceRoot, file2);
+    if (!fs25.existsSync(resolved) || !fs25.statSync(resolved).isFile() || !/\.(bicep|tf)$/.test(resolved)) {
       violations.push({
         file: String(file2),
         line: null,
@@ -54956,11 +56149,11 @@ function validateIacSecurityBaseline({ root = process.cwd(), projectDir = null, 
     publicWebFiles.add(resolved);
   }
   function scanFile(filePath, rules, warnRules) {
-    const relPath = path23.relative(workspaceRoot, filePath).split(path23.sep).join("/");
+    const relPath = path25.relative(workspaceRoot, filePath).split(path25.sep).join("/");
     scannedFiles.push(relPath);
-    const content = fs23.readFileSync(filePath, "utf-8");
+    const content = fs25.readFileSync(filePath, "utf-8");
     const lines = content.split(/\r?\n/);
-    const resolvedPath = path23.resolve(filePath);
+    const resolvedPath = path25.resolve(filePath);
     const publicWebRequested = publicWebFiles.delete(resolvedPath);
     const publicWebAllowed = publicWebRequested && isDedicatedWebApp(content, filePath);
     if (publicWebRequested && !publicWebAllowed) {
@@ -55000,8 +56193,8 @@ function validateIacSecurityBaseline({ root = process.cwd(), projectDir = null, 
     }
   }
   if (projectDir) {
-    const targetDir = path23.isAbsolute(projectDir) ? path23.resolve(projectDir) : path23.resolve(workspaceRoot, projectDir);
-    if (!fs23.existsSync(targetDir)) {
+    const targetDir = path25.isAbsolute(projectDir) ? path25.resolve(projectDir) : path25.resolve(workspaceRoot, projectDir);
+    if (!fs25.existsSync(targetDir)) {
       violations.push({ file: projectDir, line: null, message: `Target directory not found: ${projectDir}` });
     } else {
       for (const f of walkFiles2(targetDir, ".bicepparam")) scanFile(f, BICEPPARAM_VIOLATIONS, []);
@@ -55009,23 +56202,23 @@ function validateIacSecurityBaseline({ root = process.cwd(), projectDir = null, 
       for (const f of walkFiles2(targetDir, ".tf")) scanFile(f, TERRAFORM_VIOLATIONS, TERRAFORM_WARNINGS);
     }
   } else {
-    const infraDir = path23.join(workspaceRoot, "infra");
-    if (fs23.existsSync(infraDir)) {
-      for (const entry of fs23.readdirSync(infraDir, { withFileTypes: true })) {
+    const infraDir = path25.join(workspaceRoot, "infra");
+    if (fs25.existsSync(infraDir)) {
+      for (const entry of fs25.readdirSync(infraDir, { withFileTypes: true })) {
         if (!entry.isFile()) continue;
-        if (entry.name.endsWith(".bicep")) scanFile(path23.join(infraDir, entry.name), BICEP_VIOLATIONS, BICEP_WARNINGS);
+        if (entry.name.endsWith(".bicep")) scanFile(path25.join(infraDir, entry.name), BICEP_VIOLATIONS, BICEP_WARNINGS);
         else if (entry.name.endsWith(".tf"))
-          scanFile(path23.join(infraDir, entry.name), TERRAFORM_VIOLATIONS, TERRAFORM_WARNINGS);
+          scanFile(path25.join(infraDir, entry.name), TERRAFORM_VIOLATIONS, TERRAFORM_WARNINGS);
       }
     }
-    for (const f of walkFiles2(path23.join(infraDir, "bicep"), ".bicepparam")) scanFile(f, BICEPPARAM_VIOLATIONS, []);
-    for (const f of walkFiles2(path23.join(infraDir, "bicep"), ".bicep")) scanFile(f, BICEP_VIOLATIONS, BICEP_WARNINGS);
-    for (const f of walkFiles2(path23.join(infraDir, "terraform"), ".tf"))
+    for (const f of walkFiles2(path25.join(infraDir, "bicep"), ".bicepparam")) scanFile(f, BICEPPARAM_VIOLATIONS, []);
+    for (const f of walkFiles2(path25.join(infraDir, "bicep"), ".bicep")) scanFile(f, BICEP_VIOLATIONS, BICEP_WARNINGS);
+    for (const f of walkFiles2(path25.join(infraDir, "terraform"), ".tf"))
       scanFile(f, TERRAFORM_VIOLATIONS, TERRAFORM_WARNINGS);
   }
   for (const file2 of publicWebFiles) {
     violations.push({
-      file: path23.relative(workspaceRoot, file2).split(path23.sep).join("/"),
+      file: path25.relative(workspaceRoot, file2).split(path25.sep).join("/"),
       line: null,
       message: "Public web exception file was not scanned in target scope"
     });
@@ -55045,16 +56238,16 @@ if (false) {
 }
 
 // tools/scripts/validate-policy-precheck.mjs
-import fs25 from "node:fs";
-import path25 from "node:path";
+import fs27 from "node:fs";
+import path27 from "node:path";
 import { fileURLToPath as fileURLToPath14 } from "node:url";
 
 // tools/scripts/summarize-deployment-preview.mjs
-import fs24 from "node:fs";
-import path24 from "node:path";
+import fs26 from "node:fs";
+import path26 from "node:path";
 import { fileURLToPath as fileURLToPath13 } from "node:url";
 import { parseArgs as parseArgs2 } from "node:util";
-import { createHash as createHash8 } from "node:crypto";
+import { createHash as createHash9 } from "node:crypto";
 function verifyIgnoredResources(changes, expected, records, tool) {
   if (!Array.isArray(records)) throw new Error("Ignored evidence resources must be an array");
   if (records.length && (tool !== "bicep" || !expected))
@@ -55178,9 +56371,9 @@ function summarizePreview(data, tool = "bicep", expectedIds, ignoredRecords = []
 }
 function readPreviewEvidence(inputPath, tool, expectedPath, ignoredPath) {
   const read = (file2) => {
-    if (!fs24.lstatSync(file2).isFile()) throw new Error("Evidence must be a regular file");
-    const raw = fs24.readFileSync(file2, "utf8");
-    return { value: JSON.parse(raw), sha256: createHash8("sha256").update(raw).digest("hex") };
+    if (!fs26.lstatSync(file2).isFile()) throw new Error("Evidence must be a regular file");
+    const raw = fs26.readFileSync(file2, "utf8");
+    return { value: JSON.parse(raw), sha256: createHash9("sha256").update(raw).digest("hex") };
   };
   const input2 = read(inputPath);
   const expected = expectedPath ? read(expectedPath) : void 0;
@@ -55194,10 +56387,10 @@ function readPreviewEvidence(inputPath, tool, expectedPath, ignoredPath) {
     records = document.resources.map((record2) => {
       if (typeof record2?.evidence?.path !== "string" || !record2.evidence.path || !/^[a-f0-9]{64}$/.test(record2.evidence.sha256))
         throw new Error("Observation path and SHA-256 required");
-      const base = fs24.realpathSync(path24.dirname(path24.resolve(ignoredPath)));
-      const observationPath = path24.resolve(base, record2.evidence.path);
-      const relative = path24.relative(base, fs24.realpathSync(observationPath));
-      if (path24.isAbsolute(record2.evidence.path) || relative === ".." || relative.startsWith(`..${path24.sep}`) || path24.isAbsolute(relative))
+      const base = fs26.realpathSync(path26.dirname(path26.resolve(ignoredPath)));
+      const observationPath = path26.resolve(base, record2.evidence.path);
+      const relative = path26.relative(base, fs26.realpathSync(observationPath));
+      if (path26.isAbsolute(record2.evidence.path) || relative === ".." || relative.startsWith(`..${path26.sep}`) || path26.isAbsolute(relative))
         throw new Error("Observation must remain inside the evidence bundle");
       const observation = read(observationPath);
       if (observation.sha256 !== record2.evidence.sha256) throw new Error("Ignored observation hash mismatch");
@@ -55233,7 +56426,7 @@ function main3(args = process.argv.slice(2)) {
   console.log(JSON.stringify(result, null, 2));
   return result.verdict === "PASS" ? 0 : result.verdict === "REVIEW" ? 2 : 1;
 }
-if (process.argv[1] && path24.resolve(process.argv[1]) === fileURLToPath13(import.meta.url)) {
+if (process.argv[1] && path26.resolve(process.argv[1]) === fileURLToPath13(import.meta.url)) {
   try {
     process.exitCode = main3();
   } catch (error62) {
@@ -55244,8 +56437,8 @@ if (process.argv[1] && path24.resolve(process.argv[1]) === fileURLToPath13(impor
 
 // tools/scripts/validate-policy-precheck.mjs
 var __filename = fileURLToPath14(import.meta.url);
-var __dirname = path25.dirname(__filename);
-var REPO_ROOT2 = path25.resolve(process.env.APEX_ROOT || process.cwd());
+var __dirname = path27.dirname(__filename);
+var REPO_ROOT2 = path27.resolve(process.env.APEX_ROOT || process.cwd());
 function validatePolicyPrechecks({
   root = REPO_ROOT2,
   patterns: patterns2 = [],
@@ -55255,7 +56448,7 @@ function validatePolicyPrechecks({
   ignoredEvidencePath = null,
   tool = "bicep"
 } = {}) {
-  const workspaceRoot = path25.resolve(root);
+  const workspaceRoot = path27.resolve(root);
   const errors = [];
   const warnings = [];
   const passed = [];
@@ -55273,21 +56466,21 @@ function validatePolicyPrechecks({
       return { ok: false, files: [], passed, errors, warnings, errorCount: errors.length, warningCount: warnings.length };
     }
   }
-  const agentOutputDir = path25.join(workspaceRoot, "agent-output");
+  const agentOutputDir = path27.join(workspaceRoot, "agent-output");
   const explicit = Array.isArray(patterns2) && patterns2.length > 0;
-  if (!explicit && !fs25.existsSync(agentOutputDir)) {
+  if (!explicit && !fs27.existsSync(agentOutputDir)) {
     return { ok: true, files: [], passed, errors, warnings, errorCount: 0, warningCount: 0 };
   }
   const precheckFiles = explicit ? [
     ...new Set(
       patterns2.flatMap(
-        (pattern) => fs25.globSync(pattern, { cwd: workspaceRoot }).map((m) => path25.resolve(workspaceRoot, m))
+        (pattern) => fs27.globSync(pattern, { cwd: workspaceRoot }).map((m) => path27.resolve(workspaceRoot, m))
       )
     )
-  ] : fs25.readdirSync(agentOutputDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).flatMap((entry) => [
-    path25.join(agentOutputDir, entry.name, "06-policy-precheck.json"),
-    path25.join(agentOutputDir, entry.name, "contracts", "06-policy-precheck.json")
-  ]).filter((file2) => fs25.existsSync(file2));
+  ] : fs27.readdirSync(agentOutputDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).flatMap((entry) => [
+    path27.join(agentOutputDir, entry.name, "06-policy-precheck.json"),
+    path27.join(agentOutputDir, entry.name, "contracts", "06-policy-precheck.json")
+  ]).filter((file2) => fs27.existsSync(file2));
   if (precheckFiles.length === 0) {
     if (explicit) {
       errors.push({ file: patterns2.join(", "), message: "Explicit target matched no files" });
@@ -55303,10 +56496,10 @@ function validatePolicyPrechecks({
     };
   }
   for (const file2 of precheckFiles) {
-    const relPath = path25.relative(workspaceRoot, file2).split(path25.sep).join("/");
+    const relPath = path27.relative(workspaceRoot, file2).split(path27.sep).join("/");
     let data;
     try {
-      data = JSON.parse(fs25.readFileSync(file2, "utf-8"));
+      data = JSON.parse(fs27.readFileSync(file2, "utf-8"));
     } catch (e) {
       errors.push({ file: relPath, message: `Invalid JSON: ${e.message}` });
       continue;
@@ -55442,7 +56635,7 @@ function validatePolicyPrechecks({
   }
   return {
     ok: errors.length === 0 && (!strict || warnings.length === 0),
-    files: precheckFiles.map((f) => path25.relative(workspaceRoot, f).split(path25.sep).join("/")),
+    files: precheckFiles.map((f) => path27.relative(workspaceRoot, f).split(path27.sep).join("/")),
     passed,
     errors,
     warnings,
@@ -55455,10 +56648,10 @@ if (false) {
 }
 
 // tools/scripts/validate-environment-manifest.mjs
-import path26 from "node:path";
+import path28 from "node:path";
 import crypto5 from "node:crypto";
 import { globSync as globSync6 } from "node:fs";
-var ROOT9 = path26.resolve(process.env.APEX_ROOT || process.cwd());
+var ROOT9 = path28.resolve(process.env.APEX_ROOT || process.cwd());
 var SCHEMA_PATH = resolveSchemaPath("environment-manifest.schema.json");
 function hashPrefix(value) {
   if (!value) return value;
@@ -55490,7 +56683,7 @@ function defaultGlobs5() {
   return ["agent-output/*/04-environment-manifest.json", "agent-output/*/contracts/04-environment-manifest.json"];
 }
 function validateEnvironmentManifests({ root = ROOT9, patterns: patterns2 = [], redact = false, quiet = false } = {}) {
-  const workspaceRoot = path26.resolve(root);
+  const workspaceRoot = path28.resolve(root);
   const validate2 = loadValidator(SCHEMA_PATH);
   const explicit = Array.isArray(patterns2) && patterns2.length > 0;
   const activePatterns = explicit ? patterns2 : defaultGlobs5();
@@ -55498,7 +56691,7 @@ function validateEnvironmentManifests({ root = ROOT9, patterns: patterns2 = [], 
   const results = [];
   let files = [];
   for (const pat of activePatterns) {
-    const matched = globSync6(pat, { cwd: workspaceRoot }).map((m) => path26.resolve(workspaceRoot, m));
+    const matched = globSync6(pat, { cwd: workspaceRoot }).map((m) => path28.resolve(workspaceRoot, m));
     if (explicit && matched.length === 0) {
       errors.push({ file: pat, message: "Explicit target matched no files; use an artifact path" });
     }
@@ -55506,7 +56699,7 @@ function validateEnvironmentManifests({ root = ROOT9, patterns: patterns2 = [], 
   }
   files = [...new Set(files)];
   for (const filePath of files) {
-    const fileRel = path26.relative(workspaceRoot, filePath).split(path26.sep).join("/");
+    const fileRel = path28.relative(workspaceRoot, filePath).split(path28.sep).join("/");
     let data;
     try {
       data = readJson(filePath);
@@ -55543,7 +56736,7 @@ function validateEnvironmentManifests({ root = ROOT9, patterns: patterns2 = [], 
   }
   return {
     ok: errors.length === 0,
-    files: files.map((f) => path26.relative(workspaceRoot, f).split(path26.sep).join("/")),
+    files: files.map((f) => path28.relative(workspaceRoot, f).split(path28.sep).join("/")),
     results,
     errors,
     errorCount: errors.length,
@@ -55555,15 +56748,15 @@ if (false) {
 }
 
 // tools/scripts/validate-plan-avm-pins.mjs
-import fs27 from "node:fs";
-import path28 from "node:path";
+import fs29 from "node:fs";
+import path30 from "node:path";
 
 // tools/scripts/_lib/avm-module-resolver.mjs
-import fs26 from "node:fs";
-import path27 from "node:path";
+import fs28 from "node:fs";
+import path29 from "node:path";
 import { fileURLToPath as fileURLToPath15 } from "node:url";
-var ROOT10 = path27.resolve(path27.dirname(fileURLToPath15(import.meta.url)), "../../..");
-var CACHE_PATH = path27.join(ROOT10, "tools/scripts/_data/avm-module-cache.json");
+var ROOT10 = path29.resolve(path29.dirname(fileURLToPath15(import.meta.url)), "../../..");
+var CACHE_PATH = path29.join(ROOT10, "tools/scripts/_data/avm-module-cache.json");
 var CACHE_MAX_AGE_DAYS = 7;
 var FRESH_CACHE_MAX_AGE_DAYS = 14;
 var MCR_REGISTRY = "https://mcr.microsoft.com";
@@ -55590,16 +56783,16 @@ function pickLatestStable(versions) {
   return stable[stable.length - 1];
 }
 function loadCache() {
-  if (!fs26.existsSync(CACHE_PATH)) return { entries: {} };
+  if (!fs28.existsSync(CACHE_PATH)) return { entries: {} };
   try {
-    return JSON.parse(fs26.readFileSync(CACHE_PATH, "utf-8"));
+    return JSON.parse(fs28.readFileSync(CACHE_PATH, "utf-8"));
   } catch {
     return { entries: {} };
   }
 }
 function saveCache(cache) {
-  fs26.mkdirSync(path27.dirname(CACHE_PATH), { recursive: true });
-  fs26.writeFileSync(CACHE_PATH, `${JSON.stringify(cache, null, 2)}
+  fs28.mkdirSync(path29.dirname(CACHE_PATH), { recursive: true });
+  fs28.writeFileSync(CACHE_PATH, `${JSON.stringify(cache, null, 2)}
 `);
 }
 function ageDays2(isoTimestamp) {
@@ -55801,7 +56994,7 @@ function classifyPin({ pinned, resolved, _maxAgeDays = 90 }) {
 }
 
 // tools/scripts/validate-plan-avm-pins.mjs
-var ROOT11 = path28.resolve(process.env.APEX_ROOT || process.cwd());
+var ROOT11 = path30.resolve(process.env.APEX_ROOT || process.cwd());
 var PLAN_AVM_RE = new RegExp(
   String.raw`(?:avm:\s*|br\/public:)?(?:${AVM_BICEP_PATH_SOURCE}):(${SEMVER_SOURCE})`,
   "gi"
@@ -55833,18 +57026,18 @@ function* extractPins(text) {
   }
 }
 async function validatePlanAvmPins({ root = ROOT11, patterns: patterns2 = [], mode = "freeze", allowNetwork = true } = {}) {
-  const workspaceRoot = path28.resolve(root);
+  const workspaceRoot = path30.resolve(root);
   if (!["local", "ci", "freeze"].includes(mode)) {
     throw new Error(`mode must be local|ci|freeze (got ${mode})`);
   }
-  const plans = Array.isArray(patterns2) && patterns2.length > 0 ? patterns2.map((p) => path28.isAbsolute(p) ? path28.resolve(p) : path28.resolve(workspaceRoot, p)) : (() => {
+  const plans = Array.isArray(patterns2) && patterns2.length > 0 ? patterns2.map((p) => path30.isAbsolute(p) ? path30.resolve(p) : path30.resolve(workspaceRoot, p)) : (() => {
     const out = [];
-    const aoRoot = path28.join(workspaceRoot, "agent-output");
-    if (!fs27.existsSync(aoRoot)) return out;
-    for (const entry of fs27.readdirSync(aoRoot, { withFileTypes: true })) {
+    const aoRoot = path30.join(workspaceRoot, "agent-output");
+    if (!fs29.existsSync(aoRoot)) return out;
+    for (const entry of fs29.readdirSync(aoRoot, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
-      const candidate = path28.join(aoRoot, entry.name, "04-implementation-plan.md");
-      if (fs27.existsSync(candidate)) out.push(candidate);
+      const candidate = path30.join(aoRoot, entry.name, "04-implementation-plan.md");
+      if (fs29.existsSync(candidate)) out.push(candidate);
     }
     return out;
   })();
@@ -55852,12 +57045,12 @@ async function validatePlanAvmPins({ root = ROOT11, patterns: patterns2 = [], mo
   const infos = [];
   const passed = [];
   for (const planPath of plans) {
-    const rel = path28.relative(workspaceRoot, planPath).split(path28.sep).join("/");
-    if (!fs27.existsSync(planPath)) {
+    const rel = path30.relative(workspaceRoot, planPath).split(path30.sep).join("/");
+    if (!fs29.existsSync(planPath)) {
       errors.push({ file: rel, message: `Plan markdown not found at ${planPath}` });
       continue;
     }
-    const text = fs27.readFileSync(planPath, "utf-8");
+    const text = fs29.readFileSync(planPath, "utf-8");
     const pins = [...extractPins(text)];
     if (pins.length === 0) {
       infos.push({ file: rel, message: "No AVM pins found in plan \u2014 skipping." });
@@ -55891,7 +57084,7 @@ async function validatePlanAvmPins({ root = ROOT11, patterns: patterns2 = [], mo
   }
   return {
     ok: errors.length === 0,
-    files: plans.map((p) => path28.relative(workspaceRoot, p).split(path28.sep).join("/")),
+    files: plans.map((p) => path30.relative(workspaceRoot, p).split(path30.sep).join("/")),
     passed,
     infos,
     errors,
@@ -55906,8 +57099,8 @@ if (false) {
 }
 
 // tools/scripts/resolve-deployment-inputs.mjs
-import fs28 from "node:fs";
-import path29 from "node:path";
+import fs30 from "node:fs";
+import path31 from "node:path";
 import { fileURLToPath as fileURLToPath16 } from "node:url";
 import { parseArgs as parseArgs3 } from "node:util";
 var GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -56038,7 +57231,7 @@ function main4(args = process.argv.slice(2)) {
     return 0;
   }
   if (!values.input) throw new Error("--input is required; this command performs no discovery or mutations");
-  const result = resolveDeploymentInputs(JSON.parse(fs28.readFileSync(values.input, "utf8")));
+  const result = resolveDeploymentInputs(JSON.parse(fs30.readFileSync(values.input, "utf8")));
   const { values: resolved, ...report } = result;
   console.log(
     JSON.stringify(
@@ -56049,7 +57242,7 @@ function main4(args = process.argv.slice(2)) {
   );
   return result.status === "RESOLVED" ? 0 : 1;
 }
-if (process.argv[1] && path29.resolve(process.argv[1]) === fileURLToPath16(import.meta.url)) {
+if (process.argv[1] && path31.resolve(process.argv[1]) === fileURLToPath16(import.meta.url)) {
   try {
     process.exitCode = main4();
   } catch (error62) {
@@ -56060,8 +57253,8 @@ if (process.argv[1] && path29.resolve(process.argv[1]) === fileURLToPath16(impor
 
 // tools/mcp-servers/apex-mcp/src/launch-azure-mcp.ts
 import { spawn, spawnSync as spawnSync3 } from "node:child_process";
-import fs29 from "node:fs";
-import path30 from "node:path";
+import fs31 from "node:fs";
+import path32 from "node:path";
 import { fileURLToPath as fileURLToPath17 } from "node:url";
 var PINNED_AZURE_MCP_VERSION = "3.0.0";
 var AZURE_MCP_READ_ONLY_NAMESPACES = [
@@ -56136,12 +57329,12 @@ function resolveAzureMcpLaunch(options = {}) {
   const platform = options.platform ?? process.platform;
   const env = options.env ?? process.env;
   const pluginDataDir = (options.pluginDataDir ?? env.APEX_PLUGIN_DATA ?? env.PLUGIN_DATA ?? "").trim();
-  const checkExists = options.existsSync ?? fs29.existsSync;
+  const checkExists = options.existsSync ?? fs31.existsSync;
   const checkVersion = options.probeVersion ?? ((bin) => probeAzmcpVersion(bin));
   const startArgs = buildServerStartArgs();
   if (pluginDataDir) {
     const binName = platform === "win32" ? "azmcp.exe" : "azmcp";
-    const cachedBin = path30.join(path30.resolve(pluginDataDir), "bin", binName);
+    const cachedBin = path32.join(path32.resolve(pluginDataDir), "bin", binName);
     if (checkExists(cachedBin)) {
       const version2 = checkVersion(cachedBin);
       if (version2 === PINNED_AZURE_MCP_VERSION) {
@@ -56199,15 +57392,15 @@ function launchAzureMcp() {
   });
 }
 var isBundledIntoServer = Boolean(true);
-var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path30.resolve(process.argv[1]) === fileURLToPath17(import.meta.url);
+var isEntrypoint = !isBundledIntoServer && process.argv[1] !== void 0 && path32.resolve(process.argv[1]) === fileURLToPath17(import.meta.url);
 if (isEntrypoint) {
   launchAzureMcp();
 }
 
 // tools/mcp-servers/apex-mcp/src/python-bridge.ts
 import { spawnSync as spawnSync4 } from "node:child_process";
-import fs30 from "node:fs";
-import path31 from "node:path";
+import fs32 from "node:fs";
+import path33 from "node:path";
 function parsePythonVersion(output2) {
   const m = /Python\s+(\d+)\.(\d+)\.(\d+)/i.exec(output2);
   if (!m) return null;
@@ -56244,22 +57437,22 @@ function probePython() {
 }
 function resolveRecallPythonPath(pluginRoot) {
   const candidates = [
-    path31.join(pluginRoot, "server", "python"),
-    path31.join(pluginRoot, "tools", "apex-recall", "src")
+    path33.join(pluginRoot, "server", "python"),
+    path33.join(pluginRoot, "tools", "apex-recall", "src")
   ];
   for (const dir of candidates) {
-    if (fs30.existsSync(path31.join(dir, "apex_recall"))) return dir;
+    if (fs32.existsSync(path33.join(dir, "apex_recall"))) return dir;
   }
   throw new Error(`Bundled apex_recall package not found under ${pluginRoot}`);
 }
 function resolveDiscoverScript2(pluginRoot = getPluginRoot()) {
   const candidates = [
-    path31.join(pluginRoot, "server", "python", "discover.py"),
-    path31.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
-    path31.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
+    path33.join(pluginRoot, "server", "python", "discover.py"),
+    path33.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
+    path33.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
   ];
   for (const script of candidates) {
-    if (fs30.existsSync(script)) return script;
+    if (fs32.existsSync(script)) return script;
   }
   throw new Error(`Bundled discover.py not found under ${pluginRoot}`);
 }
@@ -56273,7 +57466,7 @@ function runApexRecall(args, workspaceRoot, options = {}) {
     throw new Error(probe.error || "Python 3.15+ is required for apex-recall");
   }
   const pyArgs = probe.executable === "py" ? ["-3.15", "-m", "apex_recall", ...args] : ["-m", "apex_recall", ...args];
-  const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path31.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
+  const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path33.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
   const res = spawnSync4(probe.executable, pyArgs, {
     cwd: workspaceRoot,
     env: {
@@ -56566,7 +57759,7 @@ function validateQuestionPayload(form, context = null, options = {}) {
 // tools/mcp-servers/apex-mcp/src/server.ts
 function defaultCopilotSessionStateDir() {
   const copilotHome = process.env.COPILOT_HOME?.trim();
-  return copilotHome ? path32.join(copilotHome, "session-state") : path32.join(os5.homedir(), ".copilot", "session-state");
+  return copilotHome ? path34.join(copilotHome, "session-state") : path34.join(os6.homedir(), ".copilot", "session-state");
 }
 function jsonResult(payload, isError = false) {
   return {
@@ -56579,7 +57772,7 @@ function isWsl2() {
   if (process.platform !== "linux") return false;
   if (process.env.WSL_DISTRO_NAME || process.env.WSL_INTEROP) return true;
   try {
-    return fs31.readFileSync("/proc/version", "utf8").toLowerCase().includes("microsoft");
+    return fs33.readFileSync("/proc/version", "utf8").toLowerCase().includes("microsoft");
   } catch {
     return false;
   }
@@ -56665,11 +57858,11 @@ var ACTION_TO_SUBCOMMAND = {
 var catalogCache = /* @__PURE__ */ new Map();
 function readCachedJson(filePath) {
   if (!catalogCache.has(filePath)) {
-    catalogCache.set(filePath, JSON.parse(fs31.readFileSync(filePath, "utf8")));
+    catalogCache.set(filePath, JSON.parse(fs33.readFileSync(filePath, "utf8")));
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.3.2";
+var SERVER_VERSION = "1.4.0";
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];
@@ -56888,7 +58081,7 @@ function createApexMcpServer() {
         const supporting_inputs = supportingInputs.map((p) => {
           if (isPrivatePolicyReference(p)) {
             const privFile = resolvePrivatePolicyReference(realRoot, p);
-            const sha2562 = createHash9("sha256").update(fs31.readFileSync(privFile)).digest("hex");
+            const sha2562 = createHash10("sha256").update(fs33.readFileSync(privFile)).digest("hex");
             return { path: p, sha256: sha2562 };
           }
           const sup = assertWorkspacePath(realRoot, p);
@@ -56897,7 +58090,7 @@ function createApexMcpServer() {
         return jsonResult({ ok: true, cache_inputs, ...supporting_inputs.length > 0 ? { supporting_inputs } : {} });
       }
       if (action === "preflight") {
-        const input2 = payload ?? (targetPath ? JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
+        const input2 = payload ?? (targetPath ? JSON.parse(fs33.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
         if (!input2) return jsonResult({ ok: false, error: "payload or targetPath is required for preflight" }, true);
         const result2 = preflightReviewRequest(input2, realRoot);
         return jsonResult({ ok: true, result: result2 });
@@ -56924,7 +58117,7 @@ function createApexMcpServer() {
         return jsonResult({ ok: true, output: containedOut.relativePosix, review_execution: recorded.review_execution });
       }
       if (action === "validate") {
-        const doc = payload ?? (targetPath ? JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
+        const doc = payload ?? (targetPath ? JSON.parse(fs33.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
         if (!doc) return jsonResult({ ok: false, error: "payload or targetPath is required for validate" }, true);
         const errors = validateReview(doc, { root: realRoot, verifyCurrent });
         return jsonResult({ ok: errors.length === 0, errors }, errors.length > 0);
@@ -56987,10 +58180,12 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_cost",
     {
-      description: "Preflight cost requests, reserve/issue/capture native pricing queries (single or batched via prepare_queries/capture_responses), execute constrained Retail API fallback fetches, publish/validate cost estimates, render/validate sku-manifest.json, or derive SKU allowlist projections in-process.",
+      description: "Deterministic Azure Retail Pricing engine (fetch_catalog + build_and_publish with 24h local cache and automatic hash/tier calculation), plus legacy preflight, prepare_queries/capture_responses, fetch_fallback, publish/validate_estimate, SKU manifest rendering/validation, and SKU allowlist derivation in-process.",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target workspace."),
         action: external_exports.enum([
+          "fetch_catalog",
+          "build_and_publish",
           "preflight",
           "prepare_queries",
           "reserve_query",
@@ -57020,6 +58215,20 @@ function createApexMcpServer() {
         overwrite: external_exports.boolean().optional(),
         renderMarkdown: external_exports.boolean().optional(),
         checkOnly: external_exports.boolean().optional(),
+        bypassCache: external_exports.boolean().optional().describe("When true in fetch_catalog, bypasses the 24h local pricing cache and fetches fresh live rates."),
+        queryOverrides: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).optional().describe("Optional additional canonical Retail API queries for fetch_catalog to resolve custom/unresolved meters."),
+        selections: external_exports.array(
+          external_exports.object({
+            line_name: external_exports.string().optional(),
+            request_line_sha256: external_exports.string().optional(),
+            usage_index: external_exports.number().int().nullable().optional(),
+            dimension: external_exports.string().optional(),
+            meter_id: external_exports.string().optional(),
+            product_name: external_exports.string().optional(),
+            exclude_free_tier_grant: external_exports.boolean().optional(),
+            free_grant_exclusion_reason: external_exports.string().optional()
+          })
+        ).optional().describe("Compact meter selections and free-tier grant overrides for build_and_publish."),
         queries: external_exports.array(
           external_exports.object({
             callId: external_exports.string(),
@@ -57059,15 +58268,50 @@ function createApexMcpServer() {
       overwrite = false,
       renderMarkdown = false,
       checkOnly = false,
+      bypassCache = false,
+      queryOverrides,
+      selections,
       queries,
       captures
     }) => {
       const realRoot = assertWorkspaceRoot(workspace);
+      if (action === "fetch_catalog") {
+        const reqTarget = requestPath || targetPath;
+        if (!reqTarget) return jsonResult({ ok: false, error: "requestPath or targetPath is required for fetch_catalog" }, true);
+        const containedReq = assertWorkspacePath(realRoot, reqTarget);
+        const raw = JSON.parse(fs33.readFileSync(containedReq.realPath, "utf8"));
+        assertPricingPayloadPathsContained(realRoot, raw);
+        const res = await fetchCatalogForRequest({
+          requestPath: containedReq.realPath,
+          ...outputPath2 ? { outputPath: assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath } : {},
+          bypassCache,
+          queryOverrides: queryOverrides ?? [],
+          cwd: realRoot
+        });
+        return jsonResult(res, !res.ok);
+      }
+      if (action === "build_and_publish") {
+        const reqTarget = requestPath || targetPath;
+        if (!reqTarget) return jsonResult({ ok: false, error: "requestPath or targetPath is required for build_and_publish" }, true);
+        const containedReq = assertWorkspacePath(realRoot, reqTarget);
+        const raw = JSON.parse(fs33.readFileSync(containedReq.realPath, "utf8"));
+        assertPricingPayloadPathsContained(realRoot, raw);
+        const res = buildAndPublishEstimate({
+          requestPath: containedReq.realPath,
+          ...outputPath2 ? { outputPath: assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath } : {},
+          ...manifestPath ? { manifestPath: assertWorkspacePath(realRoot, manifestPath).realPath } : {},
+          selections: selections ?? [],
+          overwrite,
+          renderMarkdown,
+          cwd: realRoot
+        });
+        return jsonResult({ ok: true, result: res });
+      }
       if (action === "preflight") {
         const reqTarget = requestPath || targetPath;
         if (!reqTarget) return jsonResult({ ok: false, error: "requestPath or targetPath is required for preflight" }, true);
         const contained2 = assertWorkspacePath(realRoot, reqTarget);
-        const raw = JSON.parse(fs31.readFileSync(contained2.realPath, "utf8"));
+        const raw = JSON.parse(fs33.readFileSync(contained2.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         const result2 = validateCostRequest(raw, { cwd: realRoot });
         const binding = result2.ok ? bindCostRequest(raw, { requestPath: contained2.realPath, cwd: realRoot }) : null;
@@ -57082,7 +58326,7 @@ function createApexMcpServer() {
         }
         const containedReq = assertWorkspacePath(realRoot, requestPath);
         const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
-        const raw = JSON.parse(fs31.readFileSync(containedReq.realPath, "utf8"));
+        const raw = JSON.parse(fs33.readFileSync(containedReq.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         const containedItems = queries.map((item) => ({
           callId: item.callId,
@@ -57107,7 +58351,7 @@ function createApexMcpServer() {
         }
         const outAbs = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath;
         const resolvedItems = captures.map((item) => {
-          const query = JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, item.queryPath).realPath, "utf8"));
+          const query = JSON.parse(fs33.readFileSync(assertWorkspacePath(realRoot, item.queryPath).realPath, "utf8"));
           const resolvedResponsePath = item.responsePath ? isContainedTempOffloadFile(item.responsePath) ?? assertWorkspacePath(realRoot, item.responsePath).realPath : void 0;
           return {
             call_id: item.callId,
@@ -57134,7 +58378,7 @@ function createApexMcpServer() {
         const containedReq = assertWorkspacePath(realRoot, requestPath);
         const containedQuery = assertWorkspacePath(realRoot, queryPath);
         const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
-        const raw = JSON.parse(fs31.readFileSync(containedReq.realPath, "utf8"));
+        const raw = JSON.parse(fs33.readFileSync(containedReq.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         const res = executePricingQueryLifecycle({
           mode: action === "reserve_query" ? "reserve-query" : "issue-query",
@@ -57153,7 +58397,7 @@ function createApexMcpServer() {
         }
         const containedReq = assertWorkspacePath(realRoot, requestPath);
         const containedOut = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true });
-        const raw = JSON.parse(fs31.readFileSync(containedReq.realPath, "utf8"));
+        const raw = JSON.parse(fs33.readFileSync(containedReq.realPath, "utf8"));
         assertPricingPayloadPathsContained(realRoot, raw);
         try {
           const evidence = await fetchRetailEvidence(raw, fetch, {
@@ -57178,7 +58422,7 @@ function createApexMcpServer() {
         if (!queryPath || !outputPath2 || !callId) {
           return jsonResult({ ok: false, error: "queryPath, outputPath, and callId are required for capture_response" }, true);
         }
-        const query = JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, queryPath).realPath, "utf8"));
+        const query = JSON.parse(fs33.readFileSync(assertWorkspacePath(realRoot, queryPath).realPath, "utf8"));
         const outAbs = assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath;
         let resolvedNativeCallId = nativeCallId ?? null;
         if (responsePath && !resolvedNativeCallId) {
@@ -57227,7 +58471,7 @@ function createApexMcpServer() {
         const rawInPath = targetPath ?? manifestPath ?? null;
         const resolvedIn = rawInPath ? assertWorkspacePath(realRoot, rawInPath).realPath : null;
         const resolvedOut = outputPath2 ? assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath : null;
-        if (resolvedIn && resolvedOut && path32.resolve(resolvedIn) === path32.resolve(resolvedOut)) {
+        if (resolvedIn && resolvedOut && path34.resolve(resolvedIn) === path34.resolve(resolvedOut)) {
           return jsonResult(
             { ok: false, error: "outputPath cannot resolve to the same file as manifestPath/targetPath" },
             true
@@ -57253,7 +58497,7 @@ function createApexMcpServer() {
       }
       if (action === "derive_sku_allowlist") {
         if (targetPath) {
-          const gov = JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8"));
+          const gov = JSON.parse(fs33.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8"));
           return jsonResult({ ok: true, projection: deriveProjection(gov) });
         }
         const res = runDeriveSkuAllowlist({
@@ -57268,7 +58512,7 @@ function createApexMcpServer() {
       const estimatePath = targetPath ?? outputPath2;
       if (!estimatePath) return jsonResult({ ok: false, error: "targetPath (or outputPath) is required for validate_estimate" }, true);
       const contained = assertWorkspacePath(realRoot, estimatePath);
-      const estimate = JSON.parse(fs31.readFileSync(contained.realPath, "utf8"));
+      const estimate = JSON.parse(fs33.readFileSync(contained.realPath, "utf8"));
       const result = validateEstimate(estimate, {
         cwd: realRoot,
         ...requestPath ? { requestPath: assertWorkspacePath(realRoot, requestPath).realPath } : {}
@@ -57398,7 +58642,7 @@ function createApexMcpServer() {
         return jsonResult(res2, !res2.ok);
       }
       if (action === "resolve_deployment_inputs") {
-        const input2 = payload ?? (targetPath ? JSON.parse(fs31.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
+        const input2 = payload ?? (targetPath ? JSON.parse(fs33.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
         if (!input2) return jsonResult({ ok: false, error: "payload or targetPath is required for resolve_deployment_inputs" }, true);
         try {
           const res2 = resolveDeploymentInputs(input2);
@@ -57438,12 +58682,12 @@ function createApexMcpServer() {
       if (action === "workflow_graph") {
         const filePath2 = resolveWorkflowGraphFile();
         const graph = readCachedJson(filePath2);
-        return jsonResult({ ok: true, source: path32.basename(filePath2), graph });
+        return jsonResult({ ok: true, source: path34.basename(filePath2), graph });
       }
       if (action === "deprecations_check") {
         const filePath2 = resolveDataFile("azure-deprecations.json");
         const data = readCachedJson(filePath2);
-        if (!query) return jsonResult({ ok: true, source: path32.basename(filePath2), data });
+        if (!query) return jsonResult({ ok: true, source: path34.basename(filePath2), data });
         const q2 = query.toLowerCase();
         const entries = Array.isArray(data) ? data : Array.isArray(data.deprecations) ? data.deprecations : Object.entries(data);
         const matches2 = entries.filter((item) => JSON.stringify(item).toLowerCase().includes(q2)).slice(0, limit);
@@ -57453,7 +58697,7 @@ function createApexMcpServer() {
       const index = readCachedJson(filePath);
       if (!query) {
         const keys = Object.keys(index);
-        return jsonResult({ ok: true, source: path32.basename(filePath), topLevelKeys: keys });
+        return jsonResult({ ok: true, source: path34.basename(filePath), topLevelKeys: keys });
       }
       const q = query.toLowerCase();
       const rawEntries = Array.isArray(index.modules) ? index.modules : Object.entries(index).map(([k, v]) => ({ key: k, value: v }));
@@ -57527,7 +58771,7 @@ function createApexMcpServer() {
           ...workspace ? { workspace: assertWorkspaceRoot(workspace), worktreeCache: worktreeCachePath(workspace, pluginData) } : {}
         },
         ...checkAz ? { azCli: probeAzCli() } : {},
-        host: { osRelease: os5.release() }
+        host: { osRelease: os6.release() }
       };
       return jsonResult(payload, false);
     }

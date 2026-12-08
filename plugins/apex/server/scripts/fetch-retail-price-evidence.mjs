@@ -296,10 +296,12 @@ function reserveQuery({
     if (prior.length) {
       const previous = prior.at(-1);
       const retryableError = previous.state === "error" && ([408, 429, 500, 502, 503, 504].includes(previous.http_status) || isFailedOffloadNoticeAttempt(previous, cwd));
-      if (!retry_of || previous.call_id !== retry_of || prior.length !== 1 || !retryableError)
+      const maxRetriesForSource = source === "direct" && [429, 503].includes(previous.http_status) ? 2 : 1;
+      if (!retry_of || previous.call_id !== retry_of || prior.length > maxRetriesForSource || !retryableError)
         throw new Error("Unchanged query already reserved; replay evidence or resolve its existing reservation");
     }
-    if (ledger.attempts.length + ledger.external_requests_used >= maxBudget)
+    const outboundCount = ledger.attempts.filter((a) => a.source !== "cache").length;
+    if (outboundCount + ledger.external_requests_used >= maxBudget)
       throw new Error("Shared pricing request budget exhausted");
     const attempt = {
       call_id,
@@ -325,10 +327,12 @@ function updateAttempt(output, callId, changes) {
   });
 }
 function ledgerCounts(ledger) {
+  const outbound = ledger.attempts.filter((attempt) => attempt.source !== "cache");
   return {
-    issued_requests: ledger.attempts.filter((attempt) => attempt.issued_confirmed).length,
-    unknown_reservations: ledger.attempts.filter((attempt) => !attempt.issued_confirmed).length,
-    reserved_requests: ledger.attempts.length
+    issued_requests: outbound.filter((attempt) => attempt.issued_confirmed).length,
+    unknown_reservations: outbound.filter((attempt) => !attempt.issued_confirmed).length,
+    reserved_requests: outbound.length,
+    cache_imports: ledger.attempts.filter((attempt) => attempt.source === "cache").length
   };
 }
 function capturedPricingEnvelope(bytes) {
