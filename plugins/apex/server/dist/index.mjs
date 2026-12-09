@@ -47592,7 +47592,7 @@ function validateNativeConversion(conversion) {
   else if (/^(1\s*\/\s*)?days?$/i.test(native) && usage === "days") scale = 1;
   else if (/^(1\s*\/\s*)?months?$/i.test(native) && ["months", "protected_instances", "circuits", "zones"].includes(usage))
     scale = 1;
-  else if (/^(1\s*)?GB(\s*\/\s*Month)?$/.test(native) && ["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb"].includes(usage))
+  else if (/^(1\s*)?GB(\s*\/\s*Month)?$/.test(native) && ["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb", "ingested_gb"].includes(usage))
     scale = 1;
   else if (/^(1\s*)?TB(\s*\/\s*Month)?$/.test(native) && ["TB", "capacity_tb"].includes(usage)) scale = 1;
   else if (/^100\s*TB(\s*\/\s*Month)?$/i.test(native) && usage === "GB") scale = 102400;
@@ -47928,9 +47928,12 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
         const first = selected[0];
         if (selected.some((row) => identity(row) !== identity(first)))
           throw new Error("Tier rows have incompatible native identities");
-        if (input2.product_name && input2.product_name !== first.productName)
+        const usageEntriesEarly = Array.isArray(input2.usage) ? input2.usage : input2.usage ? [input2.usage] : [];
+        const applicableUsageEarly = usageEntriesEarly[usageEntriesEarly.length === 1 ? 0 : component.usage_index];
+        const isCompanionBw = isCompanionBandwidthEgress(input2, component, applicableUsageEarly, first);
+        if (!isCompanionBw && input2.product_name && input2.product_name !== first.productName)
           throw new Error("Selected native product contradicts request");
-        if (input2.meter_name && input2.meter_name !== first.meterName)
+        if (!isCompanionBw && input2.meter_name && input2.meter_name !== first.meterName)
           throw new Error("Selected native meter contradicts request");
         for (const [field, native] of [
           ["sku_name", "skuName"],
@@ -49150,8 +49153,9 @@ function unitConversionForDimension(nativeUnit, dimension, usageUnit) {
     return null;
   }
   if (/^(1\s*)?GB(\s*\/\s*Month)?$/.test(native)) {
-    if (["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb"].includes(u) || ["capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb"].includes(dim)) {
-      const targetUnit = ["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb"].includes(u) ? u : dim;
+    const gbUnits = ["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb", "ingested_gb"];
+    if (gbUnits.includes(u) || gbUnits.includes(dim)) {
+      const targetUnit = gbUnits.includes(u) ? u : dim;
       return { native_unit: native, usage_unit: targetUnit, units_per_native_unit: 1, reason: "1:1 GB" };
     }
     return null;
@@ -49289,7 +49293,7 @@ function planCatalogQueries(normalizedLines, currency, queryOverrides = []) {
       add({ ...base, armRegionName: region, ...line.product_name ? { productName: line.product_name } : {} });
     }
     const specs = lineUsageSpecs(line);
-    if (specs.some((s) => s.dimension === "egress_gb")) {
+    if (specs.some((s) => s.dimension === "egress_gb") && usesCompanionBandwidthForEgress(line)) {
       add({ serviceName: "Bandwidth", armRegionName: region, currencyCode: currency, priceType: "Consumption" });
     }
   }
@@ -49298,9 +49302,23 @@ function planCatalogQueries(normalizedLines, currency, queryOverrides = []) {
   }
   return [...planned.values()];
 }
+function isPrivateLinkLine(line) {
+  const lineGroup = normalizeQueryGroupService(line.service_name);
+  return /private\s*(?:link|endpoint)/i.test(`${line.service_name ?? ""} ${line.product_name ?? ""}`) || lineGroup === "Virtual Network" && /private\s*(?:link|endpoint)/i.test(String(line.name ?? ""));
+}
+function usesCompanionBandwidthForEgress(line) {
+  if (isPrivateLinkLine(line)) return false;
+  const lineGroup = normalizeQueryGroupService(line.service_name);
+  if (lineGroup === "Virtual Network" && /peering/i.test(`${line.product_name ?? ""} ${line.meter_name ?? ""} ${line.name ?? ""}`)) {
+    return false;
+  }
+  return true;
+}
 function matchMetersForSpec(line, spec, allCatalogEntries) {
   const expectedPriceType = line.commitment?.type === "reservation" ? "Reservation" : "Consumption";
-  const companionBandwidth = spec.dimension === "egress_gb";
+  const lineGroup = normalizeQueryGroupService(line.service_name);
+  const isPrivateLink = isPrivateLinkLine(line);
+  const companionBandwidth = spec.dimension === "egress_gb" && usesCompanionBandwidthForEgress(line);
   const allowSpot = /\bspot\b/i.test(`${line.sku ?? ""} ${line.name ?? ""}`);
   const allowDevTest = /\bdev\/?test\b/i.test(`${line.sku ?? ""} ${line.name ?? ""}`);
   const osLower = typeof line.operating_system === "string" ? line.operating_system.trim().toLowerCase() : null;
@@ -49312,10 +49330,14 @@ function matchMetersForSpec(line, spec, allCatalogEntries) {
       if (!allowDevTest && /\bdev\/?test\b/i.test(`${meter.productName} ${meter.meterName}`)) continue;
       if (companionBandwidth) {
         if (normalizeQueryGroupService(meter.serviceName) !== "Bandwidth") continue;
+        if (/\btransfer\s+in\b/i.test(meter.meterName)) continue;
       } else {
         if (!serviceMatchesLine(meter, line.service_name)) continue;
         if (!skuMatchesNative(line.sku, meter, line.service_name)) continue;
-        if (/private\s*(?:link|endpoint)/i.test(String(line.service_name ?? "")) && !/private\s*(?:link|endpoint)/i.test(`${meter.productName} ${meter.meterName}`)) {
+        if (isPrivateLink && !/private\s*(?:link|endpoint)/i.test(`${meter.productName} ${meter.meterName}`)) {
+          continue;
+        }
+        if (lineGroup === "Azure DNS" && /private/i.test(String(line.sku ?? "")) && meter.armRegionName !== "") {
           continue;
         }
       }
@@ -49327,7 +49349,7 @@ function matchMetersForSpec(line, spec, allCatalogEntries) {
       if (spec.dimension === "read_operations" && !/\bread\b/i.test(meter.meterName)) continue;
       if (spec.dimension === "write_operations" && !/\bwrite\b/i.test(meter.meterName)) continue;
       if (spec.dimension === "cu_hours" && !/\bcapacity\s*unit/i.test(meter.meterName)) continue;
-      if (spec.dimension === "hours" && normalizeQueryGroupService(line.service_name) === "Application Gateway" && /\bcapacity\s*unit/i.test(meter.meterName)) continue;
+      if (spec.dimension === "hours" && lineGroup === "Application Gateway" && /\bcapacity\s*unit/i.test(meter.meterName)) continue;
       if (spec.dimension === "ingress_gb" && /\begress\b/i.test(meter.meterName)) continue;
       if (spec.dimension === "egress_gb" && /\bingress\b/i.test(meter.meterName)) continue;
       const conv = unitConversionForDimension(meter.unitOfMeasure, spec.dimension, spec.unit);
@@ -49510,6 +49532,7 @@ async function fetchCatalogForRequest({
         product_name: c.product_name,
         sku_name: c.sku_name,
         meter_name: c.meter_name,
+        arm_region_name: c.arm_region_name,
         unit_of_measure: c.unit_of_measure,
         retail_price: c.retail_price,
         tier_count: c.tier_count,
@@ -49578,7 +49601,7 @@ function buildAndPublishEstimate({
       continue;
     }
     const matches = n.candidates.filter(
-      (c) => c.meter_id === sel.meter_id && (!sel.product_name || c.product_name === sel.product_name)
+      (c) => c.meter_id === sel.meter_id && (!sel.product_name || c.product_name === sel.product_name) && (sel.arm_region_name === void 0 || c.arm_region_name === sel.arm_region_name)
     );
     if (matches.length !== 1) {
       throw new Error(
@@ -57862,7 +57885,7 @@ function readCachedJson(filePath) {
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.4.0";
+var SERVER_VERSION = "1.4.1";
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];
@@ -58225,6 +58248,7 @@ function createApexMcpServer() {
             dimension: external_exports.string().optional(),
             meter_id: external_exports.string().optional(),
             product_name: external_exports.string().optional(),
+            arm_region_name: external_exports.string().optional(),
             exclude_free_tier_grant: external_exports.boolean().optional(),
             free_grant_exclusion_reason: external_exports.string().optional()
           })
