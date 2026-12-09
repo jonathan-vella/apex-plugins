@@ -49737,7 +49737,7 @@ function buildAndPublishEstimate({
   };
   fs11.writeFileSync(draftPath, `${JSON.stringify(draft, null, 2)}
 `, "utf8");
-  return publishEstimate({
+  const published = publishEstimate({
     draftPath,
     outputPath: effectiveOutput,
     requestPath: resolvedRequest,
@@ -49746,6 +49746,46 @@ function buildAndPublishEstimate({
     renderMarkdown,
     cwd
   });
+  if (published?.estimate?.status === "COMPLETE") {
+    try {
+      const projName = String(preflight.normalized.project_name ?? "").trim();
+      const safeProjectSegment = projName.length > 0 && projName !== "." && projName !== ".." && /^[A-Za-z0-9._-]+$/.test(projName);
+      if (safeProjectSegment) {
+        const projRoot = resolveWorkspacePath(path11.join("agent-output", projName), cwd);
+        if (fs11.existsSync(projRoot) && !fs11.lstatSync(projRoot).isSymbolicLink() && fs11.statSync(projRoot).isDirectory()) {
+          const archiveDir = resolveWorkspacePath(path11.join("agent-output", projName, "_meta", "archive"), cwd);
+          for (const entry of fs11.readdirSync(projRoot)) {
+            if (!/^02-cost-estimate.*\.json$/i.test(entry)) continue;
+            const candidate = resolveWorkspacePath(path11.join("agent-output", projName, entry), cwd);
+            if (path11.resolve(candidate) === path11.resolve(effectiveOutput)) continue;
+            try {
+              if (fs11.lstatSync(candidate).isSymbolicLink()) continue;
+              const doc = JSON.parse(fs11.readFileSync(candidate, "utf8"));
+              if (doc?.status === "FAILED") {
+                fs11.mkdirSync(archiveDir, { recursive: true });
+                let dest = resolveWorkspacePath(path11.join("agent-output", projName, "_meta", "archive", entry), cwd);
+                if (fs11.existsSync(dest)) {
+                  const stem = entry.replace(/\.json$/i, "");
+                  let suffix = 1;
+                  while (fs11.existsSync(dest)) {
+                    dest = resolveWorkspacePath(
+                      path11.join("agent-output", projName, "_meta", "archive", `${stem}-${suffix}.json`),
+                      cwd
+                    );
+                    suffix++;
+                  }
+                }
+                fs11.renameSync(candidate, dest);
+              }
+            } catch {
+            }
+          }
+        }
+      }
+    } catch {
+    }
+  }
+  return published;
 }
 function buildComponentFromCandidate(item, chosen, sel, includeExplicitIdentity) {
   const comp = {
@@ -57885,7 +57925,7 @@ function readCachedJson(filePath) {
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.4.1";
+var SERVER_VERSION = "1.4.2";
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];
@@ -57937,7 +57977,9 @@ function createApexMcpServer() {
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target repository / worktree."),
         action: external_exports.enum([...SESSION_ACTIONS, "batch"]),
-        args: external_exports.array(external_exports.string()).optional().describe("Positional and flag arguments passed to the apex-recall subcommand."),
+        args: external_exports.array(external_exports.string()).optional().describe(
+          "Positional and flag arguments passed to the apex-recall subcommand. Common patterns: decide=['<project>', '--key', '<k>', '--value', '<v>'] or ['<project>', '--decision', '<text>', '--rationale', '<why>', '--step', '<step>']; decisions=['--project', '<project>']; checkpoint=['<project>', '<step>', '<phase>', '--sync-assessment']; transition=['<project>', '--from-step', '<n>', '--to-step', '<m>', '--complete']."
+        ),
         operations: external_exports.array(
           external_exports.object({
             action: external_exports.enum(BATCHABLE_SESSION_ACTIONS),
@@ -58537,9 +58579,26 @@ function createApexMcpServer() {
       if (!estimatePath) return jsonResult({ ok: false, error: "targetPath (or outputPath) is required for validate_estimate" }, true);
       const contained = assertWorkspacePath(realRoot, estimatePath);
       const estimate = JSON.parse(fs33.readFileSync(contained.realPath, "utf8"));
+      let resolvedRequestPath;
+      if (requestPath) {
+        resolvedRequestPath = assertWorkspacePath(realRoot, requestPath).realPath;
+      } else if (Array.isArray(estimate?.evidence) && estimate.evidence[0]?.evidence_path) {
+        try {
+          const evAbs = assertWorkspacePath(realRoot, String(estimate.evidence[0].evidence_path)).realPath;
+          const evDoc = JSON.parse(fs33.readFileSync(evAbs, "utf8"));
+          if (typeof evDoc?.request_binding_path === "string") {
+            const bindAbs = assertWorkspacePath(realRoot, evDoc.request_binding_path).realPath;
+            const bindDoc = JSON.parse(fs33.readFileSync(bindAbs, "utf8"));
+            if (typeof bindDoc?.request_path === "string") {
+              resolvedRequestPath = assertWorkspacePath(realRoot, bindDoc.request_path).realPath;
+            }
+          }
+        } catch {
+        }
+      }
       const result = validateEstimate(estimate, {
         cwd: realRoot,
-        ...requestPath ? { requestPath: assertWorkspacePath(realRoot, requestPath).realPath } : {}
+        ...resolvedRequestPath ? { requestPath: resolvedRequestPath } : {}
       });
       return jsonResult(result, !result.ok);
     }
