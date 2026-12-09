@@ -93,11 +93,11 @@ For Assessment, use the scoped evidence and captured requirements; only ask when
 interpretation is genuinely ambiguous, and report missing targets or ownership as gaps.
 Changes to approved requirements return to their owner rather than silently redefining scope.
 
-After prerequisites, load `.github/skills/apex-azure-defaults/SKILL.md` and
-`.github/skills/apex-azure-artifacts/SKILL.md`, plus its
+After prerequisites, load [`apex-azure-defaults`](../../skills/apex-azure-defaults/SKILL.md) and
+[`apex-azure-artifacts`](../../skills/apex-azure-artifacts/SKILL.md), plus its
 `02-architecture-assessment.template.md` and `03-des-cost-estimate.template.md`.
-Load `.github/skills/apex-azure-kubernetes/SKILL.md` only for an AKS candidate;
-`.github/skills/apex-azure-upgrade/SKILL.md` only for relevant existing Functions/Redis upgrades.
+Load [`apex-azure-kubernetes`](../../skills/apex-azure-kubernetes/SKILL.md) only for an AKS candidate;
+[`apex-azure-upgrade`](../../skills/apex-azure-upgrade/SKILL.md) only for relevant existing Functions/Redis upgrades.
 Checkpoint `phase_1_prereqs`.
 
 ## Phase 2 — WAF evidence and SKU authoring
@@ -155,11 +155,15 @@ routing sub-block: budget scope/Owner role, cost Action Group recipients/reuse, 
 and approved non-production opt-down semantics. For Assessment, report only observed monitoring and routing
 evidence; mark unavailable recipients/configuration unknown rather than presenting a proposed design as current.
 
-Load `.github/skills/apex-python-diagrams/SKILL.md` and its `references/waf-cost-charts.md`.
-Generate and execute `02-waf-scores.py`; with COMPLETE pricing also generate
-`03-des-cost-distribution.py` and `03-des-cost-projection.py`. When pricing is not assessed,
+Load [apex-python-diagrams](../../skills/apex-python-diagrams/SKILL.md) and its
+[WAF & cost charts reference](../../skills/apex-python-diagrams/references/waf-cost-charts.md)
+(resolve `diagram_io.py` via `roots.diagramScriptsDir` from `apex_health`, never a repo-local `.github/skills/` path).
+Generate and execute `assets/02-waf-scores.py` and embed `assets/02-waf-scores.png` inline in
+`02-architecture-assessment.md`; with COMPLETE pricing also generate and execute
+`assets/03-des-cost-distribution.py` and `assets/03-des-cost-projection.py` and embed both inline in
+`03-des-cost-estimate.md`. When pricing is not assessed,
 omit numeric cost charts and monetary totals and explain the evidence gaps.
-Use shared `scripts/diagram_io.py` `save_figure`;
+Use shared `diagram_io.save_figure` (matplotlib);
 verify non-empty PNG and SVG siblings. Preserve template attribution/navigation.
 
 Validate applicable JSON and renders, reconcile each amount to successful pricing evidence,

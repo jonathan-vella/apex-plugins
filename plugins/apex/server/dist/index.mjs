@@ -57925,7 +57925,7 @@ function readCachedJson(filePath) {
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.4.2";
+var SERVER_VERSION = "1.4.3";
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];
@@ -58833,6 +58833,10 @@ function createApexMcpServer() {
       const azureMcp = resolveAzureMcpLaunch({ pluginDataDir: pluginData });
       const nodeParts = process.versions.node.split(".").map(Number);
       const nodeMeetsMin = nodeParts[0] > 26 || nodeParts[0] === 26 && (nodeParts[1] > 13 || nodeParts[1] === 13 && nodeParts[2] >= 1);
+      const diagramScriptsDir = [
+        path34.join(pluginRoot, "skills", "apex-python-diagrams", "scripts"),
+        path34.join(pluginRoot, "plugins", "apex", "skills", "apex-python-diagrams", "scripts")
+      ].find((candidate) => fs33.existsSync(path34.join(candidate, "dlib.py"))) ?? path34.join(pluginRoot, "skills", "apex-python-diagrams", "scripts");
       const payload = {
         ok: nodeMeetsMin && python.meetsMinimum && python.fts5Available,
         pluginVersion: SERVER_VERSION,
@@ -58848,6 +58852,7 @@ function createApexMcpServer() {
         },
         roots: {
           pluginRoot,
+          diagramScriptsDir,
           pluginData,
           privateStateRoot,
           recallCacheVersion: cacheInfo.version,
