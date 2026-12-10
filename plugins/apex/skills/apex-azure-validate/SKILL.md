@@ -1,6 +1,6 @@
 ---
 name: apex-azure-validate
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 argument-hint: "project path, environment and validation scope"
 description: "**WORKFLOW SKILL** — Pre-deployment validation for Azure: config, infrastructure (Bicep/Terraform), permissions, prerequisites. WHEN: 'validate my app', 'check deployment readiness', 'run preflight checks', 'validate azure.yaml', 'validate Bicep', 'validate Azure Functions'. DO NOT USE FOR: post-deploy troubleshooting (apex-azure-diagnostics), executing deploys (apex-azure-deploy)."
@@ -20,8 +20,8 @@ If ambiguous (including both kinds of state present), ask which workflow to use;
 or a lone manifest is not proof. Never synthesize approval state to select a branch.
 
 - **APEX**: use [InfraOps Preflight](references/infraops-preflight.md) and the shared deploy readiness
-  contract. Return findings to the current owner (`06b-Bicep CodeGen` / `06t-Terraform CodeGen` for
-  code validation, `07b-Bicep Deploy` / `07t-Terraform Deploy` for deployment preflight).
+  contract. Return findings to the current owner (`apex:codegen` for
+  code validation, `apex:deploy` for deployment preflight).
   No generic `.azure/plan.md` is required. Do not invoke generic preparation, recipes, or deployment.
 - **Generic application**: the following plan/proof/recipe workflow applies. An approved preparation
   plan is required; missing prerequisites block validation. Ask before starting preparation when the
@@ -58,7 +58,7 @@ or a lone manifest is not proof. Never synthesize approval state to select a bra
 
 1. Run after apex-azure-prepare, before apex-azure-deploy
 2. All checks must pass—do not deploy with failures
-3. ⛔ **Destructive actions require `ask_user`** — [global-rules](../apex-azure-prepare/references/global-rules.md)
+3. ⛔ **Destructive actions require `ask_user`** — `$PLUGIN_ROOT/skills/apex-azure-prepare/references/global-rules.md`
 
 ## Validation Commands (per recipe)
 
@@ -68,10 +68,10 @@ The per-recipe validation commands are bundled in
 ```bash
 azd provision --preview                 # AZD recipes
 bicep build infra/bicep/{project}/main.bicep && bicep lint infra/bicep/{project}/main.bicep
-terraform fmt -check && terraform validate && npm run validate:terraform
-npm run validate:iac-security-baseline  # cross-cutting baseline
-npm run validate:all                    # full repo validator suite
+terraform fmt -check && terraform validate
 ```
+
+Also run `apex_iac(action="validate_security_baseline", workspace=<absWorkspace>, projectDir="infra/<tool>/<project>")` via `apex-mcp` for cross-cutting security baseline verification.
 
 Load the recipe-specific README to confirm the exact command set for the
 project's IaC tool.

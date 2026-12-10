@@ -53859,7 +53859,8 @@ if (false) {
   --create-github-repo      Create a GitHub repository from the local folder via gh CLI
   --repo-visibility <vis>   private | public for --create-github-repo (default: private)
   --repo-name <name>        Optional GitHub repository name (default: folder name)
-  --plugins-ref <tag|sha>   Pinned jonathan-vella/apex-plugins ref
+  --plugins-ref <sha>       Pinned 40-char jonathan-vella/apex-plugins commit SHA
+  --allow-unpinned-plugins-ref  Allow a tag/branch ref instead of a 40-char commit SHA
   --allow-public-repo       Explicitly allow committed baseline in a public repo
   --no-gh-probe             Skip gh CLI visibility/settings probe
   --dry-run                 Preview changes without writing files
@@ -57925,7 +57926,7 @@ function readCachedJson(filePath) {
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.4.3";
+var SERVER_VERSION = "1.4.4";
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];

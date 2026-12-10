@@ -1,6 +1,6 @@
 ---
 name: apex-azure-prepare
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 argument-hint: "project path and preparation scope"
 description: '**WORKFLOW SKILL** — Prepare Azure apps for deployment (Bicep/Terraform, azure.yaml, Dockerfiles). WHEN: "create app", "build web app", "create API", "deploy to Azure", "generate Bicep", "generate Terraform", "function app", "managed identity". DO NOT USE FOR: cross-cloud migration (apex-azure-cloud-migrate), executing deploys (apex-azure-deploy), preflight (apex-azure-validate).'
@@ -15,10 +15,10 @@ metadata:
 ## Workflow Routing
 
 Before the plan-first workflow or technology routing, resolve workflow identity and requested action per
-[`apex-azure-validate`](../apex-azure-validate/SKILL.md#workflow-and-requested-action).
-An explicit APEX request or APEX handoff returns to the current step owner via `01-Orchestrator` when unclear.
+`$PLUGIN_ROOT/skills/apex-azure-validate/SKILL.md` (§ Workflow and Requested Action).
+An explicit APEX request or APEX handoff returns to the current step owner via `APEX` when unclear.
 Do not restart generic planning, create `.azure/plan.md`, or regenerate APEX artifacts through this skill.
-A missing APEX manifest/code/handoff returns to `06b-Bicep CodeGen` or `06t-Terraform CodeGen`.
+A missing APEX manifest/code/handoff returns to `apex:codegen`.
 All remaining phases, plan prerequisites, and references here apply to generic application preparation only.
 Validation-only does not authorize preparation; report missing prerequisites and stop.
 
@@ -105,7 +105,7 @@ Two-phase workflow (full step tables in [`references/phases.md`](references/phas
 ## SDK References
 
 See [references/sdk/](references/sdk/) for `azd` deployment and App Configuration (Java, Python, TypeScript).
-Azure Identity quick references live in [apex-azure-deploy](../apex-azure-deploy/references/sdk/).
+Azure Identity quick references live in `$PLUGIN_ROOT/skills/apex-azure-deploy/references/sdk/`.
 
 ---
 

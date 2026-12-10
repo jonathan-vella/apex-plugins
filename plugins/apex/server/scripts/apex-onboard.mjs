@@ -30,7 +30,9 @@ var PINNED_ACTIONS = {
 };
 var BEGIN_MARKER = "# BEGIN APEX MANAGED";
 var END_MARKER = "# END APEX MANAGED";
-var DEFAULT_PLUGINS_REF = "v1.2.0";
+var DEFAULT_PLUGINS_REF = "20fe6f34356f78f6ef66216d91c2bbaa92b6c6cf";
+var DEFAULT_PLUGINS_TAG_COMMENT = " # v1.4.3";
+var COMMIT_SHA_RE = /^[0-9a-f]{40}$/i;
 var REGION_RE = /^[a-z0-9]{2,32}$/;
 var PREFIX_RE = /^[a-z0-9-]{0,16}$/;
 var BRANCH_RE = /^[A-Za-z0-9._/-]{1,100}$/;
@@ -329,7 +331,7 @@ jobs:
 
       - name: Collect Management Group governance baseline
         id: baseline
-        uses: jonathan-vella/apex-plugins/actions/governance-baseline@${pluginsRef}
+        uses: jonathan-vella/apex-plugins/actions/governance-baseline@${pluginsRef}${pluginsRef === DEFAULT_PLUGINS_REF ? DEFAULT_PLUGINS_TAG_COMMENT : ""}
         with:
           management-group-id: \${{ vars.APEX_MG_ID }}
           output-path: .github/data/governance-policy-baseline.json.gz
@@ -940,9 +942,23 @@ function planOnboarding(options) {
   if (!BRANCH_RE.test(defaultBranch) || defaultBranch.startsWith("-") || defaultBranch.includes("..")) {
     throw new Error(`Invalid defaultBranch '${defaultBranch}'.`);
   }
-  const pluginsRef = options.pluginsRef || DEFAULT_PLUGINS_REF;
+  const pluginsRef = (options.pluginsRef ?? DEFAULT_PLUGINS_REF).trim();
+  if (!BRANCH_RE.test(pluginsRef) || pluginsRef.startsWith("-") || pluginsRef.includes("..")) {
+    throw new Error(`Invalid pluginsRef '${pluginsRef}'.`);
+  }
+  const allowUnpinnedPluginsRef = Boolean(options.allowUnpinnedPluginsRef);
+  if (!COMMIT_SHA_RE.test(pluginsRef) && !allowUnpinnedPluginsRef) {
+    throw new Error(
+      `Invalid pluginsRef '${pluginsRef}': must be an immutable 40-character hexadecimal commit SHA (pass --allow-unpinned-plugins-ref to override).`
+    );
+  }
   const allowPublicRepo = Boolean(options.allowPublicRepo);
   const warnings = [];
+  if (!COMMIT_SHA_RE.test(pluginsRef) && allowUnpinnedPluginsRef) {
+    warnings.push(
+      `Using unpinned pluginsRef '${pluginsRef}'. Pinning to a 40-character commit SHA is strongly recommended for workflows with OIDC permissions.`
+    );
+  }
   const blockers = [];
   const gitInit = { needed: !inspection.isGitRepo && initGit, branch: defaultBranch };
   const githubRepoCreate = {
@@ -1191,6 +1207,7 @@ function parseCliArgs(argv) {
     else if (arg === "--repo-visibility") opts.repoVisibility = argv[++i];
     else if (arg === "--repo-name") opts.repoName = argv[++i];
     else if (arg === "--plugins-ref") opts.pluginsRef = argv[++i];
+    else if (arg === "--allow-unpinned-plugins-ref") opts.allowUnpinnedPluginsRef = true;
     else if (arg === "--allow-public-repo") opts.allowPublicRepo = true;
     else if (arg === "--no-gh-probe") opts.probeGh = false;
     else if (arg === "--dry-run") opts.dryRun = true;
@@ -1216,7 +1233,8 @@ if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path.basename(process
   --create-github-repo      Create a GitHub repository from the local folder via gh CLI
   --repo-visibility <vis>   private | public for --create-github-repo (default: private)
   --repo-name <name>        Optional GitHub repository name (default: folder name)
-  --plugins-ref <tag|sha>   Pinned jonathan-vella/apex-plugins ref
+  --plugins-ref <sha>       Pinned 40-char jonathan-vella/apex-plugins commit SHA
+  --allow-unpinned-plugins-ref  Allow a tag/branch ref instead of a 40-char commit SHA
   --allow-public-repo       Explicitly allow committed baseline in a public repo
   --no-gh-probe             Skip gh CLI visibility/settings probe
   --dry-run                 Preview changes without writing files
@@ -1253,6 +1271,7 @@ export {
   ALL_MODULES,
   CUSTOM_ROLE_ACTIONS,
   CUSTOM_ROLE_NAME,
+  DEFAULT_PLUGINS_REF,
   PINNED_ACTIONS,
   applyOnboarding,
   inspectRepo,

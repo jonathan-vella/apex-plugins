@@ -1,6 +1,6 @@
 ---
 name: apex-azure-cloud-migrate
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 argument-hint: "source provider, workload path and migration scope"
 description: '**WORKFLOW SKILL** — Assess and migrate cross-cloud workloads to Azure: assessments and code conversion from AWS, GCP, Heroku, Kubernetes or Spring. WHEN: "migrate Lambda to Azure Functions", "migrate AWS to Azure", "migrate Heroku to App Service", "migrate GKE to Container Apps", "migration readiness report". DO NOT USE FOR: greenfield deployment or Azure-only refactor (apex-azure-prepare).'
@@ -17,9 +17,9 @@ metadata:
 ## Workflow Routing
 
 Resolve workflow identity and requested action first, per
-[`apex-azure-validate`](../apex-azure-validate/SKILL.md#workflow-and-requested-action).
+`$PLUGIN_ROOT/skills/apex-azure-validate/SKILL.md` (§ Workflow and Requested Action).
 This skill assesses and converts application code only. For an APEX project, return infrastructure work to the
-current step owner through `01-Orchestrator`; do not create `.azure/plan.md` or generate IaC here.
+current step owner through `APEX`; do not create `.azure/plan.md` or generate IaC here.
 Assessment-only requests stop after the report.
 
 ## Rules

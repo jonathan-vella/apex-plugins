@@ -1,6 +1,6 @@
 ---
 name: apex-azure-compliance
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 argument-hint: "Azure resource scope and compliance checks"
 description: '**ANALYSIS SKILL** — Azure compliance and security auditing: best practices, Key Vault expiration monitoring, resource validation. WHEN: "compliance scan", "security audit", "Key Vault expiration check", "expired certificates", "orphaned resources". DO NOT USE FOR: cost analysis (apex-azure-cost-optimization), governance discovery (apex-azure-governance-discovery).'
@@ -24,7 +24,7 @@ metadata:
 
 - Authentication: user is logged in to Azure via `az login`
 - Permissions to read resource configuration and Key Vault metadata
-- Follow the [identity and permission boundary](../apex-entra-app-registration/references/auth-best-practices.md#identity-and-permission-boundary)
+- Follow the identity and permission boundary in `$PLUGIN_ROOT/skills/apex-entra-app-registration/references/auth-best-practices.md` (§ Identity and Permission Boundary)
 
 ## Assessments
 

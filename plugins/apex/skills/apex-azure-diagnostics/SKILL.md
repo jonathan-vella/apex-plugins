@@ -1,6 +1,6 @@
 ---
 name: apex-azure-diagnostics
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 argument-hint: "resource scope, symptom and time range"
 description: "**WORKFLOW SKILL** — Debug Azure production issues: Container Apps, Functions, App Service, AKS, VMs and messaging with KQL log analysis. WHEN: 'troubleshoot container apps', 'troubleshoot AKS', 'pod crashloop', 'app service high CPU', 'service bus errors'. DO NOT USE FOR: pre-deploy validation (apex-azure-validate), cost (apex-azure-cost-optimization), AKS design (apex-azure-kubernetes)."
@@ -78,7 +78,7 @@ keep Container Apps, App Service and Function Apps diagnostics in this skill.
 
 ## Scripts
 
-Bash and PowerShell pairs in `scripts/` gather evidence in one pass. All are read-only except `run-ig`.
+Bash and PowerShell pairs in `scripts/` gather evidence in one pass (resolve `PLUGIN_ROOT` via `apex_health` `roots.pluginRoot` and invoke with `bash "$PLUGIN_ROOT/skills/apex-azure-diagnostics/scripts/<name>.sh"` or PowerShell `& "$env:PLUGIN_ROOT\skills\apex-azure-diagnostics\scripts\<name>.ps1"`). All are read-only except `run-ig`.
 
 | Script                        | Purpose                                                                                       |
 | ----------------------------- | --------------------------------------------------------------------------------------------- |

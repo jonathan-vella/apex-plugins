@@ -1,6 +1,6 @@
 ---
 name: apex-entra-app-registration
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 argument-hint: "application type and authentication requirements"
 description: '**WORKFLOW SKILL** — Guides Microsoft Entra ID app registration, OAuth 2.0 authentication, and MSAL integration. WHEN: "create app registration", "register Azure AD app", "configure OAuth", "add API permissions", "generate service principal", "MSAL example", "Entra ID setup". DO NOT USE FOR: Azure RBAC (apex-azure-rbac), Key Vault or resource security audits (apex-azure-compliance).'
@@ -62,8 +62,8 @@ extension for .NET. Azure Identity for other languages lives in `apex-azure-depl
 Never hardcode secrets · rotate regularly · prefer certificates over secrets in
 production · least-privilege API permissions · enable MFA · use managed
 identity for Azure-hosted apps · validate tokens (issuer / audience /
-expiration) · HTTPS-only redirect URIs (per the canonical
-[security baseline](../apex-azure-defaults/references/iac-security-baseline.md)) ·
+expiration) · HTTPS-only redirect URIs (per the canonical security baseline in
+`$PLUGIN_ROOT/skills/apex-azure-defaults/references/iac-security-baseline.md`) ·
 monitor sign-ins via Entra ID logs.
 
 Full details in

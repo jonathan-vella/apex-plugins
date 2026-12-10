@@ -1,6 +1,6 @@
 ---
 name: apex-azure-rbac
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 argument-hint: "identity, resource scope and required access"
 description: '**ANALYSIS SKILL** — Find the right Azure RBAC role for an identity with least-privilege access; generate CLI, Bicep, and Terraform code to assign it. WHEN: "what role should I assign", "least privilege role", "RBAC role for", "role for managed identity", "custom role definition", "assign role to identity". DO NOT USE FOR: deploying (apex-azure-deploy), security audits (apex-azure-compliance).'
@@ -27,8 +27,8 @@ built-in fits.
 - **Granting roles requires elevated permission** — see [Prerequisites for Granting Roles](#prerequisites-for-granting-roles) below
 - **Generate before executing** — require explicit approval for the exact principal, role and scope;
   generic role guidance does not confer write permission for role creation or assignment
-- **Authentication is separate** — use
-  [canonical auth guidance](../apex-entra-app-registration/references/auth-best-practices.md);
+- **Authentication is separate** — use canonical auth guidance in
+  `$PLUGIN_ROOT/skills/apex-entra-app-registration/references/auth-best-practices.md`;
   Azure RBAC does not grant Microsoft Graph API consent
 - **Out of scope**: deploying resources (use `apex-azure-deploy`), security audits (use `apex-azure-compliance`)
 
@@ -83,7 +83,7 @@ built-in fits.
 
    **Bicep (AVM, preferred):** AVM resource modules accept a `roleAssignments` array, so assign the role where the
    module deploys the resource. Pin the module version per
-   [AVM modules](../apex-azure-defaults/references/avm-modules.md).
+   `$PLUGIN_ROOT/skills/apex-azure-defaults/references/avm-modules.md`.
 
    ```bicep
    module storage 'br/public:avm/res/storage/storage-account:<version>' = {

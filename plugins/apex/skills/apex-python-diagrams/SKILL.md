@@ -1,6 +1,6 @@
 ---
 name: apex-python-diagrams
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 argument-hint: "diagram or chart type, project and output path"
 description: "**UTILITY SKILL** — Python diagram generation for Azure architectures, WAF/cost/compliance charts, ERDs, swimlanes, timelines, and wireframes. WHEN: 'architecture diagram', 'WAF bar chart', 'cost chart', 'ERD', 'swimlane', 'timeline', 'wireframe'. DO NOT USE FOR: inline Mermaid diagrams (apex-mermaid)."
@@ -81,7 +81,9 @@ Draw the approved specification faithfully; never redesign or invent unapproved 
    _SCRIPTS = next(
        p for p in [
            *( [Path(_ROOT) / "skills/apex-python-diagrams/scripts", Path(_ROOT) / "plugins/apex/skills/apex-python-diagrams/scripts"] if _ROOT else [] ),
+           Path.home() / ".copilot/installed-plugins/awesome-copilot/apex/skills/apex-python-diagrams/scripts",
            Path.home() / ".copilot/installed-plugins/apex-plugins/apex/skills/apex-python-diagrams/scripts",
+           *sorted((Path.home() / ".copilot/installed-plugins").glob("*/apex/skills/apex-python-diagrams/scripts")),
            Path("plugins/apex/skills/apex-python-diagrams/scripts"),
            Path(".github/skills/apex-python-diagrams/scripts"),
        ] if p.is_dir()

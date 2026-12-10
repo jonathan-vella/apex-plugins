@@ -1,6 +1,6 @@
 ---
 name: apex-azure-deploy
-user-invocable: true
+user-invocable: false
 disable-model-invocation: false
 argument-hint: "prepared project, target environment and deployment scope"
 description: "**WORKFLOW SKILL** — Execute Azure deployments (azd up, azd deploy, terraform apply) for already-prepared apps with built-in error recovery. WHEN: 'run azd up', 'run azd deploy', 'push to production', 'go live', 'bicep deploy', 'terraform apply', 'publish to Azure'. DO NOT USE FOR: creating new apps (apex-azure-prepare), pre-deploy checks (apex-azure-validate)."
@@ -15,8 +15,8 @@ metadata:
 ## Workflow Routing
 
 Resolve workflow identity and requested action before the generic prerequisite chain, per
-[`apex-azure-validate`](../apex-azure-validate/SKILL.md#workflow-and-requested-action).
-For APEX, route Bicep to `07b-Bicep Deploy` and Terraform to `07t-Terraform Deploy`, then stop this generic
+`$PLUGIN_ROOT/skills/apex-azure-validate/SKILL.md` (§ Workflow and Requested Action).
+For APEX, route Bicep to `apex:deploy` and Terraform to `apex:deploy`, then stop this generic
 pipeline. Do not create a generic plan or use generic auto-prepare/checklist/recipe recovery for APEX.
 Missing APEX artifacts return to their owning step; a generic validation proof cannot replace the APEX handoff or L3.
 For validation-only, route to validation and stop; preview-only must stop before apply.
@@ -85,7 +85,7 @@ The `azd` tool validates `azure.yaml` and returns troubleshooting guidance; it d
 
 ## References
 
-- [azd vs deploy.ps1 guide](../apex-iac-common/references/azd-vs-deploy-guide.md) - Comparison, conventions, workflow
+- `$PLUGIN_ROOT/skills/apex-iac-common/references/azd-vs-deploy-guide.md` - azd vs deploy.ps1 comparison, conventions, workflow
 - [Troubleshooting](references/troubleshooting.md) - Common issues and solutions
 - [Post-Deployment Steps](references/recipes/azd/post-deployment.md) - SQL + EF Core setup
 

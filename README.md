@@ -41,7 +41,7 @@ flowchart LR
     U[User in VS Code / CLI / App] --> A[APEX Entry-Point Agent]
     A --> S[12 Hidden Specialist Agents<br/>Requirements · Architect · Design · Governance<br/>IaC Planner · CodeGen · Deploy · As-Built + 4 Subagents]
     A --> R[Built-in rubber-duck<br/>Adversarial Reviews]
-    S --> SK[43 Portable Skills<br/>WAF · Bicep/Terraform · Diagrams · RFI/RFP · /apex-*]
+    S --> SK[36 Portable Skills<br/>WAF · Bicep/Terraform · Diagrams · RFI/RFP · /apex-*]
     S --> M1[apex-mcp<br/>8 Offline Tools + Python 3.15 Recall]
     S --> M2[apex-azure-mcp<br/>Read-Only @azure/mcp@3.0.0 · 44 Namespaces]
     U -. advisory preToolUse .-> H[pretool-guard.mjs<br/>Blocks unapproved cloud writes]
@@ -50,7 +50,7 @@ flowchart LR
 | Component | Summary |
 |---|---|
 | **Entry-point agent** | Single visible **`APEX`** agent in your agent picker — orchestrates 12 hidden specialist agents (`user-invocable: false`) and built-in `rubber-duck` reviews |
-| **43 portable skills** | End-to-end Azure architecture, governance, Bicep/Terraform AVM, Python & Mermaid diagrams, RFI/RFP pursuits, standalone WAF assessments, plus `/apex-onboard`, `/apex-start`, `/apex-resume`, `/apex-waf-assess`, `/apex-health` |
+| **36 portable skills** | End-to-end Azure architecture, governance, Bicep/Terraform AVM (incl. `.tftest.hcl` & brownfield import), Python & Mermaid diagrams, RFI/RFP pursuits, standalone WAF assessments, plus clean `/apex-*` slash workflows (`/apex-onboard`, `/apex-start`, `/apex-resume`, `/apex-waf-assess`, `/apex-health`, `/apex-rfi-rfp`, `/apex-github-operations`, `/apex-adapt-archetype`) |
 | **Repo onboarding & Governance Action** | Interactive `/apex-onboard` + standalone `scripts/apex-onboard.mjs` CLI and reusable `actions/governance-baseline` composite GitHub Action (least-privilege 7-action custom RBAC + OIDC) |
 | **`apex-mcp` server** | Bundled offline MCP `2026-07-28` server with 8 action-routed tools (`apex_session`, `apex_review`, `apex_requirements`, `apex_cost`, `apex_iac`, `apex_catalog`, `apex_governance`, `apex_health`) and Python 3.15 session recall |
 | **`apex-azure-mcp` server** | Collision-free, read-only `@azure/mcp@3.0.0` across 44 allowlisted namespaces — safe alongside `microsoft/azure-skills` |
@@ -73,7 +73,7 @@ flowchart LR
 
 ## Enterprise Pinning
 
-Pin `apex-plugins` to an immutable tag or commit SHA in `.github/copilot/settings.json`:
+Pin `apex-plugins` to an immutable peeled commit SHA (recommended; resolve via `git ls-remote https://github.com/jonathan-vella/apex-plugins 'refs/tags/v1.4.3^{}'`) or release tag in `.github/copilot/settings.json`:
 
 ```json
 {
@@ -81,7 +81,7 @@ Pin `apex-plugins` to an immutable tag or commit SHA in `.github/copilot/setting
     "apex-plugins": {
       "source": "github",
       "repo": "jonathan-vella/apex-plugins",
-      "ref": "v1.2.0"
+      "ref": "20fe6f34356f78f6ef66216d91c2bbaa92b6c6cf"
     }
   },
   "enabledPlugins": {
