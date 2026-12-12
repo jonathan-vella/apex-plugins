@@ -93,7 +93,7 @@ function resolveSessionStatePath(projectDir) {
 var POLICY_FILE = /^(?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json$/;
 var PRIVATE_PROJECT = /^(?!\.{1,2}$)[A-Za-z0-9_.-]{1,100}$/;
 var PRIVATE_POLICY_REFERENCE = /^apex-private-policy:\/\/([A-Za-z0-9_.-]{1,100})\/([a-f0-9]{32})\/((?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json)$/;
-function privatePolicyContext(projectDir, filename) {
+function privatePolicyContext(projectDir, filename, options = {}) {
   if (POLICY_FILE.test(filename)) {
     const pdir = projectDirFromPath(projectDir);
     const stateFile = resolveSessionStatePath(pdir);
@@ -104,7 +104,7 @@ function privatePolicyContext(projectDir, filename) {
         const reference = record.value.scope_ref;
         if (!/^[a-f0-9]{32}$/.test(reference)) throw new Error("Invalid private policy scope reference");
         const workspace = fs2.realpathSync(path.dirname(path.dirname(pdir)));
-        const stateHome = process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state");
+        const stateHome = options?.stateHome || process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state");
         if (!path.isAbsolute(stateHome)) throw new Error("Private policy state home must be absolute");
         const hash = (value) => crypto2.createHash("sha256").update(canonicalJson(value)).digest("hex");
         const directory = path.join(stateHome, "apex", "policy", hash(workspace), reference);
@@ -3546,13 +3546,28 @@ function loadVerifiedReviewFileEnvelope(envelope, root) {
     nonempty(envelope.request_id) && nonempty(envelope.project_name) && nonempty(envelope.step) && ["default", "deep"].includes(envelope.review_depth) && nonempty(envelope.request_path) && /^[a-f0-9]{64}$/.test(envelope.request_sha256 ?? ""),
     "APEX_REVIEW_FILE requires request_id, project_name, step, review_depth, request_path, and 64-hex request_sha256"
   );
+  const resolvedRoot = path4.resolve(root);
+  const realRoot = fs5.realpathSync(root);
+  let normalizedRequestPath = String(envelope.request_path).trim();
+  if (path4.isAbsolute(normalizedRequestPath)) {
+    const candidate = path4.resolve(normalizedRequestPath);
+    const relFromResolved = path4.relative(resolvedRoot, candidate);
+    const relFromReal = path4.relative(realRoot, candidate);
+    const rel = relFromResolved !== "" && !relFromResolved.startsWith("..") && !path4.isAbsolute(relFromResolved) ? relFromResolved : relFromReal;
+    requireEvidence(
+      rel !== "" && !rel.startsWith("..") && !path4.isAbsolute(rel),
+      "APEX_REVIEW_FILE request_path must be a normalized workspace-relative path"
+    );
+    normalizedRequestPath = rel.split(path4.sep).join("/");
+  } else {
+    normalizedRequestPath = normalizedRequestPath.replace(/\\/g, "/");
+  }
   requireEvidence(
-    !path4.isAbsolute(envelope.request_path) && !envelope.request_path.includes("\\") && !envelope.request_path.split("/").some((part) => ["", ".", ".."].includes(part)),
+    !path4.isAbsolute(normalizedRequestPath) && !normalizedRequestPath.includes("\\") && !normalizedRequestPath.split("/").some((part) => ["", ".", ".."].includes(part)),
     "APEX_REVIEW_FILE request_path must be a normalized workspace-relative path"
   );
-  const realRoot = fs5.realpathSync(root);
   let cursor = realRoot;
-  for (const part of envelope.request_path.split("/")) {
+  for (const part of normalizedRequestPath.split("/")) {
     cursor = path4.join(cursor, part);
     const stat = fs5.lstatSync(cursor);
     requireEvidence(!stat.isSymbolicLink(), "APEX_REVIEW_FILE request_path must not traverse symlinks");
@@ -3887,11 +3902,12 @@ function extractReview(events, workerId, parentId, { root = process.cwd() } = {}
         `ENOENT: no such file or directory, open '${readPath}'`
       ].includes(message) && (correctedPrivateRead === void 0 || correctedPrivateRead === toolFinish.data.toolCallId);
       const retryPath = privateCorrection ? privateInput.read_path : readPath;
+      const previewRetryPath = Array.isArray(input.private_inputs) && nonempty(readPath) ? input.private_inputs.find((entry) => object(entry) && entry.read_path === readPath)?.preview_read_path ?? null : null;
       const isSearchTool = ["rg", "grep"].includes(toolStart.data?.toolName);
       const searchScope = toolStart.data?.arguments?.paths ?? toolStart.data?.arguments?.path ?? null;
       const validSearchScope = searchScope === null || nonempty(searchScope) || Array.isArray(searchScope) && searchScope.length > 0 && searchScope.every(nonempty);
-      const recoveredView = toolStart.data?.toolName === "view" && nonempty(readPath) && (message === "view_range out of bounds" || privateCorrection) && worker.some(
-        (retry) => retry.type === "tool.execution_start" && retry.data?.toolName === "view" && retry.data?.arguments?.path === retryPath && events.indexOf(retry) > events.indexOf(toolFinish) && worker.some(
+      const recoveredView = toolStart.data?.toolName === "view" && nonempty(readPath) && (message === "view_range out of bounds" || /^File too large\b/i.test(String(message ?? "")) || privateCorrection) && worker.some(
+        (retry) => retry.type === "tool.execution_start" && retry.data?.toolName === "view" && (retry.data?.arguments?.path === retryPath || nonempty(previewRetryPath) && retry.data?.arguments?.path === previewRetryPath) && events.indexOf(retry) > events.indexOf(toolFinish) && worker.some(
           (finish) => finish.type === "tool.execution_complete" && finish.data?.toolCallId === retry.data.toolCallId && successful(finish) && events.indexOf(finish) > events.indexOf(retry) && events.indexOf(finish) < events.indexOf(response)
         )
       );
@@ -4028,7 +4044,26 @@ function preflightReviewRequest(input, root = process.cwd()) {
         cacheInputs(support.path, root, input.cache_inputs.reviewer).artifact_sha === support.sha256,
         "supporting bytes changed"
       );
-      if (privateInput) privateInputs.push({ reference: support.path, read_path: resolved });
+      if (privateInput) {
+        const previewPath = resolved.endsWith(".json") ? resolved.replace(/\.json$/, ".preview.md") : null;
+        let previewEntry = {};
+        if (previewPath && fs5.existsSync(previewPath)) {
+          const pStat = fs5.lstatSync(previewPath);
+          requireEvidence(
+            !pStat.isSymbolicLink() && pStat.isFile() && (process.platform === "win32" || (pStat.mode & 63) === 0),
+            "Private policy preview must be an owner-only regular file"
+          );
+          previewEntry = {
+            preview_read_path: previewPath,
+            preview_sha256: createHash3("sha256").update(fs5.readFileSync(previewPath)).digest("hex")
+          };
+        }
+        privateInputs.push({
+          reference: support.path,
+          read_path: resolved,
+          ...previewEntry
+        });
+      }
     }
   }
   for (const expected of requiredPrivateReviewInputs(

@@ -8165,7 +8165,7 @@ function resolveInSubdir(projectDir, subdir, filename) {
   return isLayoutV2(pdir) ? v2 : v1;
 }
 var POLICY_FILE = /^(?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json$/;
-function privatePolicyContext(projectDir, filename) {
+function privatePolicyContext(projectDir, filename, options = {}) {
   if (POLICY_FILE.test(filename)) {
     const pdir = projectDirFromPath(projectDir);
     const stateFile = resolveSessionStatePath(pdir);
@@ -8176,7 +8176,7 @@ function privatePolicyContext(projectDir, filename) {
         const reference = record.value.scope_ref;
         if (!/^[a-f0-9]{32}$/.test(reference)) throw new Error("Invalid private policy scope reference");
         const workspace = fs2.realpathSync(path.dirname(path.dirname(pdir)));
-        const stateHome = process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state");
+        const stateHome = options?.stateHome || process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state");
         if (!path.isAbsolute(stateHome)) throw new Error("Private policy state home must be absolute");
         const hash = (value) => crypto.createHash("sha256").update(canonicalJson(value)).digest("hex");
         const directory = path.join(stateHome, "apex", "policy", hash(workspace), reference);
@@ -8207,9 +8207,9 @@ function privatePolicyContext(projectDir, filename) {
   }
   return null;
 }
-function resolveContractPath(projectDir, filename) {
+function resolveContractPath(projectDir, filename, options = {}) {
   if (["04-governance-constraints.json", "04-policy-feasibility.json"].includes(filename)) {
-    const context = privatePolicyContext(projectDir, filename);
+    const context = privatePolicyContext(projectDir, filename, options);
     if (context) return context.target;
   }
   return resolveInSubdir(projectDir, "contracts", filename);
@@ -10427,16 +10427,42 @@ function serviceRecipe(line) {
   if (service === "virtual network") return void 0;
   if (/^(front door|front door service)$/.test(service)) return ["hours", "requests", "egress_gb"];
   if (/^(foundry models|openai|cognitive services)$/.test(service)) return ["input_tokens", "output_tokens"];
-  if (service === "dns") return ["zones", "queries"];
+  if (/^(private )?dns(?: zones?)?$/.test(service)) return ["zones", "queries"];
   if (service === "sql database" && /serverless/i.test(line.sku)) return ["vcore_seconds", "storage_gb"];
   if (service === "key vault" && /hsm pool/i.test(line.product_name ?? "")) return null;
-  if (/^(key vault|log analytics|monitor)$/.test(service)) return [];
-  if (/^(app service|virtual machines?|sql database|sql managed instance|bastion|container registry|managed redis|redis cache|cache for redis)$/.test(
+  if (/^(key vault|log analytics(?: workspace)?|monitor)$/.test(service)) return [];
+  if (/^(app service(?: plan)?|virtual machines?|sql database|sql managed instance|bastion|container registry|managed redis|redis cache|cache for redis)$/.test(
     service
   ))
     return null;
   return void 0;
 }
+var ALLOWED_REQUEST_LINE_KEYS = /* @__PURE__ */ new Set([
+  "name",
+  "label",
+  "service_name",
+  "sku",
+  "region",
+  "quantity",
+  "usage",
+  "meter_name",
+  "upper_bound_ok",
+  "notes",
+  "subscription",
+  "resource_id",
+  "charge_id",
+  "commitment",
+  "product_name",
+  "sku_name",
+  "billing_region",
+  "native_unit",
+  "meter_applicability",
+  "operating_system",
+  "license",
+  "redundancy",
+  "hours_per_month",
+  "ri_breakeven_verified"
+]);
 function validateBillableDimensions(line, purpose) {
   if (purpose === "rate-quote") {
     if (!String(line.service_name ?? "").trim()) return [`${line.name}: service_name is required`];
@@ -10445,6 +10471,17 @@ function validateBillableDimensions(line, purpose) {
   const recipe = serviceRecipe(line);
   if (recipe === void 0) return [`${line.name}: unsupported service recipe; explicit billing-input gap`];
   const errors = validateUsageEntry(line.name, line.service_name, line.sku, line.usage);
+  if (Object.hasOwn(line, "pricing_context")) {
+    errors.push(
+      `${line.name}: pricing_context is unverifiable from native retail evidence; remove 'pricing_context' and put freeform context in 'notes'`
+    );
+  }
+  if (line.source_kind !== "manifest" && line.input_semantics && typeof line.input_semantics === "object") {
+    for (const key of Object.keys(line.input_semantics)) {
+      if (key === "pricing_context" || ALLOWED_REQUEST_LINE_KEYS.has(key)) continue;
+      errors.push(`${line.name}: unsupported request key '${key}'; remove it or move freeform context to 'notes'`);
+    }
+  }
   const serviceLower = String(line.service_name ?? "").toLowerCase().replace(/^azure /, "");
   const usageList = Array.isArray(line.usage) ? line.usage : line.usage ? [line.usage] : [];
   const hasDim = (dim) => usageList.some((entry) => entry?.dimension === dim || Object.hasOwn(entry ?? {}, dim));
@@ -10505,10 +10542,15 @@ var SERVICE_QUERY_GROUP_ALIASES = /* @__PURE__ */ new Map([
   ["azure storage", "Storage"],
   ["storage", "Storage"],
   ["storage account", "Storage"],
+  ["storage accounts", "Storage"],
+  ["azure storage account", "Storage"],
+  ["azure storage accounts", "Storage"],
   ["managed disks", "Storage"],
   ["azure managed disks", "Storage"],
   ["app service", "Azure App Service"],
   ["azure app service", "Azure App Service"],
+  ["app service plan", "Azure App Service"],
+  ["azure app service plan", "Azure App Service"],
   ["container registry", "Container Registry"],
   ["azure container registry", "Container Registry"],
   ["application gateway", "Application Gateway"],
@@ -10529,14 +10571,26 @@ var SERVICE_QUERY_GROUP_ALIASES = /* @__PURE__ */ new Map([
   ["key vault", "Key Vault"],
   ["azure log analytics", "Log Analytics"],
   ["log analytics", "Log Analytics"],
+  ["log analytics workspace", "Log Analytics"],
+  ["azure log analytics workspace", "Log Analytics"],
   ["dns", "Azure DNS"],
   ["azure dns", "Azure DNS"],
+  ["dns zone", "Azure DNS"],
+  ["dns zones", "Azure DNS"],
+  ["private dns", "Azure DNS"],
+  ["azure private dns", "Azure DNS"],
+  ["private dns zone", "Azure DNS"],
+  ["private dns zones", "Azure DNS"],
+  ["azure private dns zone", "Azure DNS"],
+  ["azure private dns zones", "Azure DNS"],
   ["cosmos db", "Azure Cosmos DB"],
   ["azure cosmos db", "Azure Cosmos DB"],
   ["private link", "Virtual Network"],
   ["azure private link", "Virtual Network"],
   ["private endpoint", "Virtual Network"],
+  ["private endpoints", "Virtual Network"],
   ["azure private endpoint", "Virtual Network"],
+  ["azure private endpoints", "Virtual Network"],
   ["virtual network private link", "Virtual Network"],
   ["virtual network", "Virtual Network"],
   ["public ip", "Virtual Network"],
@@ -10556,6 +10610,13 @@ var SERVICE_QUERY_GROUP_ALIASES = /* @__PURE__ */ new Map([
 function normalizeQueryGroupService(serviceName) {
   const key = String(serviceName ?? "").trim().toLowerCase();
   return SERVICE_QUERY_GROUP_ALIASES.get(key) ?? String(serviceName ?? "").trim();
+}
+function normalizeStorageProductName(productName, serviceName) {
+  if (!productName) return productName;
+  if (normalizeQueryGroupService(serviceName) === "Storage" && /^storage\s*v2$/i.test(String(productName).trim())) {
+    return "Blob Storage";
+  }
+  return productName;
 }
 function serviceMatchesLine(row, lineServiceName) {
   const lineGroup = normalizeQueryGroupService(lineServiceName);
@@ -10606,7 +10667,11 @@ function skuMatchesNative(requestedSku, row, serviceName) {
       return true;
   }
   if (svc === "Virtual Network") {
-    if (/^standard\s+private\s+endpoint$/i.test(req) && nativeSku === "Standard") return true;
+    if (/^(?:standard\s+)?private\s+(?:endpoint|link)$/i.test(req) && nativeSku === "Standard") return true;
+  }
+  if (svc === "Azure DNS") {
+    if (/^private(?:\s+dns)?(?:\s+zones?)?$/i.test(req) && nativeSku === "Private") return true;
+    if (/^public(?:\s+dns)?(?:\s+zones?)?$/i.test(req) && nativeSku === "Public") return true;
   }
   if (svc === "Azure Monitor") {
     if (/metric\s+alerts?/i.test(req) && /^(?:metric alerts|standard|alerts)$/i.test(nativeSku)) return true;
@@ -10733,7 +10798,7 @@ function validateUsageEntry(lineName, serviceName, sku, usage) {
   const problems = [];
   const items = Array.isArray(usage) ? usage : usage && typeof usage === "object" ? [usage] : [];
   if (items.length === 0) {
-    if (VARIABLE_SERVICE_NAMES.has(serviceName) || /^(azure )?(key vault|log analytics|dns)$/i.test(serviceName)) {
+    if (VARIABLE_SERVICE_NAMES.has(serviceName) || /^(azure )?(key vault|log analytics(?: workspace)?|(?:private )?dns(?: zones?)?)$/i.test(serviceName)) {
       problems.push(`${lineName}: variable-usage service '${serviceName}' requires explicit usage`);
     }
     if (serviceName === "Azure Monitor" && /alert/i.test(`${sku} ${lineName}`)) {
@@ -11087,6 +11152,15 @@ function computeComponentCost(component, defaultQuantity = 1, options = {}) {
     if (Object.hasOwn(component, key) && (typeof component[key] !== "number" || !Number.isFinite(component[key]) || component[key] < 0))
       throw new Error(`${key} must be an explicit finite nonnegative number`);
   }
+  if (component.confirmed_zero === true) {
+    if (component.reservation_term) {
+      throw new Error("confirmed_zero component is not allowed for reservation commitments");
+    }
+    if (usageAmount !== 0 || component.retail_price !== void 0 && component.retail_price !== 0) {
+      throw new Error("confirmed_zero component must have usage_amount === 0 and retail_price === 0");
+    }
+    return 0;
+  }
   if (component.reservation_term) {
     const months = component.reservation_term === "3 Years" ? 36 : component.reservation_term === "1 Year" ? 12 : null;
     if (!months) throw new Error(`Unsupported reservation_term '${component.reservation_term}'`);
@@ -11243,7 +11317,7 @@ function bindCostRequest(rawRequest, { requestPath, cwd = process.cwd() } = {}) 
   };
   const filename = path6.join(
     evidenceDirectory(normalized.output_path),
-    `request-${source.sha256}-${binding.request_sha256}.json`
+    `request-${source.sha256.slice(0, 16)}-${binding.request_sha256.slice(0, 16)}.json`
   );
   const bytes = `${JSON.stringify(binding, null, 2)}
 `;
@@ -11281,14 +11355,28 @@ function validateOriginalRequest(estimate, catalogs, options, errors) {
   const derivedReference = path6.join(
     path6.dirname(rawRequest.output_path),
     "pricing-evidence",
+    `request-${original.sha256.slice(0, 16)}-${estimate.request_sha256.slice(0, 16)}.json`
+  );
+  const legacyReference = path6.join(
+    path6.dirname(rawRequest.output_path),
+    "pricing-evidence",
     `request-${original.sha256}-${estimate.request_sha256}.json`
   );
-  const bindingReference = options.requestBindingPath ?? (path6.isAbsolute(derivedReference) ? path6.relative(options.cwd, derivedReference).replaceAll(path6.sep, "/") : derivedReference);
+  const toRelativeRef = (ref) => path6.isAbsolute(ref) ? path6.relative(options.cwd, ref).replaceAll(path6.sep, "/") : ref;
+  const bindingReference = options.requestBindingPath ?? toRelativeRef(derivedReference);
   let currentSnapshot;
   try {
     currentSnapshot = readEvidence(bindingReference);
   } catch (cause) {
-    throw new Error("Original request/preflight binding differs or is missing", { cause });
+    if (!options.requestBindingPath) {
+      try {
+        currentSnapshot = readEvidence(toRelativeRef(legacyReference));
+      } catch {
+        throw new Error("Original request/preflight binding differs or is missing", { cause });
+      }
+    } else {
+      throw new Error("Original request/preflight binding differs or is missing", { cause });
+    }
   }
   snapshots.push(currentSnapshot);
   const current = JSON.parse(currentSnapshot.bytes);
@@ -11399,9 +11487,9 @@ function validateNativeConversion(conversion) {
   else if (/^1\s*seconds?$/i.test(native) && usage === "vcpu_seconds") scale = 1;
   else if (/^1\s*gi?b\s*seconds?$/i.test(native) && usage === "gib_seconds") scale = 1;
   else if (/^(1\s*\/\s*)?days?$/i.test(native) && usage === "days") scale = 1;
-  else if (/^(1\s*\/\s*)?months?$/i.test(native) && ["months", "protected_instances", "circuits", "zones"].includes(usage))
+  else if (/^(1\s*\/\s*)?months?$/i.test(native) && ["months", "protected_instances", "circuits", "zones", "monitored_resources", "monitored-resources", "alert_rules", "time_series", "resources"].includes(usage))
     scale = 1;
-  else if (/^(1\s*)?GB(\s*\/\s*Month)?$/.test(native) && ["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb", "ingested_gb"].includes(usage))
+  else if (/^(1\s*)?GB(\s*\/\s*Month)?$/.test(native) && ["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb", "ingested_gb", "ingestion_gb"].includes(usage))
     scale = 1;
   else if (/^(1\s*)?TB(\s*\/\s*Month)?$/.test(native) && ["TB", "capacity_tb"].includes(usage)) scale = 1;
   else if (/^100\s*TB(\s*\/\s*Month)?$/i.test(native) && usage === "GB") scale = 102400;
@@ -11675,10 +11763,10 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
       errors.push(`Selection binding invalid: ${selErr.message}`);
     }
   }
-  if (!catalogs.size) errors.push("Every COMPLETE result requires exact captured evidence");
   const used = /* @__PURE__ */ new Set();
   const seen = /* @__PURE__ */ new Set();
   const aggregateTierGroups = /* @__PURE__ */ new Set();
+  let hasNonZeroComponent = false;
   for (const resource of Array.isArray(estimate.resources) ? estimate.resources : []) {
     if (!resource || typeof resource !== "object") {
       errors.push("Missing, duplicate or unrequested pricing resource");
@@ -11712,6 +11800,37 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
     const duplicated = /* @__PURE__ */ new Set();
     for (const component of components) {
       try {
+        if (component.confirmed_zero === true) {
+          if (quote) throw new Error("confirmed_zero component is not allowed in rate-quote mode");
+          if (input.commitment?.type === "reservation" || Object.hasOwn(component, "reservation_term"))
+            throw new Error(
+              "confirmed_zero component is not allowed for reservation commitments; prepaid commitments remain payable"
+            );
+          if (component.evidence_ref !== void 0)
+            throw new Error("confirmed_zero component must not carry evidence_ref");
+          if (component.usage_amount !== 0 || component.retail_price !== void 0 && component.retail_price !== 0)
+            throw new Error("confirmed_zero component must have usage_amount === 0 and retail_price === 0");
+          const usage2 = Array.isArray(input.usage) ? input.usage : input.usage ? [input.usage] : [];
+          const dimension2 = component.usage_dimension;
+          let usageIndex2 = component.usage_index;
+          if (usageIndex2 !== void 0 && (!Number.isInteger(usageIndex2) || usageIndex2 < 0 || usageIndex2 >= usage2.length))
+            throw new Error("Component usage_index does not identify a requested usage entry");
+          if (usage2.length > 1 && (!Number.isInteger(usageIndex2) || usageIndex2 < 0 || usageIndex2 >= usage2.length))
+            throw new Error("Multiple usage entries require an explicit usage_index for every component");
+          if (usage2.length === 1) usageIndex2 = 0;
+          const declared2 = usage2[usageIndex2];
+          if (!declared2 || declared2.zero_usage_confirmed !== true)
+            throw new Error("confirmed_zero component requires declared zero usage with zero_usage_confirmed: true");
+          if (dimension2 && declared2.dimension !== dimension2 && !Object.hasOwn(declared2, dimension2))
+            throw new Error("Component usage dimension does not identify its requested usage entry");
+          const amount2 = declared2.dimension === dimension2 || !dimension2 ? declared2.amount : declared2[dimension2];
+          if (amount2 !== 0 || declared2.scope !== component.usage_scope)
+            throw new Error("confirmed_zero component contradicts declared usage");
+          covered.add(`${usageIndex2}:${Object.hasOwn(declared2, "amount") ? "amount" : dimension2}`);
+          computeComponentCost(component, input.quantity);
+          continue;
+        }
+        hasNonZeroComponent = true;
         const ref = component.evidence_ref;
         if (!ref?.evidence_path || !Array.isArray(ref.row_sha256) || !ref.row_sha256.length)
           throw new Error("Component requires evidence_ref {evidence_path,row_sha256:[]}");
@@ -11740,9 +11859,10 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
         const usageEntriesEarly = Array.isArray(input.usage) ? input.usage : input.usage ? [input.usage] : [];
         const applicableUsageEarly = usageEntriesEarly[usageEntriesEarly.length === 1 ? 0 : component.usage_index];
         const isCompanionBw = isCompanionBandwidthEgress(input, component, applicableUsageEarly, first);
-        if (!isCompanionBw && input.product_name && input.product_name !== first.productName)
+        const expectedProduct = normalizeStorageProductName(input.product_name, input.service_name);
+        if (!isCompanionBw && expectedProduct && expectedProduct !== first.productName)
           throw new Error("Selected native product contradicts request");
-        if (!isCompanionBw && input.meter_name && input.meter_name !== first.meterName)
+        if (!isCompanionBw && input.meter_name && !meterMatchesRequest(input.meter_name, first.meterName))
           throw new Error("Selected native meter contradicts request");
         for (const [field, native] of [
           ["sku_name", "skuName"],
@@ -11801,7 +11921,7 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
           throw new Error("Requested redundancy is unverifiable from native identity");
         const explicitSelectionMatch = Boolean(estimate.selection_binding_sha256 && component.selected_meter_identity) && component.selected_meter_identity === identity(first);
         const applicable = catalog.meters.filter(
-          (row) => (companionBandwidth ? normalizeQueryGroupService(row.serviceName) === "Bandwidth" : serviceMatchesLine(row, input.service_name) && skuMatchesNative(input.sku, row, input.service_name)) && row.type === expectedPriceType && (!expectedReservationTerm || row.reservationTerm === expectedReservationTerm) && row.unitOfMeasure === first.unitOfMeasure && row.armRegionName === first.armRegionName && (companionBandwidth || !input.product_name || row.productName === input.product_name) && (companionBandwidth || meterMatchesRequest(input.meter_name, row.meterName)) && (!applicableUsage?.meter_name || row.meterName === applicableUsage.meter_name) && (!explicitSelectionMatch || identity(row) === component.selected_meter_identity)
+          (row) => (companionBandwidth ? normalizeQueryGroupService(row.serviceName) === "Bandwidth" : serviceMatchesLine(row, input.service_name) && skuMatchesNative(input.sku, row, input.service_name)) && row.type === expectedPriceType && (!expectedReservationTerm || row.reservationTerm === expectedReservationTerm) && row.unitOfMeasure === first.unitOfMeasure && row.armRegionName === first.armRegionName && (companionBandwidth || !expectedProduct || row.productName === expectedProduct) && (companionBandwidth || meterMatchesRequest(input.meter_name, row.meterName)) && (!applicableUsage?.meter_name || row.meterName === applicableUsage.meter_name) && (!explicitSelectionMatch || identity(row) === component.selected_meter_identity)
         );
         if (new Set(applicable.map(identity)).size > 1)
           throw new Error("Ambiguous native product/meter applicability; request must select exact product/meter");
@@ -11814,7 +11934,7 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
           if (rowType !== expectedPriceType || rowRegion !== first.armRegionName) return false;
           const exactSameMeter = rawRow.serviceName === first.serviceName && rawRow.productName === first.productName && rawRow.skuName === first.skuName && rawRow.meterName === first.meterName;
           if (exactSameMeter) return true;
-          const potentiallyApplicable = !companionBandwidth && serviceMatchesLine(rawRow, input.service_name) && skuMatchesNative(input.sku, rawRow, input.service_name) && rawRow.unitOfMeasure === first.unitOfMeasure && (!input.product_name || rawRow.productName === input.product_name) && meterMatchesRequest(input.meter_name, rawRow.meterName) && (!applicableUsage?.meter_name || rawRow.meterName === applicableUsage.meter_name);
+          const potentiallyApplicable = !companionBandwidth && serviceMatchesLine(rawRow, input.service_name) && skuMatchesNative(input.sku, rawRow, input.service_name) && rawRow.unitOfMeasure === first.unitOfMeasure && (!expectedProduct || rawRow.productName === expectedProduct) && meterMatchesRequest(input.meter_name, rawRow.meterName) && (!applicableUsage?.meter_name || rawRow.meterName === applicableUsage.meter_name);
           return potentiallyApplicable;
         });
         if (conflictingSkipped) {
@@ -11825,7 +11945,8 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
         const duplicateKey = `${identity(first)}|${component.usage_index ?? 0}|${component.usage_dimension ?? "amount"}`;
         if (duplicated.has(duplicateKey)) throw new Error("Duplicate representations would double count a meter");
         duplicated.add(duplicateKey);
-        if (!quote && component.usage_scope === "aggregate" && selected.length > 1) {
+        const compUsageAmount = component.usage_amount ?? component.usage?.amount;
+        if (!quote && component.usage_scope === "aggregate" && selected.length > 1 && compUsageAmount !== 0) {
           const group = identity(first);
           if (aggregateTierGroups.has(group))
             throw new Error(
@@ -11928,6 +12049,9 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
         errors.push(`${resource.name}: ${error.message}`);
       }
     }
+  }
+  if (!catalogs.size && (quote || !Array.isArray(estimate.resources) || estimate.resources.length === 0 || hasNonZeroComponent)) {
+    errors.push("Every COMPLETE result requires exact captured evidence");
   }
   if (seen.size !== request.lines.length) errors.push("Incomplete request/resource coverage");
   if (used.size !== catalogs.size) errors.push("Unreferenced pricing evidence");

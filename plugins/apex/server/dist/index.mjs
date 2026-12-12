@@ -43474,7 +43474,7 @@ function resolveInSubdir(projectDir, subdir, filename) {
 var POLICY_FILE = /^(?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json$/;
 var PRIVATE_PROJECT = /^(?!\.{1,2}$)[A-Za-z0-9_.-]{1,100}$/;
 var PRIVATE_POLICY_REFERENCE = /^apex-private-policy:\/\/([A-Za-z0-9_.-]{1,100})\/([a-f0-9]{32})\/((?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json)$/;
-function privatePolicyContext(projectDir, filename) {
+function privatePolicyContext(projectDir, filename, options = {}) {
   if (POLICY_FILE.test(filename)) {
     const pdir = projectDirFromPath(projectDir);
     const stateFile = resolveSessionStatePath(pdir);
@@ -43485,7 +43485,7 @@ function privatePolicyContext(projectDir, filename) {
         const reference = record2.value.scope_ref;
         if (!/^[a-f0-9]{32}$/.test(reference)) throw new Error("Invalid private policy scope reference");
         const workspace = fs4.realpathSync(path3.dirname(path3.dirname(pdir)));
-        const stateHome = process.env.XDG_STATE_HOME || path3.join(os2.homedir(), ".local", "state");
+        const stateHome = options?.stateHome || process.env.XDG_STATE_HOME || path3.join(os2.homedir(), ".local", "state");
         if (!path3.isAbsolute(stateHome)) throw new Error("Private policy state home must be absolute");
         const hash2 = (value) => crypto3.createHash("sha256").update(canonicalJson(value)).digest("hex");
         const directory = path3.join(stateHome, "apex", "policy", hash2(workspace), reference);
@@ -43516,9 +43516,9 @@ function privatePolicyContext(projectDir, filename) {
   }
   return null;
 }
-function resolveContractPath(projectDir, filename) {
+function resolveContractPath(projectDir, filename, options = {}) {
   if (["04-governance-constraints.json", "04-policy-feasibility.json"].includes(filename)) {
-    const context = privatePolicyContext(projectDir, filename);
+    const context = privatePolicyContext(projectDir, filename, options);
     if (context) return context.target;
   }
   return resolveInSubdir(projectDir, "contracts", filename);
@@ -45748,6 +45748,30 @@ function resolvePricingCacheDir(explicitDir = null) {
   fs7.mkdirSync(resolved, { recursive: true, mode: 448 });
   return resolved;
 }
+function verifyCachedPages(pages, query, options = {}) {
+  if (!Array.isArray(pages) || pages.length === 0 || pages.length > MAX_PAGES) return false;
+  const now = options.now ?? Date.now();
+  const ttlMs = options.cacheTtlMs ?? CACHE_TTL_MS;
+  const initial = buildRetailCatalogUrl(query, options);
+  for (let i = 0; i < pages.length; i++) {
+    const page = pages[i];
+    if (!page || typeof page.raw_response !== "string" || typeof page.url !== "string") return false;
+    const digest = createHash4("sha256").update(rawPageBytes(page)).digest("hex");
+    if (digest !== page.response_sha256) return false;
+    const age = now - Date.parse(page.queried_at);
+    if (!Number.isFinite(age) || age < 0 || age > ttlMs) return false;
+    const body = JSON.parse(page.raw_response);
+    validateCatalogPage(body, query);
+    if (i === 0 && page.url !== initial.href) return false;
+    if (i < pages.length - 1) {
+      if (body.NextPageLink !== pages[i + 1].url) return false;
+      validateCatalogNextPageLink(body.NextPageLink, query, page.url, body.Items.length, options);
+    } else if (body.NextPageLink !== null) {
+      return false;
+    }
+  }
+  return true;
+}
 function readVerifiedCacheEntry(cacheDir, query, options = {}) {
   const queryHash = digestObject(query);
   const cacheFile = path7.join(cacheDir, `${queryHash}.json`);
@@ -45759,33 +45783,47 @@ function readVerifiedCacheEntry(cacheDir, query, options = {}) {
   }
   try {
     const parsed = JSON.parse(fs7.readFileSync(cacheFile, "utf8"));
-    if (parsed?.schema_version !== "retail-catalog-cache-v1" || digestObject(parsed.query) !== queryHash || !Array.isArray(parsed.pages) || parsed.pages.length === 0 || parsed.pages.length > MAX_PAGES) {
+    if (parsed?.schema_version !== "retail-catalog-cache-v1" || digestObject(parsed.query) !== queryHash || !verifyCachedPages(parsed.pages, query, options)) {
       return null;
-    }
-    const now = options.now ?? Date.now();
-    const ttlMs = options.cacheTtlMs ?? CACHE_TTL_MS;
-    const initial = buildRetailCatalogUrl(query, options);
-    for (let i = 0; i < parsed.pages.length; i++) {
-      const page = parsed.pages[i];
-      if (!page || typeof page.raw_response !== "string" || typeof page.url !== "string") return null;
-      const digest = createHash4("sha256").update(rawPageBytes(page)).digest("hex");
-      if (digest !== page.response_sha256) return null;
-      const age = now - Date.parse(page.queried_at);
-      if (!Number.isFinite(age) || age < 0 || age > ttlMs) return null;
-      const body = JSON.parse(page.raw_response);
-      validateCatalogPage(body, query);
-      if (i === 0 && page.url !== initial.href) return null;
-      if (i < parsed.pages.length - 1) {
-        if (body.NextPageLink !== parsed.pages[i + 1].url) return null;
-        validateCatalogNextPageLink(body.NextPageLink, query, page.url, body.Items.length, options);
-      } else if (body.NextPageLink !== null) {
-        return null;
-      }
     }
     return parsed;
   } catch {
     return null;
   }
+}
+function readVerifiedWorkspaceEvidence(evDir, query, options = {}) {
+  const queryHash = digestObject(query);
+  const prefix = `catalog-${queryHash.slice(0, 16)}-`;
+  let entries;
+  try {
+    entries = fs7.readdirSync(evDir);
+  } catch {
+    return null;
+  }
+  const skipResolved = options.skipPath ? path7.resolve(options.skipPath) : null;
+  let newest = null;
+  let newestTs = -Infinity;
+  for (const name of entries) {
+    if (!name.startsWith(prefix) || !name.endsWith(".json")) continue;
+    const candidatePath = path7.join(evDir, name);
+    if (skipResolved && path7.resolve(candidatePath) === skipResolved) continue;
+    try {
+      const st = fs7.lstatSync(candidatePath);
+      if (st.isSymbolicLink() || !st.isFile()) continue;
+      const parsed = JSON.parse(fs7.readFileSync(candidatePath, "utf8"));
+      if (parsed?.schema_version !== "retail-catalog-evidence-v1" || parsed?.status !== "COMPLETE" || parsed?.query_hash !== queryHash || digestObject(parsed.query) !== queryHash || !verifyCachedPages(parsed.pages, query, options)) {
+        continue;
+      }
+      const ts = Date.parse(parsed.pages[0].queried_at);
+      if (ts >= newestTs) {
+        newestTs = ts;
+        newest = parsed;
+      }
+    } catch {
+      continue;
+    }
+  }
+  return newest;
 }
 function writeCacheEntryAtomic(cacheDir, query, pages) {
   const queryHash = digestObject(query);
@@ -45850,18 +45888,21 @@ async function fetchRetailCatalogQuery({
   remainingRequests = 20,
   budgetTier = "standard",
   bypassCache = false,
+  cacheOnly = false,
   cacheDir = null,
   cacheTtlMs = CACHE_TTL_MS,
   minDelayMs = null,
   fetcher = fetch,
   cwd = process.cwd()
 }) {
+  if (cacheOnly && bypassCache) {
+    throw new Error("cacheOnly and bypassCache cannot both be true");
+  }
   const allowReservation = query?.priceType === "Reservation";
   const queryOpts = { allowReservation };
   const initial = buildRetailCatalogUrl(query, queryOpts);
   safePath(outputPath2);
   const evDir = evidenceDirectory(outputPath2);
-  const resolvedCacheDir = resolvePricingCacheDir(cacheDir);
   const queryHash = digestObject(query);
   const ledgerPath = path7.join(evDir, "request-ledger.json");
   const bindingSnapshot = readSnapshot(path7.resolve(cwd, requestBindingPath));
@@ -45874,8 +45915,13 @@ async function fetchRetailCatalogQuery({
       return { evidence: existing, evidencePath: bundlePath, relativeEvidencePath: relBundlePath, cacheHit: true, httpCalls: 0 };
     }
   }
+  let resolvedCacheDir = null;
+  const getCacheDir = () => {
+    if (!resolvedCacheDir) resolvedCacheDir = resolvePricingCacheDir(cacheDir);
+    return resolvedCacheDir;
+  };
   if (!bypassCache) {
-    const cached2 = readVerifiedCacheEntry(resolvedCacheDir, query, { ...queryOpts, cacheTtlMs });
+    const cached2 = readVerifiedWorkspaceEvidence(evDir, query, { ...queryOpts, cacheTtlMs, skipPath: bundlePath }) ?? readVerifiedCacheEntry(getCacheDir(), query, { ...queryOpts, cacheTtlMs });
     if (cached2) {
       const evidence2 = {
         schema_version: "retail-catalog-evidence-v1",
@@ -45919,6 +45965,10 @@ async function fetchRetailCatalogQuery({
       return { evidence: evidence2, evidencePath: bundlePath, relativeEvidencePath: relBundlePath, cacheHit: true, httpCalls: 0 };
     }
   }
+  if (cacheOnly) {
+    throw new Error("cacheOnly=true: no verified workspace evidence or cached catalog entry found for query");
+  }
+  const liveCacheDir = getCacheDir();
   const effectiveDelayMs = minDelayMs ?? (fetcher === fetch ? 250 : 0);
   const pages = [];
   const attempts = [];
@@ -45962,7 +46012,7 @@ async function fetchRetailCatalogQuery({
       }
       const issuedAt = (/* @__PURE__ */ new Date()).toISOString();
       updateAttempt(outputPath2, callId, { state: "issued", issued_at: issuedAt });
-      await paceOutboundRequest(resolvedCacheDir, effectiveDelayMs);
+      await paceOutboundRequest(liveCacheDir, effectiveDelayMs);
       httpCalls++;
       let response;
       try {
@@ -46064,7 +46114,7 @@ async function fetchRetailCatalogQuery({
   const totalItems = pages.reduce((sum, p) => sum + JSON.parse(p.raw_response).Items.length, 0);
   if (totalItems > 0) {
     try {
-      writeCacheEntryAtomic(resolvedCacheDir, query, pages);
+      writeCacheEntryAtomic(liveCacheDir, query, pages);
     } catch {
     }
   }
@@ -46618,16 +46668,42 @@ function serviceRecipe(line) {
   if (service === "virtual network") return void 0;
   if (/^(front door|front door service)$/.test(service)) return ["hours", "requests", "egress_gb"];
   if (/^(foundry models|openai|cognitive services)$/.test(service)) return ["input_tokens", "output_tokens"];
-  if (service === "dns") return ["zones", "queries"];
+  if (/^(private )?dns(?: zones?)?$/.test(service)) return ["zones", "queries"];
   if (service === "sql database" && /serverless/i.test(line.sku)) return ["vcore_seconds", "storage_gb"];
   if (service === "key vault" && /hsm pool/i.test(line.product_name ?? "")) return null;
-  if (/^(key vault|log analytics|monitor)$/.test(service)) return [];
-  if (/^(app service|virtual machines?|sql database|sql managed instance|bastion|container registry|managed redis|redis cache|cache for redis)$/.test(
+  if (/^(key vault|log analytics(?: workspace)?|monitor)$/.test(service)) return [];
+  if (/^(app service(?: plan)?|virtual machines?|sql database|sql managed instance|bastion|container registry|managed redis|redis cache|cache for redis)$/.test(
     service
   ))
     return null;
   return void 0;
 }
+var ALLOWED_REQUEST_LINE_KEYS = /* @__PURE__ */ new Set([
+  "name",
+  "label",
+  "service_name",
+  "sku",
+  "region",
+  "quantity",
+  "usage",
+  "meter_name",
+  "upper_bound_ok",
+  "notes",
+  "subscription",
+  "resource_id",
+  "charge_id",
+  "commitment",
+  "product_name",
+  "sku_name",
+  "billing_region",
+  "native_unit",
+  "meter_applicability",
+  "operating_system",
+  "license",
+  "redundancy",
+  "hours_per_month",
+  "ri_breakeven_verified"
+]);
 function validateBillableDimensions(line, purpose) {
   if (purpose === "rate-quote") {
     if (!String(line.service_name ?? "").trim()) return [`${line.name}: service_name is required`];
@@ -46636,6 +46712,17 @@ function validateBillableDimensions(line, purpose) {
   const recipe = serviceRecipe(line);
   if (recipe === void 0) return [`${line.name}: unsupported service recipe; explicit billing-input gap`];
   const errors = validateUsageEntry(line.name, line.service_name, line.sku, line.usage);
+  if (Object.hasOwn(line, "pricing_context")) {
+    errors.push(
+      `${line.name}: pricing_context is unverifiable from native retail evidence; remove 'pricing_context' and put freeform context in 'notes'`
+    );
+  }
+  if (line.source_kind !== "manifest" && line.input_semantics && typeof line.input_semantics === "object") {
+    for (const key of Object.keys(line.input_semantics)) {
+      if (key === "pricing_context" || ALLOWED_REQUEST_LINE_KEYS.has(key)) continue;
+      errors.push(`${line.name}: unsupported request key '${key}'; remove it or move freeform context to 'notes'`);
+    }
+  }
   const serviceLower = String(line.service_name ?? "").toLowerCase().replace(/^azure /, "");
   const usageList = Array.isArray(line.usage) ? line.usage : line.usage ? [line.usage] : [];
   const hasDim = (dim) => usageList.some((entry) => entry?.dimension === dim || Object.hasOwn(entry ?? {}, dim));
@@ -46696,10 +46783,15 @@ var SERVICE_QUERY_GROUP_ALIASES = /* @__PURE__ */ new Map([
   ["azure storage", "Storage"],
   ["storage", "Storage"],
   ["storage account", "Storage"],
+  ["storage accounts", "Storage"],
+  ["azure storage account", "Storage"],
+  ["azure storage accounts", "Storage"],
   ["managed disks", "Storage"],
   ["azure managed disks", "Storage"],
   ["app service", "Azure App Service"],
   ["azure app service", "Azure App Service"],
+  ["app service plan", "Azure App Service"],
+  ["azure app service plan", "Azure App Service"],
   ["container registry", "Container Registry"],
   ["azure container registry", "Container Registry"],
   ["application gateway", "Application Gateway"],
@@ -46720,14 +46812,26 @@ var SERVICE_QUERY_GROUP_ALIASES = /* @__PURE__ */ new Map([
   ["key vault", "Key Vault"],
   ["azure log analytics", "Log Analytics"],
   ["log analytics", "Log Analytics"],
+  ["log analytics workspace", "Log Analytics"],
+  ["azure log analytics workspace", "Log Analytics"],
   ["dns", "Azure DNS"],
   ["azure dns", "Azure DNS"],
+  ["dns zone", "Azure DNS"],
+  ["dns zones", "Azure DNS"],
+  ["private dns", "Azure DNS"],
+  ["azure private dns", "Azure DNS"],
+  ["private dns zone", "Azure DNS"],
+  ["private dns zones", "Azure DNS"],
+  ["azure private dns zone", "Azure DNS"],
+  ["azure private dns zones", "Azure DNS"],
   ["cosmos db", "Azure Cosmos DB"],
   ["azure cosmos db", "Azure Cosmos DB"],
   ["private link", "Virtual Network"],
   ["azure private link", "Virtual Network"],
   ["private endpoint", "Virtual Network"],
+  ["private endpoints", "Virtual Network"],
   ["azure private endpoint", "Virtual Network"],
+  ["azure private endpoints", "Virtual Network"],
   ["virtual network private link", "Virtual Network"],
   ["virtual network", "Virtual Network"],
   ["public ip", "Virtual Network"],
@@ -46747,6 +46851,13 @@ var SERVICE_QUERY_GROUP_ALIASES = /* @__PURE__ */ new Map([
 function normalizeQueryGroupService(serviceName) {
   const key = String(serviceName ?? "").trim().toLowerCase();
   return SERVICE_QUERY_GROUP_ALIASES.get(key) ?? String(serviceName ?? "").trim();
+}
+function normalizeStorageProductName(productName, serviceName) {
+  if (!productName) return productName;
+  if (normalizeQueryGroupService(serviceName) === "Storage" && /^storage\s*v2$/i.test(String(productName).trim())) {
+    return "Blob Storage";
+  }
+  return productName;
 }
 function serviceMatchesLine(row, lineServiceName) {
   const lineGroup = normalizeQueryGroupService(lineServiceName);
@@ -46797,7 +46908,11 @@ function skuMatchesNative(requestedSku, row, serviceName) {
       return true;
   }
   if (svc === "Virtual Network") {
-    if (/^standard\s+private\s+endpoint$/i.test(req) && nativeSku === "Standard") return true;
+    if (/^(?:standard\s+)?private\s+(?:endpoint|link)$/i.test(req) && nativeSku === "Standard") return true;
+  }
+  if (svc === "Azure DNS") {
+    if (/^private(?:\s+dns)?(?:\s+zones?)?$/i.test(req) && nativeSku === "Private") return true;
+    if (/^public(?:\s+dns)?(?:\s+zones?)?$/i.test(req) && nativeSku === "Public") return true;
   }
   if (svc === "Azure Monitor") {
     if (/metric\s+alerts?/i.test(req) && /^(?:metric alerts|standard|alerts)$/i.test(nativeSku)) return true;
@@ -46924,7 +47039,7 @@ function validateUsageEntry(lineName, serviceName, sku, usage) {
   const problems = [];
   const items = Array.isArray(usage) ? usage : usage && typeof usage === "object" ? [usage] : [];
   if (items.length === 0) {
-    if (VARIABLE_SERVICE_NAMES.has(serviceName) || /^(azure )?(key vault|log analytics|dns)$/i.test(serviceName)) {
+    if (VARIABLE_SERVICE_NAMES.has(serviceName) || /^(azure )?(key vault|log analytics(?: workspace)?|(?:private )?dns(?: zones?)?)$/i.test(serviceName)) {
       problems.push(`${lineName}: variable-usage service '${serviceName}' requires explicit usage`);
     }
     if (serviceName === "Azure Monitor" && /alert/i.test(`${sku} ${lineName}`)) {
@@ -47278,6 +47393,15 @@ function computeComponentCost(component, defaultQuantity = 1, options = {}) {
     if (Object.hasOwn(component, key) && (typeof component[key] !== "number" || !Number.isFinite(component[key]) || component[key] < 0))
       throw new Error(`${key} must be an explicit finite nonnegative number`);
   }
+  if (component.confirmed_zero === true) {
+    if (component.reservation_term) {
+      throw new Error("confirmed_zero component is not allowed for reservation commitments");
+    }
+    if (usageAmount !== 0 || component.retail_price !== void 0 && component.retail_price !== 0) {
+      throw new Error("confirmed_zero component must have usage_amount === 0 and retail_price === 0");
+    }
+    return 0;
+  }
   if (component.reservation_term) {
     const months = component.reservation_term === "3 Years" ? 36 : component.reservation_term === "1 Year" ? 12 : null;
     if (!months) throw new Error(`Unsupported reservation_term '${component.reservation_term}'`);
@@ -47434,7 +47558,7 @@ function bindCostRequest(rawRequest, { requestPath, cwd = process.cwd() } = {}) 
   };
   const filename = path9.join(
     evidenceDirectory(normalized.output_path),
-    `request-${source.sha256}-${binding.request_sha256}.json`
+    `request-${source.sha256.slice(0, 16)}-${binding.request_sha256.slice(0, 16)}.json`
   );
   const bytes = `${JSON.stringify(binding, null, 2)}
 `;
@@ -47472,14 +47596,28 @@ function validateOriginalRequest(estimate, catalogs, options, errors) {
   const derivedReference = path9.join(
     path9.dirname(rawRequest.output_path),
     "pricing-evidence",
+    `request-${original.sha256.slice(0, 16)}-${estimate.request_sha256.slice(0, 16)}.json`
+  );
+  const legacyReference = path9.join(
+    path9.dirname(rawRequest.output_path),
+    "pricing-evidence",
     `request-${original.sha256}-${estimate.request_sha256}.json`
   );
-  const bindingReference = options.requestBindingPath ?? (path9.isAbsolute(derivedReference) ? path9.relative(options.cwd, derivedReference).replaceAll(path9.sep, "/") : derivedReference);
+  const toRelativeRef = (ref) => path9.isAbsolute(ref) ? path9.relative(options.cwd, ref).replaceAll(path9.sep, "/") : ref;
+  const bindingReference = options.requestBindingPath ?? toRelativeRef(derivedReference);
   let currentSnapshot;
   try {
     currentSnapshot = readEvidence(bindingReference);
   } catch (cause) {
-    throw new Error("Original request/preflight binding differs or is missing", { cause });
+    if (!options.requestBindingPath) {
+      try {
+        currentSnapshot = readEvidence(toRelativeRef(legacyReference));
+      } catch {
+        throw new Error("Original request/preflight binding differs or is missing", { cause });
+      }
+    } else {
+      throw new Error("Original request/preflight binding differs or is missing", { cause });
+    }
   }
   snapshots.push(currentSnapshot);
   const current = JSON.parse(currentSnapshot.bytes);
@@ -47590,9 +47728,9 @@ function validateNativeConversion(conversion) {
   else if (/^1\s*seconds?$/i.test(native) && usage === "vcpu_seconds") scale = 1;
   else if (/^1\s*gi?b\s*seconds?$/i.test(native) && usage === "gib_seconds") scale = 1;
   else if (/^(1\s*\/\s*)?days?$/i.test(native) && usage === "days") scale = 1;
-  else if (/^(1\s*\/\s*)?months?$/i.test(native) && ["months", "protected_instances", "circuits", "zones"].includes(usage))
+  else if (/^(1\s*\/\s*)?months?$/i.test(native) && ["months", "protected_instances", "circuits", "zones", "monitored_resources", "monitored-resources", "alert_rules", "time_series", "resources"].includes(usage))
     scale = 1;
-  else if (/^(1\s*)?GB(\s*\/\s*Month)?$/.test(native) && ["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb", "ingested_gb"].includes(usage))
+  else if (/^(1\s*)?GB(\s*\/\s*Month)?$/.test(native) && ["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb", "ingested_gb", "ingestion_gb"].includes(usage))
     scale = 1;
   else if (/^(1\s*)?TB(\s*\/\s*Month)?$/.test(native) && ["TB", "capacity_tb"].includes(usage)) scale = 1;
   else if (/^100\s*TB(\s*\/\s*Month)?$/i.test(native) && usage === "GB") scale = 102400;
@@ -47866,10 +48004,10 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
       errors.push(`Selection binding invalid: ${selErr.message}`);
     }
   }
-  if (!catalogs.size) errors.push("Every COMPLETE result requires exact captured evidence");
   const used = /* @__PURE__ */ new Set();
   const seen = /* @__PURE__ */ new Set();
   const aggregateTierGroups = /* @__PURE__ */ new Set();
+  let hasNonZeroComponent = false;
   for (const resource of Array.isArray(estimate.resources) ? estimate.resources : []) {
     if (!resource || typeof resource !== "object") {
       errors.push("Missing, duplicate or unrequested pricing resource");
@@ -47903,6 +48041,37 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
     const duplicated = /* @__PURE__ */ new Set();
     for (const component of components) {
       try {
+        if (component.confirmed_zero === true) {
+          if (quote) throw new Error("confirmed_zero component is not allowed in rate-quote mode");
+          if (input2.commitment?.type === "reservation" || Object.hasOwn(component, "reservation_term"))
+            throw new Error(
+              "confirmed_zero component is not allowed for reservation commitments; prepaid commitments remain payable"
+            );
+          if (component.evidence_ref !== void 0)
+            throw new Error("confirmed_zero component must not carry evidence_ref");
+          if (component.usage_amount !== 0 || component.retail_price !== void 0 && component.retail_price !== 0)
+            throw new Error("confirmed_zero component must have usage_amount === 0 and retail_price === 0");
+          const usage2 = Array.isArray(input2.usage) ? input2.usage : input2.usage ? [input2.usage] : [];
+          const dimension2 = component.usage_dimension;
+          let usageIndex2 = component.usage_index;
+          if (usageIndex2 !== void 0 && (!Number.isInteger(usageIndex2) || usageIndex2 < 0 || usageIndex2 >= usage2.length))
+            throw new Error("Component usage_index does not identify a requested usage entry");
+          if (usage2.length > 1 && (!Number.isInteger(usageIndex2) || usageIndex2 < 0 || usageIndex2 >= usage2.length))
+            throw new Error("Multiple usage entries require an explicit usage_index for every component");
+          if (usage2.length === 1) usageIndex2 = 0;
+          const declared2 = usage2[usageIndex2];
+          if (!declared2 || declared2.zero_usage_confirmed !== true)
+            throw new Error("confirmed_zero component requires declared zero usage with zero_usage_confirmed: true");
+          if (dimension2 && declared2.dimension !== dimension2 && !Object.hasOwn(declared2, dimension2))
+            throw new Error("Component usage dimension does not identify its requested usage entry");
+          const amount2 = declared2.dimension === dimension2 || !dimension2 ? declared2.amount : declared2[dimension2];
+          if (amount2 !== 0 || declared2.scope !== component.usage_scope)
+            throw new Error("confirmed_zero component contradicts declared usage");
+          covered.add(`${usageIndex2}:${Object.hasOwn(declared2, "amount") ? "amount" : dimension2}`);
+          computeComponentCost(component, input2.quantity);
+          continue;
+        }
+        hasNonZeroComponent = true;
         const ref = component.evidence_ref;
         if (!ref?.evidence_path || !Array.isArray(ref.row_sha256) || !ref.row_sha256.length)
           throw new Error("Component requires evidence_ref {evidence_path,row_sha256:[]}");
@@ -47931,9 +48100,10 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
         const usageEntriesEarly = Array.isArray(input2.usage) ? input2.usage : input2.usage ? [input2.usage] : [];
         const applicableUsageEarly = usageEntriesEarly[usageEntriesEarly.length === 1 ? 0 : component.usage_index];
         const isCompanionBw = isCompanionBandwidthEgress(input2, component, applicableUsageEarly, first);
-        if (!isCompanionBw && input2.product_name && input2.product_name !== first.productName)
+        const expectedProduct = normalizeStorageProductName(input2.product_name, input2.service_name);
+        if (!isCompanionBw && expectedProduct && expectedProduct !== first.productName)
           throw new Error("Selected native product contradicts request");
-        if (!isCompanionBw && input2.meter_name && input2.meter_name !== first.meterName)
+        if (!isCompanionBw && input2.meter_name && !meterMatchesRequest(input2.meter_name, first.meterName))
           throw new Error("Selected native meter contradicts request");
         for (const [field, native] of [
           ["sku_name", "skuName"],
@@ -47992,7 +48162,7 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
           throw new Error("Requested redundancy is unverifiable from native identity");
         const explicitSelectionMatch = Boolean(estimate.selection_binding_sha256 && component.selected_meter_identity) && component.selected_meter_identity === identity(first);
         const applicable = catalog.meters.filter(
-          (row) => (companionBandwidth ? normalizeQueryGroupService(row.serviceName) === "Bandwidth" : serviceMatchesLine(row, input2.service_name) && skuMatchesNative(input2.sku, row, input2.service_name)) && row.type === expectedPriceType && (!expectedReservationTerm || row.reservationTerm === expectedReservationTerm) && row.unitOfMeasure === first.unitOfMeasure && row.armRegionName === first.armRegionName && (companionBandwidth || !input2.product_name || row.productName === input2.product_name) && (companionBandwidth || meterMatchesRequest(input2.meter_name, row.meterName)) && (!applicableUsage?.meter_name || row.meterName === applicableUsage.meter_name) && (!explicitSelectionMatch || identity(row) === component.selected_meter_identity)
+          (row) => (companionBandwidth ? normalizeQueryGroupService(row.serviceName) === "Bandwidth" : serviceMatchesLine(row, input2.service_name) && skuMatchesNative(input2.sku, row, input2.service_name)) && row.type === expectedPriceType && (!expectedReservationTerm || row.reservationTerm === expectedReservationTerm) && row.unitOfMeasure === first.unitOfMeasure && row.armRegionName === first.armRegionName && (companionBandwidth || !expectedProduct || row.productName === expectedProduct) && (companionBandwidth || meterMatchesRequest(input2.meter_name, row.meterName)) && (!applicableUsage?.meter_name || row.meterName === applicableUsage.meter_name) && (!explicitSelectionMatch || identity(row) === component.selected_meter_identity)
         );
         if (new Set(applicable.map(identity)).size > 1)
           throw new Error("Ambiguous native product/meter applicability; request must select exact product/meter");
@@ -48005,7 +48175,7 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
           if (rowType !== expectedPriceType || rowRegion !== first.armRegionName) return false;
           const exactSameMeter = rawRow.serviceName === first.serviceName && rawRow.productName === first.productName && rawRow.skuName === first.skuName && rawRow.meterName === first.meterName;
           if (exactSameMeter) return true;
-          const potentiallyApplicable = !companionBandwidth && serviceMatchesLine(rawRow, input2.service_name) && skuMatchesNative(input2.sku, rawRow, input2.service_name) && rawRow.unitOfMeasure === first.unitOfMeasure && (!input2.product_name || rawRow.productName === input2.product_name) && meterMatchesRequest(input2.meter_name, rawRow.meterName) && (!applicableUsage?.meter_name || rawRow.meterName === applicableUsage.meter_name);
+          const potentiallyApplicable = !companionBandwidth && serviceMatchesLine(rawRow, input2.service_name) && skuMatchesNative(input2.sku, rawRow, input2.service_name) && rawRow.unitOfMeasure === first.unitOfMeasure && (!expectedProduct || rawRow.productName === expectedProduct) && meterMatchesRequest(input2.meter_name, rawRow.meterName) && (!applicableUsage?.meter_name || rawRow.meterName === applicableUsage.meter_name);
           return potentiallyApplicable;
         });
         if (conflictingSkipped) {
@@ -48016,7 +48186,8 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
         const duplicateKey = `${identity(first)}|${component.usage_index ?? 0}|${component.usage_dimension ?? "amount"}`;
         if (duplicated.has(duplicateKey)) throw new Error("Duplicate representations would double count a meter");
         duplicated.add(duplicateKey);
-        if (!quote && component.usage_scope === "aggregate" && selected.length > 1) {
+        const compUsageAmount = component.usage_amount ?? component.usage?.amount;
+        if (!quote && component.usage_scope === "aggregate" && selected.length > 1 && compUsageAmount !== 0) {
           const group = identity(first);
           if (aggregateTierGroups.has(group))
             throw new Error(
@@ -48119,6 +48290,9 @@ function validateLinkedPricing(estimate, options, errors, quote = false) {
         errors.push(`${resource.name}: ${error62.message}`);
       }
     }
+  }
+  if (!catalogs.size && (quote || !Array.isArray(estimate.resources) || estimate.resources.length === 0 || hasNonZeroComponent)) {
+    errors.push("Every COMPLETE result requires exact captured evidence");
   }
   if (seen.size !== request.lines.length) errors.push("Incomplete request/resource coverage");
   if (used.size !== catalogs.size) errors.push("Unreferenced pricing evidence");
@@ -49144,8 +49318,9 @@ function unitConversionForDimension(nativeUnit, dimension, usageUnit) {
     return null;
   }
   if (/^(1\s*\/\s*)?months?$/i.test(native)) {
-    if (["months", "protected_instances", "circuits", "zones"].includes(u)) {
-      return { native_unit: native, usage_unit: u, units_per_native_unit: 1, reason: "1:1 monthly" };
+    const monthlyUnits = ["months", "protected_instances", "circuits", "zones", "monitored_resources", "monitored-resources", "alert_rules", "time_series", "resources"];
+    if (monthlyUnits.includes(u) || monthlyUnits.includes(dim)) {
+      return { native_unit: native, usage_unit: monthlyUnits.includes(u) ? u : dim, units_per_native_unit: 1, reason: "1:1 monthly" };
     }
     if (!dim || dim === "months") {
       return { native_unit: native, usage_unit: "months", units_per_native_unit: 1, reason: "1:1 monthly" };
@@ -49153,7 +49328,7 @@ function unitConversionForDimension(nativeUnit, dimension, usageUnit) {
     return null;
   }
   if (/^(1\s*)?GB(\s*\/\s*Month)?$/.test(native)) {
-    const gbUnits = ["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb", "ingested_gb"];
+    const gbUnits = ["GB", "capacity_gb", "storage_gb", "vault_storage_gb", "ingress_gb", "egress_gb", "processed_gb", "ingested_gb", "ingestion_gb"];
     if (gbUnits.includes(u) || gbUnits.includes(dim)) {
       const targetUnit = gbUnits.includes(u) ? u : dim;
       return { native_unit: native, usage_unit: targetUnit, units_per_native_unit: 1, reason: "1:1 GB" };
@@ -49166,8 +49341,8 @@ function unitConversionForDimension(nativeUnit, dimension, usageUnit) {
     }
     return null;
   }
-  if (["operations", "requests", "queries", "tokens", "request_units", "emails", "activity_runs"].includes(dim) || ["operations", "requests", "queries", "tokens", "request_units", "emails", "activity_runs"].includes(u) || ["read_operations", "write_operations"].includes(dim)) {
-    const targetUnit = ["read_operations", "write_operations"].includes(dim) ? "operations" : ["operations", "requests", "queries", "tokens", "request_units", "emails", "activity_runs"].includes(u) ? u : dim;
+  if (["operations", "requests", "queries", "tokens", "request_units", "emails", "activity_runs"].includes(dim) || ["operations", "requests", "queries", "tokens", "request_units", "emails", "activity_runs"].includes(u) || ["read_operations", "write_operations", "list_operations"].includes(dim)) {
+    const targetUnit = ["read_operations", "write_operations", "list_operations"].includes(dim) ? "operations" : ["operations", "requests", "queries", "tokens", "request_units", "emails", "activity_runs"].includes(u) ? u : dim;
     if (/^(?:1K\b|1,?000(?!,?\d))/i.test(native)) {
       return { native_unit: native, usage_unit: targetUnit, units_per_native_unit: 1e3, reason: "1K operations per native unit" };
     }
@@ -49193,7 +49368,8 @@ function lineUsageSpecs(line) {
         amount: entry.amount,
         unit: entry.unit ?? entry.dimension,
         scope: entry.scope ?? "per-instance",
-        meter_name: entry.meter_name ?? null
+        meter_name: entry.meter_name ?? null,
+        zero_usage_confirmed: entry.zero_usage_confirmed === true
       });
     } else {
       for (const [key, val] of Object.entries(entry)) {
@@ -49205,7 +49381,8 @@ function lineUsageSpecs(line) {
             amount: val,
             unit: entry.unit ?? key,
             scope: entry.scope ?? "per-instance",
-            meter_name: entry.meter_name ?? null
+            meter_name: entry.meter_name ?? null,
+            zero_usage_confirmed: entry.zero_usage_confirmed === true
           });
         }
       }
@@ -49226,6 +49403,9 @@ function lineUsageSpecs(line) {
   }
   return specs;
 }
+function isConfirmedZeroSpec(spec, line) {
+  return spec.amount === 0 && spec.zero_usage_confirmed === true && line?.commitment?.type !== "reservation";
+}
 function planCatalogQueries(normalizedLines, currency, queryOverrides = []) {
   const planned = /* @__PURE__ */ new Map();
   const add = (query) => {
@@ -49237,6 +49417,8 @@ function planCatalogQueries(normalizedLines, currency, queryOverrides = []) {
     if (!planned.has(key)) planned.set(key, clean);
   };
   for (const line of normalizedLines) {
+    const specs = lineUsageSpecs(line);
+    if (specs.length > 0 && specs.every((s) => isConfirmedZeroSpec(s, line))) continue;
     const svc = normalizeQueryGroupService(line.service_name);
     const region = line.billing_region ?? line.region;
     const priceType = line.commitment?.type === "reservation" ? "Reservation" : "Consumption";
@@ -49268,7 +49450,8 @@ function planCatalogQueries(normalizedLines, currency, queryOverrides = []) {
       if (svcLower.includes("managed disk") || /managed disks/i.test(line.product_name ?? "") || /^(?:E|P|S)\d+/i.test(sku)) {
         add({ ...base, armRegionName: region, skuName: sku });
       } else {
-        add({ ...base, armRegionName: region, productName: "Blob Storage", skuName: sku.replace(/^Standard_/i, "Hot ").replace(/^Premium_/i, "Premium ") });
+        const effectiveProduct = normalizeStorageProductName(line.product_name, line.service_name) || "Blob Storage";
+        add({ ...base, armRegionName: region, productName: effectiveProduct, skuName: sku.replace(/^Standard_/i, "Hot ").replace(/^Premium_/i, "Premium ") });
       }
     } else if (svc === "NAT Gateway") {
       add({ ...base, armRegionName: "Global", productName: "NAT Gateway" });
@@ -49281,7 +49464,7 @@ function planCatalogQueries(normalizedLines, currency, queryOverrides = []) {
         add({ ...base, armRegionName: region });
       }
     } else if (svc === "Azure DNS") {
-      const isPrivate = /private/i.test(`${line.name} ${line.sku} ${line.product_name ?? ""}`);
+      const isPrivate = /private/i.test(`${line.service_name} ${line.name} ${line.sku} ${line.product_name ?? ""}`);
       add({ ...base, productName: "Azure DNS", ...isPrivate ? { skuName: "Private" } : {} });
     } else if (svc === "Container Registry") {
       add({ ...base, armRegionName: region, skuName: sku });
@@ -49292,8 +49475,7 @@ function planCatalogQueries(normalizedLines, currency, queryOverrides = []) {
     } else {
       add({ ...base, armRegionName: region, ...line.product_name ? { productName: line.product_name } : {} });
     }
-    const specs = lineUsageSpecs(line);
-    if (specs.some((s) => s.dimension === "egress_gb") && usesCompanionBandwidthForEgress(line)) {
+    if (specs.some((s) => s.dimension === "egress_gb" && !isConfirmedZeroSpec(s, line)) && usesCompanionBandwidthForEgress(line)) {
       add({ serviceName: "Bandwidth", armRegionName: region, currencyCode: currency, priceType: "Consumption" });
     }
   }
@@ -49337,17 +49519,23 @@ function matchMetersForSpec(line, spec, allCatalogEntries) {
         if (isPrivateLink && !/private\s*(?:link|endpoint)/i.test(`${meter.productName} ${meter.meterName}`)) {
           continue;
         }
-        if (lineGroup === "Azure DNS" && /private/i.test(String(line.sku ?? "")) && meter.armRegionName !== "") {
+        if (lineGroup === "Azure DNS" && /private/i.test(`${line.service_name ?? ""} ${line.sku ?? ""} ${line.name ?? ""}`) && meter.armRegionName !== "") {
           continue;
         }
       }
-      if (line.product_name && !companionBandwidth && meter.productName !== line.product_name) continue;
-      if (spec.meter_name && meter.meterName !== spec.meter_name) continue;
-      if (line.meter_name && !companionBandwidth && meter.meterName !== line.meter_name) continue;
+      const expectedProduct2 = normalizeStorageProductName(line.product_name, line.service_name);
+      if (expectedProduct2 && !companionBandwidth && meter.productName !== expectedProduct2) continue;
+      const applyLineMeterFilter = Boolean(line.meter_name) && !companionBandwidth && !(isPrivateLinkLine(line) && (spec.dimension === "ingress_gb" || spec.dimension === "egress_gb") && !/ingress|egress|data\s*processed/i.test(line.meter_name));
+      if (spec.meter_name) {
+        if (!meterMatchesRequest(spec.meter_name, meter.meterName)) continue;
+      } else if (applyLineMeterFilter && !meterMatchesRequest(line.meter_name, meter.meterName)) {
+        continue;
+      }
       if (osLower === "linux" && /\bwindows\b/i.test(meter.productName)) continue;
       if (osLower === "windows" && !/\bwindows\b/i.test(meter.productName)) continue;
       if (spec.dimension === "read_operations" && !/\bread\b/i.test(meter.meterName)) continue;
       if (spec.dimension === "write_operations" && !/\bwrite\b/i.test(meter.meterName)) continue;
+      if (spec.dimension === "list_operations" && !/\blist\b/i.test(meter.meterName)) continue;
       if (spec.dimension === "cu_hours" && !/\bcapacity\s*unit/i.test(meter.meterName)) continue;
       if (spec.dimension === "hours" && lineGroup === "Application Gateway" && /\bcapacity\s*unit/i.test(meter.meterName)) continue;
       if (spec.dimension === "ingress_gb" && /\begress\b/i.test(meter.meterName)) continue;
@@ -49369,7 +49557,7 @@ function matchMetersForSpec(line, spec, allCatalogEntries) {
       }
     }
   }
-  return [...grouped.values()].map((group) => {
+  const candidates = [...grouped.values()].map((group) => {
     const sorted = [...group.bands].sort((a, b) => a.tierMinimumUnits - b.tierMinimumUnits);
     const first = sorted[0];
     return {
@@ -49391,6 +49579,13 @@ function matchMetersForSpec(line, spec, allCatalogEntries) {
       tier_bands: sorted.length > 1 ? sorted.map((m) => ({ tierMinimumUnits: m.tierMinimumUnits, retailPrice: m.retailPrice })) : null
     };
   });
+  const isManagedDisk = String(line.service_name ?? "").toLowerCase().includes("managed disk") || /managed disks/i.test(line.product_name ?? "") || /^(?:E|P|S)\d+/i.test(String(line.sku ?? "").trim());
+  const expectedProduct = normalizeStorageProductName(line.product_name, line.service_name);
+  if (candidates.length > 1 && lineGroup === "Storage" && !companionBandwidth && !isManagedDisk && !expectedProduct) {
+    const blobStorageCandidates = candidates.filter((c) => c.product_name === "Blob Storage");
+    if (blobStorageCandidates.length > 0) return blobStorageCandidates;
+  }
+  return candidates;
 }
 function catalogSessionPath(workspaceRoot, requestPath, requestSha) {
   const dir = path11.dirname(resolveWorkspacePath(requestPath, workspaceRoot));
@@ -49400,6 +49595,7 @@ async function fetchCatalogForRequest({
   requestPath,
   outputPath: outputPath2 = null,
   bypassCache = false,
+  cacheOnly = false,
   queryOverrides = [],
   cacheDir = null,
   cacheTtlMs = void 0,
@@ -49433,6 +49629,7 @@ async function fetchCatalogForRequest({
         remainingRequests: preflight.normalized.remaining_requests,
         budgetTier: preflight.normalized.budget_tier ?? "standard",
         bypassCache,
+        cacheOnly,
         cacheDir,
         cacheTtlMs,
         fetcher,
@@ -49462,7 +49659,6 @@ async function fetchCatalogForRequest({
     const lineSha = digestObject(line);
     const specs = lineUsageSpecs(line);
     for (const spec of specs) {
-      const candidates = matchMetersForSpec(line, spec, catalogEntries);
       const key = {
         line_name: line.name,
         request_line_sha256: lineSha,
@@ -49471,6 +49667,11 @@ async function fetchCatalogForRequest({
         amount: spec.amount,
         scope: spec.scope
       };
+      if (isConfirmedZeroSpec(spec, line)) {
+        matched.push({ ...key, unit: spec.unit, confirmed_zero: true, selected: null });
+        continue;
+      }
+      const candidates = matchMetersForSpec(line, spec, catalogEntries);
       if (candidates.length === 1) {
         matched.push({ ...key, selected: candidates[0] });
       } else if (candidates.length > 1) {
@@ -49510,18 +49711,32 @@ async function fetchCatalogForRequest({
     queries_planned: queries.length,
     cache_hits: cacheHits,
     http_calls: httpCalls,
-    matched: matched.map((m) => ({
-      line_name: m.line_name,
-      request_line_sha256: m.request_line_sha256,
-      usage_index: m.usage_index,
-      dimension: m.dimension,
-      meter_id: m.selected.meter_id,
-      product_name: m.selected.product_name,
-      meter_name: m.selected.meter_name,
-      unit_of_measure: m.selected.unit_of_measure,
-      retail_price: m.selected.retail_price,
-      has_free_tier_grant: m.selected.has_free_tier_grant
-    })),
+    matched: matched.map(
+      (m) => m.confirmed_zero ? {
+        line_name: m.line_name,
+        request_line_sha256: m.request_line_sha256,
+        usage_index: m.usage_index,
+        dimension: m.dimension,
+        confirmed_zero: true,
+        meter_id: null,
+        product_name: null,
+        meter_name: null,
+        unit_of_measure: m.unit ?? m.dimension,
+        retail_price: 0,
+        has_free_tier_grant: false
+      } : {
+        line_name: m.line_name,
+        request_line_sha256: m.request_line_sha256,
+        usage_index: m.usage_index,
+        dimension: m.dimension,
+        meter_id: m.selected.meter_id,
+        product_name: m.selected.product_name,
+        meter_name: m.selected.meter_name,
+        unit_of_measure: m.selected.unit_of_measure,
+        retail_price: m.selected.retail_price,
+        has_free_tier_grant: m.selected.has_free_tier_grant
+      }
+    ),
     needs_selection: needsSelection.map((n) => ({
       line_name: n.line_name,
       request_line_sha256: n.request_line_sha256,
@@ -49578,6 +49793,20 @@ function buildAndPublishEstimate({
   const explicitSelectionRecords = [];
   const missingSelections = [];
   for (const m of session.matched) {
+    if (m.confirmed_zero === true) {
+      const comp2 = {
+        confirmed_zero: true,
+        usage_dimension: m.dimension,
+        usage_scope: m.scope,
+        usage_amount: 0,
+        retail_price: 0,
+        unit_of_measure: m.unit ?? m.dimension,
+        ...m.usage_index !== null && m.usage_index !== void 0 ? { usage_index: m.usage_index } : {}
+      };
+      if (!componentsByLineSha.has(m.request_line_sha256)) componentsByLineSha.set(m.request_line_sha256, []);
+      componentsByLineSha.get(m.request_line_sha256).push(comp2);
+      continue;
+    }
     const sel = findSelection(m);
     const chosen = m.selected;
     usedEvidencePaths.add(chosen.evidence_path);
@@ -53111,13 +53340,28 @@ function loadVerifiedReviewFileEnvelope(envelope, root) {
     nonempty(envelope.request_id) && nonempty(envelope.project_name) && nonempty(envelope.step) && ["default", "deep"].includes(envelope.review_depth) && nonempty(envelope.request_path) && /^[a-f0-9]{64}$/.test(envelope.request_sha256 ?? ""),
     "APEX_REVIEW_FILE requires request_id, project_name, step, review_depth, request_path, and 64-hex request_sha256"
   );
+  const resolvedRoot = path15.resolve(root);
+  const realRoot = fs15.realpathSync(root);
+  let normalizedRequestPath = String(envelope.request_path).trim();
+  if (path15.isAbsolute(normalizedRequestPath)) {
+    const candidate = path15.resolve(normalizedRequestPath);
+    const relFromResolved = path15.relative(resolvedRoot, candidate);
+    const relFromReal = path15.relative(realRoot, candidate);
+    const rel = relFromResolved !== "" && !relFromResolved.startsWith("..") && !path15.isAbsolute(relFromResolved) ? relFromResolved : relFromReal;
+    requireEvidence(
+      rel !== "" && !rel.startsWith("..") && !path15.isAbsolute(rel),
+      "APEX_REVIEW_FILE request_path must be a normalized workspace-relative path"
+    );
+    normalizedRequestPath = rel.split(path15.sep).join("/");
+  } else {
+    normalizedRequestPath = normalizedRequestPath.replace(/\\/g, "/");
+  }
   requireEvidence(
-    !path15.isAbsolute(envelope.request_path) && !envelope.request_path.includes("\\") && !envelope.request_path.split("/").some((part) => ["", ".", ".."].includes(part)),
+    !path15.isAbsolute(normalizedRequestPath) && !normalizedRequestPath.includes("\\") && !normalizedRequestPath.split("/").some((part) => ["", ".", ".."].includes(part)),
     "APEX_REVIEW_FILE request_path must be a normalized workspace-relative path"
   );
-  const realRoot = fs15.realpathSync(root);
   let cursor = realRoot;
-  for (const part of envelope.request_path.split("/")) {
+  for (const part of normalizedRequestPath.split("/")) {
     cursor = path15.join(cursor, part);
     const stat = fs15.lstatSync(cursor);
     requireEvidence(!stat.isSymbolicLink(), "APEX_REVIEW_FILE request_path must not traverse symlinks");
@@ -53452,11 +53696,12 @@ function extractReview(events, workerId, parentId, { root = process.cwd() } = {}
         `ENOENT: no such file or directory, open '${readPath}'`
       ].includes(message) && (correctedPrivateRead === void 0 || correctedPrivateRead === toolFinish.data.toolCallId);
       const retryPath = privateCorrection ? privateInput.read_path : readPath;
+      const previewRetryPath = Array.isArray(input2.private_inputs) && nonempty(readPath) ? input2.private_inputs.find((entry) => object2(entry) && entry.read_path === readPath)?.preview_read_path ?? null : null;
       const isSearchTool = ["rg", "grep"].includes(toolStart.data?.toolName);
       const searchScope = toolStart.data?.arguments?.paths ?? toolStart.data?.arguments?.path ?? null;
       const validSearchScope = searchScope === null || nonempty(searchScope) || Array.isArray(searchScope) && searchScope.length > 0 && searchScope.every(nonempty);
-      const recoveredView = toolStart.data?.toolName === "view" && nonempty(readPath) && (message === "view_range out of bounds" || privateCorrection) && worker.some(
-        (retry) => retry.type === "tool.execution_start" && retry.data?.toolName === "view" && retry.data?.arguments?.path === retryPath && events.indexOf(retry) > events.indexOf(toolFinish) && worker.some(
+      const recoveredView = toolStart.data?.toolName === "view" && nonempty(readPath) && (message === "view_range out of bounds" || /^File too large\b/i.test(String(message ?? "")) || privateCorrection) && worker.some(
+        (retry) => retry.type === "tool.execution_start" && retry.data?.toolName === "view" && (retry.data?.arguments?.path === retryPath || nonempty(previewRetryPath) && retry.data?.arguments?.path === previewRetryPath) && events.indexOf(retry) > events.indexOf(toolFinish) && worker.some(
           (finish) => finish.type === "tool.execution_complete" && finish.data?.toolCallId === retry.data.toolCallId && successful(finish) && events.indexOf(finish) > events.indexOf(retry) && events.indexOf(finish) < events.indexOf(response)
         )
       );
@@ -53593,7 +53838,26 @@ function preflightReviewRequest(input2, root = process.cwd()) {
         cacheInputs(support.path, root, input2.cache_inputs.reviewer).artifact_sha === support.sha256,
         "supporting bytes changed"
       );
-      if (privateInput) privateInputs.push({ reference: support.path, read_path: resolved });
+      if (privateInput) {
+        const previewPath = resolved.endsWith(".json") ? resolved.replace(/\.json$/, ".preview.md") : null;
+        let previewEntry = {};
+        if (previewPath && fs15.existsSync(previewPath)) {
+          const pStat = fs15.lstatSync(previewPath);
+          requireEvidence(
+            !pStat.isSymbolicLink() && pStat.isFile() && (process.platform === "win32" || (pStat.mode & 63) === 0),
+            "Private policy preview must be an owner-only regular file"
+          );
+          previewEntry = {
+            preview_read_path: previewPath,
+            preview_sha256: createHash8("sha256").update(fs15.readFileSync(previewPath)).digest("hex")
+          };
+        }
+        privateInputs.push({
+          reference: support.path,
+          read_path: resolved,
+          ...previewEntry
+        });
+      }
     }
   }
   for (const expected of requiredPrivateReviewInputs(
@@ -57509,16 +57773,16 @@ function resolveRecallPythonPath(pluginRoot) {
   }
   throw new Error(`Bundled apex_recall package not found under ${pluginRoot}`);
 }
-function resolveDiscoverScript2(pluginRoot = getPluginRoot()) {
+function resolveGovernanceScript(pluginRoot = getPluginRoot(), scriptName = "discover.py") {
   const candidates = [
-    path33.join(pluginRoot, "server", "python", "discover.py"),
-    path33.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", "discover.py"),
-    path33.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", "discover.py")
+    path33.join(pluginRoot, "server", "python", scriptName),
+    path33.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", scriptName),
+    path33.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", scriptName)
   ];
   for (const script of candidates) {
     if (fs32.existsSync(script)) return script;
   }
-  throw new Error(`Bundled discover.py not found under ${pluginRoot}`);
+  throw new Error(`Bundled ${scriptName} not found under ${pluginRoot}`);
 }
 function runApexRecall(args, workspaceRoot, options = {}) {
   const pluginRoot = options.pluginRoot || getPluginRoot();
@@ -57571,10 +57835,11 @@ function runApexRecall(args, workspaceRoot, options = {}) {
 }
 function runDiscoverPy(args, workspaceRoot, options = {}) {
   const pluginRoot = options.pluginRoot || getPluginRoot();
-  const scriptPath = resolveDiscoverScript2(pluginRoot);
+  const scriptName = options.script || "discover.py";
+  const scriptPath = resolveGovernanceScript(pluginRoot, scriptName);
   const probe = probePython();
   if (!probe.executable) {
-    throw new Error(probe.error || "Python 3.15+ is required for discover.py");
+    throw new Error(probe.error || `Python 3.15+ is required for ${scriptName}`);
   }
   const pyArgs = probe.executable === "py" ? ["-3.15", scriptPath, ...args] : [scriptPath, ...args];
   const res = spawnSync4(probe.executable, pyArgs, {
@@ -58282,6 +58547,7 @@ function createApexMcpServer() {
         renderMarkdown: external_exports.boolean().optional(),
         checkOnly: external_exports.boolean().optional(),
         bypassCache: external_exports.boolean().optional().describe("When true in fetch_catalog, bypasses the 24h local pricing cache and fetches fresh live rates."),
+        cacheOnly: external_exports.boolean().optional().describe("When true in fetch_catalog, replays only verified workspace pricing-evidence or 24h local cache and never issues outbound HTTP calls."),
         queryOverrides: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).optional().describe("Optional additional canonical Retail API queries for fetch_catalog to resolve custom/unresolved meters."),
         selections: external_exports.array(
           external_exports.object({
@@ -58336,6 +58602,7 @@ function createApexMcpServer() {
       renderMarkdown = false,
       checkOnly = false,
       bypassCache = false,
+      cacheOnly = false,
       queryOverrides,
       selections,
       queries,
@@ -58352,6 +58619,7 @@ function createApexMcpServer() {
           requestPath: containedReq.realPath,
           ...outputPath2 ? { outputPath: assertWorkspacePath(realRoot, outputPath2, { allowMissing: true }).realPath } : {},
           bypassCache,
+          cacheOnly,
           queryOverrides: queryOverrides ?? [],
           cwd: realRoot
         });
@@ -58792,16 +59060,17 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_governance",
     {
-      description: "Invoke bundled Python 3.15 governance discovery (discover.py) for policy discovery, snapshot validation, or rendering.",
+      description: "Invoke bundled Python 3.15 governance discovery (discover.py for discover/validate_snapshot; render_cached_governance.py for render with --in/--out/--arch/--retain-rule-evidence).",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target workspace."),
         action: external_exports.enum(["discover", "validate_snapshot", "render"]),
-        args: external_exports.array(external_exports.string()).optional().describe("Arguments forwarded to discover.py.")
+        args: external_exports.array(external_exports.string()).optional().describe("Arguments forwarded to discover.py (discover/validate_snapshot) or render_cached_governance.py (render).")
       })
     },
     async ({ workspace, action, args = [] }) => {
       const realRoot = assertWorkspaceRoot(workspace);
-      const res = runDiscoverPy(args, realRoot);
+      const script = action === "render" ? "render_cached_governance.py" : "discover.py";
+      const res = runDiscoverPy(args, realRoot, { script });
       const ok = res.exitCode === 0;
       return jsonResult(
         {
