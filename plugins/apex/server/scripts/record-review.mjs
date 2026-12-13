@@ -90,9 +90,9 @@ function resolveSessionStatePath(projectDir) {
   if (fs2.existsSync(v1)) return v1;
   return isLayoutV2(pdir) ? v2 : v1;
 }
-var POLICY_FILE = /^(?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json$/;
+var POLICY_FILE = /^(?:(?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json|assessment-step-(?:[1-9][0-9]*|3_5)\.(?:json|md))$/;
 var PRIVATE_PROJECT = /^(?!\.{1,2}$)[A-Za-z0-9_.-]{1,100}$/;
-var PRIVATE_POLICY_REFERENCE = /^apex-private-policy:\/\/([A-Za-z0-9_.-]{1,100})\/([a-f0-9]{32})\/((?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json)$/;
+var PRIVATE_POLICY_REFERENCE = /^apex-private-policy:\/\/([A-Za-z0-9_.-]{1,100})\/([a-f0-9]{32})\/((?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json|assessment-step-(?:[1-9][0-9]*|3_5)\.(?:json|md))$/;
 function privatePolicyContext(projectDir, filename, options = {}) {
   if (POLICY_FILE.test(filename)) {
     const pdir = projectDirFromPath(projectDir);
@@ -200,6 +200,7 @@ function requiredPrivateReviewInputs(root, project, artifactType, artifactPath) 
         throw new Error("Private governance rule evidence is differently scoped");
       }
       const pythonCmd = process.platform === "win32" ? "python" : "python3";
+      const envelopeRg = envelope.discovery_metadata?.scope?.resource_group;
       const result = spawnSync(
         pythonCmd,
         [
@@ -208,6 +209,7 @@ function requiredPrivateReviewInputs(root, project, artifactType, artifactPath) 
           project,
           "--subscription",
           envelope.subscription_id,
+          ...typeof envelopeRg === "string" && envelopeRg.trim() ? ["--resource-group", envelopeRg] : [],
           "--out",
           file,
           "--validate-only",
@@ -3365,6 +3367,18 @@ function exactly(events, type) {
   requireEvidence(matches.length === 1, `Exactly one ${type} is required`);
   return matches[0];
 }
+function isCompleteReviewEntry(entry) {
+  if (!object(entry)) return false;
+  if (Object.keys(entry).some((key) => key !== key.trim())) return false;
+  return entry.schema_version === "1.0" && nonempty(entry.challenged_artifact) && ACTIVE_ARTIFACT_TYPES.has(entry.artifact_type) && ACTIVE_REVIEW_LENSES.has(entry.review_focus) && Number.isInteger(entry.pass_number) && entry.pass_number > 0 && ["APPROVED", "NEEDS_REVISION", "BLOCKED"].includes(entry.overall_assessment) && Array.isArray(entry.findings) && (!Object.hasOwn(entry, "cache_inputs") || object(entry.cache_inputs));
+}
+function isCompleteReviewDoc(doc) {
+  if (!object(doc)) return false;
+  if (Array.isArray(doc.batch_results)) {
+    return doc.batch_results.length > 0 && doc.batch_results.every(isCompleteReviewEntry);
+  }
+  return isCompleteReviewEntry(doc);
+}
 function parseReviewJson(content) {
   requireEvidence(nonempty(content), "Final JSON response is empty");
   const trimmed = content.trim();
@@ -3412,6 +3426,10 @@ function parseReviewJson(content) {
         }
       }
     }
+  }
+  if (candidates.length > 1) {
+    const complete = candidates.filter(isCompleteReviewDoc);
+    if (complete.length === 1) return complete[0];
   }
   requireEvidence(
     candidates.length === 1,
@@ -4327,6 +4345,7 @@ export {
   extractReview,
   normalizeReviewDoc,
   parseReviewEnvelopeHeader,
+  parseReviewJson,
   preflightReviewRequest,
   recordReview,
   resolveEventsFromDir,

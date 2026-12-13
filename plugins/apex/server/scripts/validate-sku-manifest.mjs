@@ -8312,7 +8312,7 @@ function resolveInSubdir(projectDir, subdir, filename) {
   if (fs3.existsSync(v1)) return v1;
   return isLayoutV2(pdir) ? v2 : v1;
 }
-var POLICY_FILE = /^(?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json$/;
+var POLICY_FILE = /^(?:(?:04-(?:governance-constraints|policy-feasibility)|subscription-[1-9][0-9]*)\.json|assessment-step-(?:[1-9][0-9]*|3_5)\.(?:json|md))$/;
 function privatePolicyContext(projectDir, filename, options = {}) {
   if (POLICY_FILE.test(filename)) {
     const pdir = projectDirFromPath(projectDir);
