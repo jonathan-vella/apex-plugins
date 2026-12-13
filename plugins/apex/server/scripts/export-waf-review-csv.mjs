@@ -8418,7 +8418,7 @@ function runCli(argv = process.argv.slice(2)) {
   }
   throw new Error(`Unknown command: ${command} (expected compute or verify)`);
 }
-if (process.argv[1] && path2.resolve(process.argv[1]) === fileURLToPath2(import.meta.url)) {
+if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path2.basename(process.argv[1]) === "assessment-waf-scores.mjs" && path2.resolve(process.argv[1]) === fileURLToPath2(import.meta.url)) {
   try {
     process.exitCode = runCli();
   } catch (error) {
@@ -9760,7 +9760,7 @@ function runCli2(argv = process.argv.slice(2)) {
   }
   return 0;
 }
-if (process.argv[1] && path3.resolve(process.argv[1]) === fileURLToPath3(import.meta.url)) {
+if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path3.basename(process.argv[1]) === "export-waf-review-csv.mjs" && path3.resolve(process.argv[1]) === fileURLToPath3(import.meta.url)) {
   try {
     process.exitCode = runCli2();
   } catch (error) {

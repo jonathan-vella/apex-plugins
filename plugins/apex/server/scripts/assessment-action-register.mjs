@@ -14140,8 +14140,22 @@ function safeEvidenceUrl(value) {
   );
   return url.href;
 }
+function resolvePythonRenderer() {
+  const adjacent = path8.resolve(HERE2, "render-assessment-action-register.py");
+  if (fs8.existsSync(adjacent)) return adjacent;
+  const bundled = path8.resolve(HERE2, "../python/render-assessment-action-register.py");
+  if (fs8.existsSync(bundled)) return bundled;
+  return adjacent;
+}
 function toolHashes() {
-  return Object.fromEntries(TOOL_FILES.map((file) => [file, digest(fs8.readFileSync(path8.resolve(HERE2, file)))]));
+  const isBundled = !fs8.existsSync(path8.resolve(HERE2, "_lib/ajv-validator.mjs"));
+  const entries = [];
+  for (const file of TOOL_FILES) {
+    const resolved = file === "render-assessment-action-register.py" ? resolvePythonRenderer() : path8.resolve(HERE2, file);
+    if (isBundled && !fs8.existsSync(resolved)) continue;
+    entries.push([file, digest(fs8.readFileSync(resolved))]);
+  }
+  return Object.fromEntries(entries);
 }
 function resolveToolSnapshotPolicy(recorded) {
   if (isDeepStrictEqual2(recorded, toolHashes())) {
@@ -14650,7 +14664,7 @@ function python(operation, root, input, asOf, payload, { staged = false, require
   const result = spawnSync(
     process.platform === "win32" ? "python" : "python3",
     [
-      path8.join(HERE2, "render-assessment-action-register.py"),
+      resolvePythonRenderer(),
       operation,
       "--root",
       root,
