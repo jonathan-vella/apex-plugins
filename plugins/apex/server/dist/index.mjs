@@ -43381,6 +43381,35 @@ import path34 from "node:path";
 // tools/mcp-servers/apex-mcp/node_modules/@modelcontextprotocol/server/dist/index.mjs
 var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 
+// tools/mcp-servers/apex-mcp/package.json
+var package_default = {
+  name: "@apex/apex-mcp",
+  version: "1.5.2",
+  description: "Bundled APEX MCP 2026-07-28 server and collision-free Azure MCP 3.0.0 launcher.",
+  private: true,
+  type: "module",
+  engines: {
+    node: ">=26.13.1"
+  },
+  scripts: {
+    typecheck: "tsc --noEmit",
+    build: "esbuild src/index.ts --bundle --platform=node --format=esm --target=node26 --define:globalThis.__APEX_MCP_BUNDLED__=true --outfile=dist/index.mjs && esbuild src/launch-azure-mcp.ts --bundle --platform=node --format=esm --target=node26 --outfile=dist/launch-azure-mcp.mjs",
+    test: "node --test test/*.test.mjs"
+  },
+  dependencies: {
+    "@modelcontextprotocol/server": "2.4.0",
+    ajv: "8.20.0",
+    "ajv-formats": "3.0.1",
+    "js-yaml": "5.5.0",
+    zod: "4.6.7"
+  },
+  devDependencies: {
+    "@types/node": "26.6.6",
+    esbuild: "0.28.2",
+    typescript: "7.0.2"
+  }
+};
+
 // tools/scripts/_lib/project-paths.mjs
 import fs4 from "node:fs";
 import path3 from "node:path";
@@ -58209,7 +58238,7 @@ function readCachedJson(filePath) {
   }
   return catalogCache.get(filePath);
 }
-var SERVER_VERSION = "1.5.1";
+var SERVER_VERSION = package_default.version;
 function assertPricingPayloadPathsContained(realRoot, raw) {
   for (const key of ["output_path", "manifest_path", "request_path"]) {
     const val = raw[key];
