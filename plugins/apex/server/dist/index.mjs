@@ -43384,7 +43384,7 @@ var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 // tools/mcp-servers/apex-mcp/package.json
 var package_default = {
   name: "@apex/apex-mcp",
-  version: "1.5.2",
+  version: "1.6.0",
   description: "Bundled APEX MCP 2026-07-28 server and collision-free Azure MCP 3.0.0 launcher.",
   private: true,
   type: "module",
