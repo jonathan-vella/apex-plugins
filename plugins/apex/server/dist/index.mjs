@@ -43384,7 +43384,7 @@ var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 // tools/mcp-servers/apex-mcp/package.json
 var package_default = {
   name: "@apex/apex-mcp",
-  version: "1.6.0",
+  version: "1.7.0",
   description: "Bundled APEX MCP 2026-07-28 server and collision-free Azure MCP 3.0.0 launcher.",
   private: true,
   type: "module",
@@ -58517,13 +58517,14 @@ function createApexMcpServer() {
         ),
         context: external_exports.unknown().optional().describe("Optional applicability context ({ answers, fields })."),
         requireContext: external_exports.boolean().optional(),
-        stage: external_exports.string().optional().describe("Discovery stage for discovery_form (e.g. business, migration, workload, access)."),
+        stage: external_exports.string().optional().describe("Discovery stage for discovery_form (e.g. business, practices, migration, workload, access)."),
         answers: external_exports.record(external_exports.string(), external_exports.unknown()).optional().describe("Captured answers for discovery_form."),
-        evidence: external_exports.unknown().optional().describe("Optional workspace evidence for discovery_form.")
+        evidence: external_exports.unknown().optional().describe("Optional workspace evidence for discovery_form."),
+        assessment_mode: external_exports.enum(["evidence_only", "requirements_led"]).optional().describe("Optional standalone assessment mode for discovery_form.")
       }),
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true }
     },
-    async ({ action, workspace, form, context, requireContext = false, stage, answers = {}, evidence }) => {
+    async ({ action, workspace, form, context, requireContext = false, stage, answers = {}, evidence, assessment_mode }) => {
       if (action === "repo_defaults") {
         if (!workspace) {
           return jsonResult({ ok: false, error: "workspace is required for repo_defaults" }, true);
@@ -58546,7 +58547,12 @@ function createApexMcpServer() {
       if (!stage) {
         return jsonResult({ ok: false, error: "stage is required for discovery_form" }, true);
       }
-      const result = buildDiscoveryForm(stage, answers, evidence);
+      const result = buildDiscoveryForm(
+        stage,
+        answers,
+        evidence,
+        assessment_mode ? { assessmentMode: assessment_mode } : {}
+      );
       const repoDefaults = workspace ? loadRepoDefaults(assertWorkspaceRoot(workspace)) : null;
       return jsonResult({
         ok: true,
