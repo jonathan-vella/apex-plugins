@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+import {
+  isDirectCliInvocation
+} from "../chunks/chunk-N2C5CAKV.mjs";
+import "../chunks/chunk-QTEOOZ7M.mjs";
 
 // tools/scripts/stamp-sku-manifest-commit.mjs
 import fs from "node:fs";
@@ -49,4 +53,10 @@ function main() {
     console.log(`  \u2139\uFE0F  ${stamped} manifest(s) stamped. Stage and commit the update separately.`);
   }
 }
-main();
+if (isDirectCliInvocation("stamp-sku-manifest-commit.mjs", import.meta.url)) {
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    console.log("Usage: node stamp-sku-manifest-commit.mjs");
+  } else {
+    main();
+  }
+}

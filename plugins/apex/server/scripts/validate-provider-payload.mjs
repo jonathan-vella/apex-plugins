@@ -1,7 +1,10 @@
+import {
+  isDirectCliInvocation
+} from "../chunks/chunk-N2C5CAKV.mjs";
+import "../chunks/chunk-QTEOOZ7M.mjs";
+
 // tools/scripts/validate-provider-payload.mjs
 import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 function validateProviderPayload(resources, options = {}) {
   if (!Array.isArray(resources) || !resources.length) throw new Error("Expected a nonempty resolved resource array");
@@ -74,7 +77,7 @@ function main(args = process.argv.slice(2)) {
   console.log(JSON.stringify(result, null, 2));
   return result.passed ? 0 : 1;
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isDirectCliInvocation("validate-provider-payload.mjs", import.meta.url)) {
   try {
     process.exitCode = main();
   } catch (error) {

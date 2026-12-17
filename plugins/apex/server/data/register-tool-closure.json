@@ -1,0 +1,21 @@
+{
+  "contract": "register-tool-closure-v1",
+  "files": {
+    "chunks/chunk-7RY2AVKZ.mjs": "942305bca47dd06e26c49a819e01cacb0ae6dc450b6cdc571a8da3ea5321e872",
+    "chunks/chunk-ARSOJHDA.mjs": "6db4777d92c0423dc64c4502cf7ba9cde742c52d150769572e604a1e643377e0",
+    "chunks/chunk-B67RZ33C.mjs": "6da21039d7b1a7c0eb211ce9c69d86f7b46853dd5a31691173e2b0cdfd68f33c",
+    "chunks/chunk-BOEGUJB4.mjs": "8aeb0971e6cc46242fee4ebbed64a857e6dfb000372dd600846a1a1d1fa02dc6",
+    "chunks/chunk-ETCGUEFU.mjs": "759d70d5b4c57e83b26a12dcc859235b9cc8f4de3cc0a40af3d892d91783eecd",
+    "chunks/chunk-N2C5CAKV.mjs": "7725eaca24b3fea73dabe42b4debfe323de6f3ce6ed2d48b240832f753f3d360",
+    "chunks/chunk-N76BNZ3S.mjs": "1cd793cb2a7b1a51ca3d3af0d6087ff1b9000563a19d27bcab8b3603d8679c9c",
+    "chunks/chunk-QTEOOZ7M.mjs": "0638f4510b6c8992fea95bfddbbccf9f3c9b2931a09bc893ef2511320ff0fc01",
+    "chunks/chunk-SED3NVL3.mjs": "a415dd35180e4830ee65120d0dd8d97e106005bc3c59ee296f88856d56ed1f4a",
+    "python/render-assessment-action-register.py": "fab061cd24303e6b12f5340175e8b19263e30be288b46ab068f998f746c02bfb",
+    "schemas/assessment-action-register.schema.json": "bd68963654324bc1aba9c88f66b03f2babcbaad3b4126f4efb60ef2d03d916d9",
+    "schemas/assessment-cost.schema.json": "d0a4a97e6895292cdb36d7d811733ad48ebd3119c11fe9ab538e7a85ed85f332",
+    "schemas/cost-estimate.schema.json": "fa8424203e2e54e483761550596cf087110171e27a6f17f042ad7a28f87d431a",
+    "scripts/assessment-action-register.mjs": "bd7c9eeb469a118dd5a8db6d53146e45b0a757de5bbb6e33062ffbd4e27f2fdb",
+    "scripts/assessment-cost.mjs": "4393a38d597fe1d641e024ba2e4f34613ec56189fe695d6d9bdef36b0311b8e9",
+    "scripts/cost-estimate.mjs": "1d0e357e45e800f347510c4e96b97bc62c9331cf7b1c90dba3a94783dce28685"
+  }
+}

@@ -19,7 +19,7 @@ Complete guide to installing, configuring, and running **APEX** (`apex@apex-plug
 
 | Tool | Minimum Version | Required For | Verification |
 |---|---|---|---|
-| **Node.js** | 26 LTS (`>=26.13.1`) | `apex-mcp`, `apex-azure-mcp`, `pretool-guard` | `node --version` |
+| **Node.js** | 26 LTS (`>=26.13.1`) | `apex-mcp`, `pretool-guard` | `node --version` |
 | **Python** | 3.15 (`>=3.15.0`) with `sqlite3` FTS5 | `apex-recall` session state & governance discovery | `python --version` |
 | **GitHub Copilot CLI** | `1.0.115+` | Single-store plugin install & CLI usage | `copilot --version` |
 | **Azure CLI** | `>=2.55.0` | Live governance discovery (Step 3.5), previews, deploys | `az version` |
@@ -102,19 +102,27 @@ On Linux, runtime versions that are newer than the distribution repositories pro
 
 | Option (macOS / Linux) | Option (Windows) | Behavior |
 |---|---|---|
-| *(default)* | *(default)* | Checks/installs core prerequisites (Node 26 LTS, Python 3.15 + FTS5, Copilot CLI) and installs `apex@apex-plugins` |
+| *(default)* | *(default)* | Checks/installs core prerequisites (Node 26 LTS, Python 3.15 + FTS5, Copilot CLI), installs mandatory `microsoft-docs@awesome-copilot` + `azure@awesome-copilot`, and installs all 4 `apex-plugins` packages (`apex`, `apex-diagrams`, `apex-rfi-rfp`, `apex-ops`) |
 | `--with-azure-tools` | `-WithAzureTools` | Also installs Azure CLI, Bicep, Terraform, and Azure Developer CLI (`azd`) |
 | `--verify-only` | `-VerifyOnly` | Read-only check of installed versions and Python FTS5 (makes no changes; exits non-zero if anything is missing) |
-| `--update` | `-Update` | Runs `copilot plugin update apex@apex-plugins` (on Windows, guards against open VS Code / Copilot App file locks) |
-| `--uninstall` | `-Uninstall` | Runs `copilot plugin uninstall apex@apex-plugins` (on Windows, guards against open VS Code / Copilot App file locks) |
+| `--update` | `-Update` | Ensures mandatory `awesome-copilot` prerequisites and updates/installs all 4 `apex-plugins` packages (use the latest `v1.8.0+` setup script when migrating from `v1.7.0`; on Windows, guards against open VS Code / Copilot App file locks) |
+| `--uninstall` | `-Uninstall` | Uninstalls the 4 `apex-plugins` packages (pass `--include-prerequisites` / `-IncludePrerequisites` to also uninstall `microsoft-docs` and `azure`) |
 
 ### Single-Store Installation (Manual)
 
 Install **once** via Copilot CLI so all three hosts share `~/.copilot/installed-plugins/`:
 
 ```bash
+# 1. Mandatory official prerequisites
+copilot plugin install microsoft-docs@awesome-copilot
+copilot plugin install azure@awesome-copilot
+
+# 2. Core APEX + optional companion plugins
 copilot plugin marketplace add jonathan-vella/apex-plugins
 copilot plugin install apex@apex-plugins
+copilot plugin install apex-diagrams@apex-plugins
+copilot plugin install apex-rfi-rfp@apex-plugins
+copilot plugin install apex-ops@apex-plugins
 copilot plugin list
 ```
 
@@ -241,7 +249,7 @@ flowchart TD
 
 - **Gated transitions:** `apex_session` (backed by bundled Python 3.15 `apex-recall`) records every step transition, decision, and checkpoint in `agent-output/<project>/_meta/00-session-state.json`.
 - **Adversarial reviews:** Key deliverables are reviewed by the built-in read-only `rubber-duck` reviewer and recorded via `apex_review`. Unresolved `must_fix` findings block forward transitions until resolved or explicitly risk-authorized.
-- **No unapproved cloud writes:** `apex-azure-mcp` runs strictly `--read-only`. Live deployments happen only in Step 6 (`deploy`) after preview and explicit human confirmation, reinforced by the advisory `preToolUse` guardrail (`pretool-guard.mjs`).
+- **No unapproved cloud writes:** Live deployments happen only in Step 6 (`deploy`) after preview, L3 policy precheck, and explicit human confirmation, reinforced by the advisory `preToolUse` guardrail (`pretool-guard.mjs`).
 
 ---
 
@@ -255,7 +263,7 @@ flowchart TD
 | `/apex-start` | Start a new APEX project (runs project-name checks, initializes session state, enters Step 1) |
 | `/apex-resume` | Resume an existing project from its latest verified checkpoint (`apex_session(action="handoff")`) |
 | `/apex-waf-assess` | Run a standalone Well-Architected Framework assessment on an existing workload (`azure`, `iac`, or `combined`) |
-| `/apex-health` | Check plugin version, Node 26 LTS, Python 3.15 + FTS5, `apex-mcp`, `apex-azure-mcp`, and optional `az` login |
+| `/apex-health` | Check plugin version, Node 26 LTS, Python 3.15 + FTS5, `apex-mcp`, mandatory `microsoft-docs` + `azure` prerequisites, companions, and optional `az` login |
 | `/apex-rfi-rfp` | Draft and audit customer RFI/RFP/BAFO pursuit packages, Excel financial models, and SKU deprecations |
 | `/apex-github-operations` | Create branches, conventional commits, pushes, and PRs following target-repository conventions |
 | `/apex-adapt-archetype` | Adapt and preview the CoE Contoso University archetype into a vended workload spoke (never deploys) |
@@ -288,17 +296,19 @@ Run APEX governance discovery against my current Azure subscription and highligh
 /apex-health checkAz=true
 ```
 
-### Key Skill Categories (41 Bundled Skills)
+### Skill Inventory Across the 4 APEX Plugins + 2 Mandatory Prerequisites
 
 Background domain skills auto-load when relevant (`user-invocable: false`), while the 8 intentional workflows (`/apex-start`, `/apex-resume`, `/apex-onboard`, `/apex-waf-assess`, `/apex-health`, `/apex-rfi-rfp`, `/apex-github-operations`, `/apex-adapt-archetype`) are available directly via `/`:
 
-| Category | Skills |
+| Package | Skills |
 |---|---|
-| **Workflow & Session** | `apex-onboard`, `apex-start`, `apex-resume`, `apex-waf-assess`, `apex-health`, `apex-workflow-engine`, `apex-discover-skills` |
-| **Architecture, Identity & AI** | `apex-azure-defaults`, `apex-azure-adr`, `apex-azure-artifacts`, `apex-azure-compute`, `apex-azure-kubernetes`, `apex-airunway-aks-setup`, `apex-azure-aigateway`, `apex-entra-agent-id`, `apex-entra-app-registration`, `apex-microsoft-foundry`, `apex-azure-storage`, `apex-azure-rbac`, `apex-azure-quotas`, `apex-adapt-archetype` |
-| **IaC & Deployment** | `apex-iac-common`, `apex-azure-bicep-patterns`, `apex-terraform-patterns`, `apex-azure-prepare`, `apex-azure-validate`, `apex-azure-deploy` |
-| **Governance & Assessments** | `apex-azure-governance-discovery`, `apex-azure-compliance`, `apex-azure-cost-optimization`, `apex-azure-reliability`, `apex-azure-resources`, `apex-azure-diagnostics`, `apex-azure-kusto`, `apex-azure-cloud-migrate`, `apex-azure-upgrade` |
-| **Diagrams, Pursuits & Docs** | `apex-python-diagrams`, `apex-mermaid`, `apex-rfi-rfp`, `apex-microsoft-docs`, `apex-github-operations` |
+| **`apex` (`14` core skills)** | **Workflows (5):** `/apex-start`, `/apex-resume`, `/apex-onboard`, `/apex-waf-assess`, `/apex-health`<br>**Domain & Engine (9):** `apex-workflow-engine`, `apex-azure-defaults`, `apex-azure-adr`, `apex-azure-artifacts`, `apex-azure-governance-discovery`, `apex-iac-common`, `apex-azure-bicep-patterns`, `apex-terraform-patterns`, `apex-mermaid` |
+| **`apex-diagrams` (`1` skill)** | `apex-python-diagrams` (zero-pip 4K SVG/PNG Azure Architecture Center diagrams with 706 Azure v23 icons) |
+| **`apex-rfi-rfp` (`1` skill)** | `/apex-rfi-rfp` (commercial/technical pursuit engine, retirement audit, and OOXML/formula AST verification) |
+| **`apex-ops` (`2` skills)** | `/apex-github-operations`, `/apex-adapt-archetype` |
+| **Mandatory Upstream Prerequisites** | `microsoft-docs@awesome-copilot` (`microsoft-docs`) + `azure@awesome-copilot` (28 official Azure skills including `azure-reliability`, `azure-compliance`, `azure-diagnostics`, `azure-kusto`, `azure-quotas`, `azure-storage`, `azure-compute`, `azure-kubernetes`, `azure-cloud-migrate`, `azure-upgrade`) |
+
+> **Precedence Rule (`azd` & IaC):** In any APEX workspace, `apex-iac-common` (co-located `infra/{iac}/{project}/azure.yaml` with `infra.path: .`, `{project}-{env}`, and `azd provision` gated by `05-iac-handoff.json` + L3 `06-policy-precheck.json`) **strictly overrules** upstream `azure-prepare`, `azure-validate`, `azure-deploy`, and `azure-enterprise-infra-planner`. Repo-root `azure.yaml` and `.azure/plan.md` are blocked by `preToolUse` and baseline validation.
 
 ---
 
@@ -335,12 +345,11 @@ Azure read scope:
 
 - **RFI / RFP / BAFO Pursuits (`apex-rfi-rfp`):** Analyze customer RFIs/RFPs, audit proposed SKUs against bundled Azure deprecation data, validate retail pricing, and draft grounded technical responses.
 - **Architecture Diagrams (`apex-python-diagrams`, `apex-mermaid`):** Generate editable Mermaid diagrams or zero-pip 4K SVG/PNG Azure Architecture Center diagrams (`dlib.py` + embedded official Azure v23 icons).
-- **Read-Only Azure Assessments:**
-  - **Well-Architected & Reliability (`apex-azure-reliability`):** Zone redundancy, health probes, and failover readiness for App Service and Functions.
-  - **Compliance & Security (`apex-azure-compliance`):** Security posture checks, Key Vault certificate/secret expiration audits, and orphaned resource detection.
-  - **FinOps & Cost Optimization (`apex-azure-cost-optimization`):** Utilization analysis, VM/Redis rightsizing, and cost forecasts.
-  - **Cloud Migration & Upgrades (`apex-azure-cloud-migrate`, `apex-azure-upgrade`):** AWS/GCP/Heroku/K8s-to-Azure migration readiness; Functions Consumption → Flex Consumption and Azure Cache for Redis → Azure Managed Redis assessments.
-  - **Diagnostics (`apex-azure-diagnostics`, `apex-azure-kusto`):** KQL-backed troubleshooting for Container Apps, AKS, App Service, Functions, and Service Bus.
+- **Read-Only Azure Assessments (via `azure@awesome-copilot` under APEX read-only guardrails):**
+  - **Well-Architected & Reliability (`azure-reliability`):** Zone redundancy, health probes, and failover readiness assessment (read-only gap analysis only).
+  - **Compliance & Security (`azure-compliance`):** Security posture checks, Key Vault certificate/secret expiration audits, and orphaned resource detection.
+  - **Cloud Migration & Upgrades (`azure-cloud-migrate`, `azure-upgrade`):** AWS/GCP/Heroku/K8s-to-Azure migration readiness; Functions Consumption → Flex Consumption and Azure Cache for Redis → Azure Managed Redis read-only assessments.
+  - **Diagnostics (`azure-diagnostics`, `azure-kusto`):** KQL-backed troubleshooting for Container Apps, AKS, App Service, Functions, and Service Bus.
 
 ---
 
@@ -348,7 +357,7 @@ Azure read scope:
 
 ### Immutable Version Pinning
 
-For regulated or team repositories, pin the marketplace to an immutable peeled commit SHA (resolve via `git ls-remote https://github.com/jonathan-vella/apex-plugins 'refs/tags/v1.4.3^{}'`) or release tag in `.github/copilot/settings.json`:
+For regulated or team repositories, pin the marketplace to an immutable peeled commit SHA (resolve via `git ls-remote https://github.com/jonathan-vella/apex-plugins 'refs/tags/v1.8.0^{}'`) or release tag in `.github/copilot/settings.json`:
 
 ```json
 {
@@ -360,17 +369,20 @@ For regulated or team repositories, pin the marketplace to an immutable peeled c
     }
   },
   "enabledPlugins": {
-    "apex@apex-plugins": true
+    "microsoft-docs@awesome-copilot": true,
+    "azure@awesome-copilot": true,
+    "apex@apex-plugins": true,
+    "apex-diagrams@apex-plugins": true,
+    "apex-rfi-rfp@apex-plugins": true,
+    "apex-ops@apex-plugins": true
   }
 }
 ```
 
-### Read-Only Azure MCP & Coexistence
+### Offline `apex-mcp` & Official Prerequisite Plugins
 
-- `apex-azure-mcp` launches `@azure/mcp@3.0.0` with `--mode namespace --read-only` scoped to **44 allowlisted namespaces**.
-- Because it registers under the dedicated server name `apex-azure-mcp`, it **never collides** with `microsoft/azure-skills` or a workspace's own `azure-mcp` server.
-- Before reusing any `azmcp` binary on `PATH` or `${PLUGIN_DATA}/bin/`, the launcher verifies exact version `3.0.0`; otherwise it invokes `npx -y @azure/mcp@3.0.0` inheriting `NPM_CONFIG_REGISTRY` and `.npmrc` for corporate proxies / private registries.
-- `apex-mcp` runs **100% offline** with zero network calls.
+- `apex` starts **only** its offline `apex-mcp` stdio server (`node ${PLUGIN_ROOT}/server/dist/index.mjs`), frozen to the installed commit SHA.
+- Live Azure MCP and Microsoft Learn documentation capabilities are provided by the mandatory official **`azure@awesome-copilot`** (`microsoft/azure-skills`) and **`microsoft-docs@awesome-copilot`** (`MicrosoftDocs/mcp`) plugins.
 
 ### Three-Store Storage Contract
 
@@ -390,16 +402,28 @@ APEX never writes inside `${PLUGIN_ROOT}`. State is cleanly separated across thr
 
 ## 6. Troubleshooting & FAQ
 
-### Windows: Updating or Uninstalling the Plugin
+### Windows: Updating or Uninstalling the Plugins
 
-On Windows, VS Code's Local Agent Host can hold open file handles inside `~/.copilot/installed-plugins/`:
+On Windows, VS Code's Local Agent Host and Copilot App can hold open file handles inside `~/.copilot/installed-plugins/`:
 
 1. Close **all** VS Code and GitHub Copilot App windows.
-2. Run the update or uninstall in PowerShell:
+2. Run the latest `v1.8.0+` setup script in PowerShell (which also migrates pre-split `v1.7.0` installs by installing mandatory `microsoft-docs@awesome-copilot` + `azure@awesome-copilot` and all 4 `apex-plugins` packages):
    ```powershell
+   $s = Join-Path $env:TEMP "apex-setup.ps1"
+   Invoke-RestMethod -Uri "https://raw.githubusercontent.com/jonathan-vella/apex-plugins/main/scripts/setup-windows.ps1" -OutFile $s
+   & $s -Update
+   # Or to uninstall all 4 APEX plugins (add -IncludePrerequisites to also remove microsoft-docs & azure):
+   & $s -Uninstall
+   Remove-Item $s -Force
+   ```
+   Or manually via Copilot CLI:
+   ```powershell
+   copilot plugin install microsoft-docs@awesome-copilot
+   copilot plugin install azure@awesome-copilot
    copilot plugin update apex@apex-plugins
-   # Or to uninstall:
-   copilot plugin uninstall apex@apex-plugins
+   copilot plugin install apex-diagrams@apex-plugins
+   copilot plugin install apex-rfi-rfp@apex-plugins
+   copilot plugin install apex-ops@apex-plugins
    ```
 3. Reopen VS Code. If updated agents or MCP tools do not appear right away, open the Command Palette and run **Developer: Restart Local Agent Host**.
 
@@ -407,10 +431,9 @@ On Windows, VS Code's Local Agent Host can hold open file handles inside `~/.cop
 
 Copilot CLI `--sandbox` works out of the box with `apex-mcp` stdio transport and workspace reads/writes — **keep sandboxing enabled by default**. Only live Azure deployment commands (`azd` / `terraform apply` in Step 6) require host network and Azure credential access after human preview approval.
 
-### `apex-azure-mcp` Fails Behind a Corporate Proxy
+### Corporate Proxy & Pricing Fallback
 
-- Ensure `NPM_CONFIG_REGISTRY` or your user `.npmrc` points to your internal npm mirror.
-- Alternatively, pre-install `@azure/mcp@3.0.0` so `azmcp --version` returns `3.0.0` on `PATH` (or under `${PLUGIN_DATA}/bin/`); `launch-azure-mcp.mjs` will verify the exact version and reuse it without calling `npx`.
+- Default `apex_cost` (`fetch_catalog`) queries `https://prices.azure.com/api/retail/prices` directly. If outbound HTTPS is blocked by a corporate proxy, configure `HTTPS_PROXY` / `NPM_CONFIG_REGISTRY` so the official `azure@awesome-copilot` MCP `pricing` tool can service fallback queries.
 
 ### Python FTS5 Missing or Wrong Python Version
 
@@ -427,5 +450,5 @@ By design. `APEX` (`user-invocable: true`) is the single entry point that orches
 **Q: Can I use Git worktrees with APEX?**
 Yes. Each worktree gets its own canonical `agent-output/<project>/_meta/00-session-state.json` and its own isolated `${PLUGIN_DATA}/recall/<worktree-hash>.db` cache.
 
-**Q: Does APEX work with `microsoft/azure-skills` installed?**
-Yes. APEX binds exclusively to `apex-azure-mcp/*` so both plugins coexist with zero tool-name or server-name collisions.
+**Q: Does APEX work with `microsoft/azure-skills` and `microsoft-docs`?**
+Yes — both `azure@awesome-copilot` and `microsoft-docs@awesome-copilot` are mandatory prerequisites that APEX composes with directly, with zero duplicated skills or MCP server collisions.

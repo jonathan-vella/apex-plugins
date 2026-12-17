@@ -2,9 +2,24 @@
 
 // tools/scripts/apex-onboard.mjs
 import { spawnSync } from "node:child_process";
+
+// tools/scripts/_lib/cli-entry.mjs
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+function isDirectCliInvocation(scriptFilename, metaUrl) {
+  if (globalThis.__APEX_MCP_BUNDLED__ || !process.argv[1]) return false;
+  if (path.basename(process.argv[1]) !== scriptFilename) return false;
+  const resolvedArgv = fs.existsSync(process.argv[1]) ? fs.realpathSync(process.argv[1]) : path.resolve(process.argv[1]);
+  const metaPath = fileURLToPath(metaUrl);
+  const resolvedMeta = fs.existsSync(metaPath) ? fs.realpathSync(metaPath) : path.resolve(metaPath);
+  if (resolvedArgv === resolvedMeta) return true;
+  return path.basename(path.dirname(resolvedMeta)) === "chunks" && path.resolve(path.dirname(resolvedMeta), "..", "scripts", scriptFilename) === resolvedArgv;
+}
+
+// tools/scripts/apex-onboard.mjs
+import fs2 from "node:fs";
+import path2 from "node:path";
 var ALL_MODULES = [
   "governance-baseline",
   "git-hooks",
@@ -64,8 +79,8 @@ function runCmd(cmd, args, cwd) {
 }
 function findLefthookCommand(root) {
   if (runCmd("lefthook", ["version"], root).ok) return { cmd: "lefthook", prefixArgs: [] };
-  const localEntry = path.join(root, "node_modules", "lefthook", "bin", "index.js");
-  if (fs.existsSync(localEntry) && runCmd(process.execPath, [localEntry, "version"], root).ok) {
+  const localEntry = path2.join(root, "node_modules", "lefthook", "bin", "index.js");
+  if (fs2.existsSync(localEntry) && runCmd(process.execPath, [localEntry, "version"], root).ok) {
     return { cmd: process.execPath, prefixArgs: [localEntry] };
   }
   return null;
@@ -122,12 +137,12 @@ function validateRepoDefaults(doc) {
   return errors;
 }
 function loadRepoDefaults(workspaceRoot) {
-  const filePath = path.join(path.resolve(workspaceRoot), ".apex", "defaults.json");
-  if (!fs.existsSync(filePath)) {
+  const filePath = path2.join(path2.resolve(workspaceRoot), ".apex", "defaults.json");
+  if (!fs2.existsSync(filePath)) {
     return { found: false, path: ".apex/defaults.json", defaults: null, errors: [] };
   }
   try {
-    const parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const parsed = JSON.parse(fs2.readFileSync(filePath, "utf8"));
     const errors = validateRepoDefaults(parsed);
     return {
       found: true,
@@ -235,11 +250,11 @@ ${managedSnippet}
 `;
 }
 function inspectRepo(workspaceRoot, { probeGh = true } = {}) {
-  const root = path.resolve(workspaceRoot);
+  const root = path2.resolve(workspaceRoot);
   const hasBicep = hasFilesWithExt(root, ".bicep", 3);
   const hasTerraform = hasFilesWithExt(root, ".tf", 3);
   const detectedIac = hasBicep && hasTerraform ? "both" : hasTerraform ? "terraform" : "bicep";
-  const isGitRepo = fs.existsSync(path.join(root, ".git"));
+  const isGitRepo = fs2.existsSync(path2.join(root, ".git"));
   let defaultBranch = "main";
   let remoteUrl = null;
   if (isGitRepo) {
@@ -288,20 +303,20 @@ function inspectRepo(workspaceRoot, { probeGh = true } = {}) {
     lefthookInstalled,
     lefthookCommand,
     existing: {
-      governanceWorkflow: fs.existsSync(path.join(root, ".github/workflows/apex-governance-baseline.yml")),
-      iacValidateWorkflow: fs.existsSync(path.join(root, ".github/workflows/apex-iac-validate.yml")),
-      lefthook: fs.existsSync(path.join(root, "lefthook.yml")),
-      gitignore: fs.existsSync(path.join(root, ".gitignore")),
-      repoDefaults: fs.existsSync(path.join(root, ".apex/defaults.json")),
-      copilotHooks: fs.existsSync(path.join(root, ".github/hooks/apex-repo-hooks.json"))
+      governanceWorkflow: fs2.existsSync(path2.join(root, ".github/workflows/apex-governance-baseline.yml")),
+      iacValidateWorkflow: fs2.existsSync(path2.join(root, ".github/workflows/apex-iac-validate.yml")),
+      lefthook: fs2.existsSync(path2.join(root, "lefthook.yml")),
+      gitignore: fs2.existsSync(path2.join(root, ".gitignore")),
+      repoDefaults: fs2.existsSync(path2.join(root, ".apex/defaults.json")),
+      copilotHooks: fs2.existsSync(path2.join(root, ".github/hooks/apex-repo-hooks.json"))
     }
   };
 }
 function hasFilesWithExt(dir, ext, maxDepth, depth = 0) {
-  if (depth > maxDepth || !fs.existsSync(dir)) return false;
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+  if (depth > maxDepth || !fs2.existsSync(dir)) return false;
+  for (const entry of fs2.readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === ".git" || entry.name === "node_modules" || entry.name === ".terraform") continue;
-    const full = path.join(dir, entry.name);
+    const full = path2.join(dir, entry.name);
     if (entry.isFile() && entry.name.endsWith(ext)) return true;
     if (entry.isDirectory() && hasFilesWithExt(full, ext, maxDepth, depth + 1)) return true;
   }
@@ -924,7 +939,7 @@ ${jobs.join("\n\n")}
 `;
 }
 function planOnboarding(options) {
-  const workspace = path.resolve(options.workspace || process.cwd());
+  const workspace = path2.resolve(options.workspace || process.cwd());
   const modules = options.modules === void 0 ? [...ALL_MODULES] : Array.isArray(options.modules) ? options.modules : [];
   const unknown = modules.filter((m) => !ALL_MODULES.includes(m));
   if (unknown.length > 0) {
@@ -947,7 +962,7 @@ function planOnboarding(options) {
   if (!["private", "public"].includes(repoVisibility)) {
     throw new Error(`Invalid repoVisibility '${repoVisibility}'. Expected 'private' or 'public'.`);
   }
-  const repoName = (options.repoName ?? "").trim() || path.basename(workspace);
+  const repoName = (options.repoName ?? "").trim() || path2.basename(workspace);
   if (!BRANCH_RE.test(repoName) || repoName.startsWith("-") || repoName.includes("..")) {
     throw new Error(`Invalid repoName '${repoName}'.`);
   }
@@ -1007,11 +1022,11 @@ function planOnboarding(options) {
   }
   const files = [];
   const addFile = (relPath, content) => {
-    const absPath = path.join(workspace, relPath);
-    const prev = fs.existsSync(absPath) ? normalizeLf(fs.readFileSync(absPath, "utf8")) : null;
+    const absPath = path2.join(workspace, relPath);
+    const prev = fs2.existsSync(absPath) ? normalizeLf(fs2.readFileSync(absPath, "utf8")) : null;
     const next = normalizeLf(content);
     const action = prev === null ? "create" : prev === next ? "unchanged" : "update";
-    files.push({ path: relPath.split(path.sep).join("/"), action, content: next });
+    files.push({ path: relPath.split(path2.sep).join("/"), action, content: next });
   };
   if (modules.includes("governance-baseline") && blockers.length === 0) {
     addFile(
@@ -1028,13 +1043,13 @@ function planOnboarding(options) {
     );
   }
   if (modules.includes("git-hooks")) {
-    const existingLefthook = fs.existsSync(path.join(workspace, "lefthook.yml")) ? fs.readFileSync(path.join(workspace, "lefthook.yml"), "utf8") : null;
+    const existingLefthook = fs2.existsSync(path2.join(workspace, "lefthook.yml")) ? fs2.readFileSync(path2.join(workspace, "lefthook.yml"), "utf8") : null;
     addFile("lefthook.yml", mergeLefthookYaml(existingLefthook, iacTool));
     addFile("scripts/hooks/apex-secret-guard.mjs", renderSecretGuardScript());
     addFile("scripts/hooks/apex-iac-lint.sh", renderIacLintScript());
   }
   if (modules.includes("repo-hygiene")) {
-    const existingGitignore = fs.existsSync(path.join(workspace, ".gitignore")) ? fs.readFileSync(path.join(workspace, ".gitignore"), "utf8") : null;
+    const existingGitignore = fs2.existsSync(path2.join(workspace, ".gitignore")) ? fs2.readFileSync(path2.join(workspace, ".gitignore"), "utf8") : null;
     addFile(".gitignore", mergeManagedBlock(existingGitignore, renderGitignoreManagedBlock()));
     const defaultsDoc = {
       schema_version: "repo-defaults-v1",
@@ -1093,7 +1108,7 @@ function applyOnboarding(plan, { dryRun = false } = {}) {
   let gitInitialized = false;
   const gitInitPlanned = Boolean(plan.gitInit?.needed);
   if (gitInitPlanned && !dryRun) {
-    fs.mkdirSync(plan.workspace, { recursive: true });
+    fs2.mkdirSync(plan.workspace, { recursive: true });
     const branch = plan.gitInit.branch || "main";
     let res = runCmd("git", ["init", "-b", branch], plan.workspace);
     if (!res.ok) {
@@ -1124,9 +1139,9 @@ function applyOnboarding(plan, { dryRun = false } = {}) {
       continue;
     }
     if (!dryRun) {
-      const abs = path.join(plan.workspace, item.path);
-      fs.mkdirSync(path.dirname(abs), { recursive: true });
-      fs.writeFileSync(abs, item.content, "utf8");
+      const abs = path2.join(plan.workspace, item.path);
+      fs2.mkdirSync(path2.dirname(abs), { recursive: true });
+      fs2.writeFileSync(abs, item.content, "utf8");
     }
     written.push({ path: item.path, action: item.action });
   }
@@ -1230,7 +1245,7 @@ function parseCliArgs(argv) {
   }
   return opts;
 }
-if (!globalThis.__APEX_MCP_BUNDLED__ && process.argv[1] && path.basename(process.argv[1]) === "apex-onboard.mjs" && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isDirectCliInvocation("apex-onboard.mjs", import.meta.url)) {
   const opts = parseCliArgs(process.argv.slice(2));
   if (opts.help) {
     console.log(`Usage: node apex-onboard.mjs [options]
