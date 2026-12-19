@@ -20,7 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 var ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-var CACHE_PATH = path.join(ROOT, "tools/scripts/_data/avm-module-cache.json");
+var SOURCE_CACHE_PATH = path.join(ROOT, "tools/scripts/_data/avm-module-cache.json");
 var CACHE_MAX_AGE_DAYS = 7;
 var FRESH_CACHE_MAX_AGE_DAYS = 14;
 var MCR_REGISTRY = "https://mcr.microsoft.com";
@@ -47,17 +47,23 @@ function pickLatestStable(versions) {
   return stable[stable.length - 1];
 }
 function loadCache() {
-  if (!fs.existsSync(CACHE_PATH)) return { entries: {} };
+  const cachePath = resolveAvmCachePath();
+  if (!fs.existsSync(cachePath)) return { entries: {} };
   try {
-    return JSON.parse(fs.readFileSync(CACHE_PATH, "utf-8"));
+    return JSON.parse(fs.readFileSync(cachePath, "utf-8"));
   } catch {
     return { entries: {} };
   }
 }
 function saveCache(cache) {
-  fs.mkdirSync(path.dirname(CACHE_PATH), { recursive: true });
-  fs.writeFileSync(CACHE_PATH, `${JSON.stringify(cache, null, 2)}
+  const cachePath = resolveAvmCachePath();
+  fs.mkdirSync(path.dirname(cachePath), { recursive: true });
+  fs.writeFileSync(cachePath, `${JSON.stringify(cache, null, 2)}
 `);
+}
+function resolveAvmCachePath() {
+  const pluginData = process.env.APEX_PLUGIN_DATA?.trim() || process.env.PLUGIN_DATA?.trim();
+  return pluginData ? path.join(path.resolve(pluginData), "avm-module-cache.json") : SOURCE_CACHE_PATH;
 }
 function ageDays(isoTimestamp) {
   const ts = Date.parse(isoTimestamp);

@@ -5,7 +5,7 @@ import {
   createPinnedAvmBicepRegex,
   evaluatePinPolicy,
   resolveLatest
-} from "../chunks/chunk-N5R2IP57.mjs";
+} from "../chunks/chunk-APZIEKUM.mjs";
 import {
   Reporter
 } from "../chunks/chunk-YHEIY6VS.mjs";

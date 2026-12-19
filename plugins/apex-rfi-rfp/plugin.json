@@ -1,7 +1,8 @@
 {
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "apex-rfi-rfp",
-  "version": "1.8.0",
+  "displayName": "APEX RFI/RFP",
+  "version": "1.9.0",
   "description": "Source-verified Azure RFI, RFP, and BAFO pursuit engine (/apex-rfi-rfp) with deterministic Excel formula AST caching, customer OOXML schedule preservation, and Azure SKU retirement/rate auditing.",
   "author": {
     "name": "Jonathan Vella",

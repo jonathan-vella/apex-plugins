@@ -3,7 +3,7 @@ import {
 } from "../chunks/chunk-IN57Z6HB.mjs";
 import {
   validatePlanAvmPins
-} from "../chunks/chunk-BSHJXQT3.mjs";
+} from "../chunks/chunk-2MZI7BW4.mjs";
 import {
   ARTIFACT_HEADINGS
 } from "../chunks/chunk-5GMVD5O3.mjs";
@@ -32,7 +32,7 @@ import {
 import {
   createAvmBicepReferenceRegex,
   createAvmTerraformReferenceRegex
-} from "../chunks/chunk-N5R2IP57.mjs";
+} from "../chunks/chunk-APZIEKUM.mjs";
 import {
   preflightReviewRequest,
   recordReview
@@ -35309,7 +35309,7 @@ var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 // tools/mcp-servers/apex-mcp/package.json
 var package_default = {
   name: "@apex/apex-mcp",
-  version: "1.8.0",
+  version: "1.9.0",
   description: "Bundled offline APEX MCP 2026-07-28 server.",
   private: true,
   type: "module",
@@ -37975,7 +37975,7 @@ function runApexRecall(args, workspaceRoot, options = {}) {
   if (!probe.executable) {
     throw new Error(probe.error || "Python 3.15+ is required for apex-recall");
   }
-  const pyArgs = probe.executable === "py" ? ["-3.15", "-m", "apex_recall", ...args] : ["-m", "apex_recall", ...args];
+  const pyArgs = probe.executable === "py" ? ["-3.15", "-B", "-m", "apex_recall", ...args] : ["-B", "-m", "apex_recall", ...args];
   const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path10.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
   const res = spawnSync2(probe.executable, pyArgs, {
     cwd: workspaceRoot,
@@ -37986,6 +37986,7 @@ function runApexRecall(args, workspaceRoot, options = {}) {
       APEX_PLUGIN_ROOT: pluginRoot,
       APEX_PLUGIN_DATA: pluginDataDir,
       PLUGIN_DATA: pluginDataDir,
+      PYTHONDONTWRITEBYTECODE: "1",
       PYTHONUTF8: "1"
     },
     encoding: "utf8",
@@ -38023,13 +38024,14 @@ function runDiscoverPy(args, workspaceRoot, options = {}) {
   if (!probe.executable) {
     throw new Error(probe.error || `Python 3.15+ is required for ${scriptName}`);
   }
-  const pyArgs = probe.executable === "py" ? ["-3.15", scriptPath, ...args] : [scriptPath, ...args];
+  const pyArgs = probe.executable === "py" ? ["-3.15", "-B", scriptPath, ...args] : ["-B", scriptPath, ...args];
   const res = spawnSync2(probe.executable, pyArgs, {
     cwd: workspaceRoot,
     env: {
       ...process.env,
       APEX_ROOT: workspaceRoot,
       APEX_PLUGIN_ROOT: pluginRoot,
+      PYTHONDONTWRITEBYTECODE: "1",
       PYTHONUTF8: "1"
     },
     encoding: "utf8",
