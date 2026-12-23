@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import {
   computeTreeHash
-} from "../chunks/chunk-PS4ZVXYW.mjs";
+} from "../chunks/chunk-7VUVRVA4.mjs";
 import "../chunks/chunk-YHEIY6VS.mjs";
-import "../chunks/chunk-N76BNZ3S.mjs";
+import "../chunks/chunk-5SCM6TDW.mjs";
 import {
   loadSchema,
   require_ajv

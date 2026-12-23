@@ -1,9 +1,11 @@
 import {
-  resolveContractPath
-} from "./chunk-N76BNZ3S.mjs";
+  atomicWriteContainedFile,
+  resolveContainedPath,
+  resolveContractPath,
+  resolveProjectDirectory
+} from "./chunk-5SCM6TDW.mjs";
 import {
-  readJson,
-  writeJson
+  readJson
 } from "./chunk-BOEGUJB4.mjs";
 import {
   isDirectCliInvocation
@@ -82,7 +84,8 @@ function snapshotsEqual(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 function processProject(project, { root = ROOT, quiet = false } = {}) {
-  const projDir = path.join(root, "agent-output", project);
+  const workspaceRoot = resolveContainedPath(path.resolve(root), ".", { allowRoot: true }).realRoot;
+  const projDir = resolveProjectDirectory(workspaceRoot, project).realPath;
   const governancePath = resolveContractPath(projDir, "04-governance-constraints.json");
   const manifestPath = resolveContractPath(projDir, "sku-manifest.json");
   if (!fs.existsSync(governancePath)) {
@@ -99,7 +102,8 @@ function processProject(project, { root = ROOT, quiet = false } = {}) {
   if (projection === null) {
     if (manifest.sku_allowlist_snapshot) {
       delete manifest.sku_allowlist_snapshot;
-      writeJson(manifestPath, manifest);
+      atomicWriteContainedFile(workspaceRoot, manifestPath, `${JSON.stringify(manifest, null, 2)}
+`);
       if (!quiet) console.log(`  \u2713 ${project}: cleared sku_allowlist_snapshot (no SKU-restriction policies found)`);
       return 1;
     }
@@ -112,7 +116,8 @@ function processProject(project, { root = ROOT, quiet = false } = {}) {
   }
   manifest.sku_allowlist_snapshot = projection;
   manifest.updated_at = (/* @__PURE__ */ new Date()).toISOString();
-  writeJson(manifestPath, manifest);
+  atomicWriteContainedFile(workspaceRoot, manifestPath, `${JSON.stringify(manifest, null, 2)}
+`);
   const allowedCount = Object.keys(projection.allowed_skus ?? {}).length;
   const deniedCount = Object.keys(projection.denied_skus ?? {}).length;
   if (!quiet) {
@@ -123,13 +128,14 @@ function processProject(project, { root = ROOT, quiet = false } = {}) {
   return 1;
 }
 function runDeriveSkuAllowlist({ project = null, all = false, checkOnly = false, root = ROOT, quiet = false } = {}) {
+  const workspaceRoot = resolveContainedPath(path.resolve(root), ".", { allowRoot: true }).realRoot;
   let projects;
   if (all) {
     projects = [
       ...new Set(
         [
-          ...globSync("agent-output/*/04-governance-constraints.json", { cwd: root, nodir: true }),
-          ...globSync("agent-output/*/contracts/04-governance-constraints.json", { cwd: root, nodir: true })
+          ...globSync("agent-output/*/04-governance-constraints.json", { cwd: workspaceRoot, nodir: true }),
+          ...globSync("agent-output/*/contracts/04-governance-constraints.json", { cwd: workspaceRoot, nodir: true })
         ].map((p) => p.split(/[\\/]/)[1])
       )
     ];
@@ -142,7 +148,7 @@ function runDeriveSkuAllowlist({ project = null, all = false, checkOnly = false,
     const findings = [];
     for (const proj of projects) {
       const governancePath = resolveContractPath(
-        path.join(root, "agent-output", proj),
+        resolveProjectDirectory(workspaceRoot, proj).realPath,
         "04-governance-constraints.json"
       );
       if (!fs.existsSync(governancePath)) continue;
@@ -160,7 +166,7 @@ function runDeriveSkuAllowlist({ project = null, all = false, checkOnly = false,
   }
   let mutated = 0;
   for (const proj of projects) {
-    mutated += processProject(proj, { root, quiet });
+    mutated += processProject(proj, { root: workspaceRoot, quiet });
   }
   return { checkOnly: false, projects, findings: [], mutated };
 }

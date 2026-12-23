@@ -1,6 +1,6 @@
 import {
   loadRepoDefaults
-} from "../chunks/chunk-IN57Z6HB.mjs";
+} from "../chunks/chunk-KXE4Y5E2.mjs";
 import {
   validatePlanAvmPins
 } from "../chunks/chunk-2MZI7BW4.mjs";
@@ -25,10 +25,10 @@ import {
 import {
   deriveProjection,
   runDeriveSkuAllowlist
-} from "../chunks/chunk-2DQAKZT7.mjs";
+} from "../chunks/chunk-7QX424UG.mjs";
 import {
   validateSkuManifests
-} from "../chunks/chunk-466KGZO5.mjs";
+} from "../chunks/chunk-2F7U3OTS.mjs";
 import {
   createAvmBicepReferenceRegex,
   createAvmTerraformReferenceRegex
@@ -36,18 +36,17 @@ import {
 import {
   preflightReviewRequest,
   recordReview
-} from "../chunks/chunk-WQTGYSTZ.mjs";
+} from "../chunks/chunk-TUDG3N7Q.mjs";
 import {
   STRUCTURED_REVIEWER,
   cacheInputs,
   validateReview
-} from "../chunks/chunk-R7FC75IS.mjs";
+} from "../chunks/chunk-YF3FHTO3.mjs";
 import "../chunks/chunk-WFO7BQNC.mjs";
 import "../chunks/chunk-ZFI3JRUP.mjs";
 import {
-  resolveContainedPath,
   validateIacHandoffs
-} from "../chunks/chunk-PS4ZVXYW.mjs";
+} from "../chunks/chunk-7VUVRVA4.mjs";
 import {
   Reporter
 } from "../chunks/chunk-YHEIY6VS.mjs";
@@ -68,7 +67,7 @@ import {
   validateCatalogQuery,
   validateCostRequest,
   validateEstimate
-} from "../chunks/chunk-ARSOJHDA.mjs";
+} from "../chunks/chunk-MDIWGZDT.mjs";
 import {
   METER_FIELDS,
   captureMcpResponse,
@@ -88,14 +87,16 @@ import {
 } from "../chunks/chunk-ETCGUEFU.mjs";
 import {
   renderSkuManifestFile
-} from "../chunks/chunk-B67RZ33C.mjs";
+} from "../chunks/chunk-GN55A45Q.mjs";
 import {
   isPrivatePolicyReference,
   projectDirFromPath,
+  resolveContainedPath,
   resolveContractPath,
   resolvePrivatePolicyReference,
-  resolveProjectFile
-} from "../chunks/chunk-N76BNZ3S.mjs";
+  resolveProjectFile,
+  validateProjectIdentifier
+} from "../chunks/chunk-5SCM6TDW.mjs";
 import {
   loadSchema,
   loadValidator
@@ -35309,7 +35310,7 @@ var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
 // tools/mcp-servers/apex-mcp/package.json
 var package_default = {
   name: "@apex/apex-mcp",
-  version: "1.9.0",
+  version: "1.9.1",
   description: "Bundled offline APEX MCP 2026-07-28 server.",
   private: true,
   type: "module",
@@ -37911,6 +37912,13 @@ if (isDirectCliInvocation("validate-policy-property-map.mjs", import.meta.url)) 
 import { spawnSync as spawnSync2 } from "node:child_process";
 import fs10 from "node:fs";
 import path10 from "node:path";
+function isolatedPythonEnvironment(overrides = {}) {
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (key.toUpperCase().startsWith("PYTHON")) delete env[key];
+  }
+  return { ...env, ...overrides };
+}
 function parsePythonVersion(output2) {
   const m = /Python\s+(\d+)\.(\d+)\.(\d+)/i.exec(output2);
   if (!m) return null;
@@ -37919,16 +37927,28 @@ function parsePythonVersion(output2) {
 function probePython() {
   const candidates = process.env.APEX_PYTHON ? [process.env.APEX_PYTHON] : process.platform === "win32" ? ["python", "py"] : ["python3", "python"];
   for (const bin of candidates) {
-    const args = bin === "py" ? ["-3.15", "--version"] : ["--version"];
-    const res = spawnSync2(bin, args, { encoding: "utf8", shell: false, windowsHide: true, timeout: 1e4 });
+    const args = bin === "py" ? ["-3.15", "-I", "-S", "--version"] : ["-I", "-S", "--version"];
+    const res = spawnSync2(bin, args, {
+      encoding: "utf8",
+      env: isolatedPythonEnvironment(),
+      shell: false,
+      windowsHide: true,
+      timeout: 1e4
+    });
     if (res.error || res.status !== 0) continue;
     const text = `${res.stdout || ""}${res.stderr || ""}`.trim();
     const parsed = parsePythonVersion(text);
     if (!parsed) continue;
     const version2 = parsed.join(".");
     const meetsMinimum = parsed[0] > 3 || parsed[0] === 3 && parsed[1] >= 15;
-    const ftsArgs = bin === "py" ? ["-3.15", "-c", "import sqlite3; c=sqlite3.connect(':memory:'); c.execute('CREATE VIRTUAL TABLE p USING fts5(x)'); print('FTS5_OK')"] : ["-c", "import sqlite3; c=sqlite3.connect(':memory:'); c.execute('CREATE VIRTUAL TABLE p USING fts5(x)'); print('FTS5_OK')"];
-    const fts = spawnSync2(bin, ftsArgs, { encoding: "utf8", shell: false, windowsHide: true, timeout: 1e4 });
+    const ftsArgs = bin === "py" ? ["-3.15", "-I", "-S", "-c", "import sqlite3; c=sqlite3.connect(':memory:'); c.execute('CREATE VIRTUAL TABLE p USING fts5(x)'); print('FTS5_OK')"] : ["-I", "-S", "-c", "import sqlite3; c=sqlite3.connect(':memory:'); c.execute('CREATE VIRTUAL TABLE p USING fts5(x)'); print('FTS5_OK')"];
+    const fts = spawnSync2(bin, ftsArgs, {
+      encoding: "utf8",
+      env: isolatedPythonEnvironment(),
+      shell: false,
+      windowsHide: true,
+      timeout: 1e4
+    });
     return {
       executable: bin,
       version: version2,
@@ -37946,28 +37966,32 @@ function probePython() {
   };
 }
 function resolveRecallPythonPath(pluginRoot) {
+  const canonicalPluginRoot = assertWorkspacePath(path10.resolve(pluginRoot), ".", { allowRoot: true }).realPath;
   const candidates = [
-    path10.join(pluginRoot, "server", "python"),
-    path10.join(pluginRoot, "tools", "apex-recall", "src")
+    path10.join(canonicalPluginRoot, "server", "python"),
+    path10.join(canonicalPluginRoot, "tools", "apex-recall", "src")
   ];
   for (const dir of candidates) {
-    if (fs10.existsSync(path10.join(dir, "apex_recall"))) return dir;
+    if (fs10.existsSync(path10.join(dir, "apex_recall", "__main__.py"))) {
+      return assertWorkspacePath(canonicalPluginRoot, dir).realPath;
+    }
   }
   throw new Error(`Bundled apex_recall package not found under ${pluginRoot}`);
 }
 function resolveGovernanceScript(pluginRoot = getPluginRoot(), scriptName = "discover.py") {
+  const canonicalPluginRoot = assertWorkspacePath(path10.resolve(pluginRoot), ".", { allowRoot: true }).realPath;
   const candidates = [
-    path10.join(pluginRoot, "server", "python", scriptName),
-    path10.join(pluginRoot, "skills", "apex-azure-governance-discovery", "scripts", scriptName),
-    path10.join(pluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", scriptName)
+    path10.join(canonicalPluginRoot, "server", "python", scriptName),
+    path10.join(canonicalPluginRoot, "skills", "apex-azure-governance-discovery", "scripts", scriptName),
+    path10.join(canonicalPluginRoot, "plugins", "apex", "skills", "apex-azure-governance-discovery", "scripts", scriptName)
   ];
   for (const script of candidates) {
-    if (fs10.existsSync(script)) return script;
+    if (fs10.existsSync(script)) return assertWorkspacePath(canonicalPluginRoot, script).realPath;
   }
   throw new Error(`Bundled ${scriptName} not found under ${pluginRoot}`);
 }
 function runApexRecall(args, workspaceRoot, options = {}) {
-  const pluginRoot = options.pluginRoot || getPluginRoot();
+  const pluginRoot = assertWorkspacePath(options.pluginRoot || getPluginRoot(), ".", { allowRoot: true }).realPath;
   const pluginDataDir = options.pluginDataDir || getPluginDataDir();
   const cacheInfo = ensureRecallCacheVersion(pluginDataDir);
   const pythonSrc = resolveRecallPythonPath(pluginRoot);
@@ -37975,20 +37999,18 @@ function runApexRecall(args, workspaceRoot, options = {}) {
   if (!probe.executable) {
     throw new Error(probe.error || "Python 3.15+ is required for apex-recall");
   }
-  const pyArgs = probe.executable === "py" ? ["-3.15", "-B", "-m", "apex_recall", ...args] : ["-B", "-m", "apex_recall", ...args];
-  const existingPyPath = process.env.PYTHONPATH ? `${pythonSrc}${path10.delimiter}${process.env.PYTHONPATH}` : pythonSrc;
+  const isolatedModuleLauncher = "import runpy,sys; source=sys.argv.pop(1); sys.path.insert(0,source); runpy.run_module('apex_recall',run_name='__main__')";
+  const pyArgs = probe.executable === "py" ? ["-3.15", "-I", "-S", "-B", "-c", isolatedModuleLauncher, pythonSrc, ...args] : ["-I", "-S", "-B", "-c", isolatedModuleLauncher, pythonSrc, ...args];
   const res = spawnSync2(probe.executable, pyArgs, {
     cwd: workspaceRoot,
-    env: {
-      ...process.env,
-      PYTHONPATH: existingPyPath,
+    env: isolatedPythonEnvironment({
       APEX_ROOT: workspaceRoot,
       APEX_PLUGIN_ROOT: pluginRoot,
       APEX_PLUGIN_DATA: pluginDataDir,
       PLUGIN_DATA: pluginDataDir,
       PYTHONDONTWRITEBYTECODE: "1",
       PYTHONUTF8: "1"
-    },
+    }),
     encoding: "utf8",
     shell: false,
     windowsHide: true,
@@ -38017,23 +38039,22 @@ function runApexRecall(args, workspaceRoot, options = {}) {
   };
 }
 function runDiscoverPy(args, workspaceRoot, options = {}) {
-  const pluginRoot = options.pluginRoot || getPluginRoot();
+  const pluginRoot = assertWorkspacePath(options.pluginRoot || getPluginRoot(), ".", { allowRoot: true }).realPath;
   const scriptName = options.script || "discover.py";
   const scriptPath = resolveGovernanceScript(pluginRoot, scriptName);
   const probe = probePython();
   if (!probe.executable) {
     throw new Error(probe.error || `Python 3.15+ is required for ${scriptName}`);
   }
-  const pyArgs = probe.executable === "py" ? ["-3.15", "-B", scriptPath, ...args] : ["-B", scriptPath, ...args];
+  const trustedScriptDir = path10.dirname(scriptPath);
+  const isolatedScriptLauncher = "import runpy,sys; trusted=sys.argv.pop(1); script=sys.argv.pop(1); sys.path.insert(0,trusted); runpy.run_path(script,run_name='__main__')";
+  const pyArgs = probe.executable === "py" ? ["-3.15", "-I", "-S", "-B", "-c", isolatedScriptLauncher, trustedScriptDir, scriptPath, ...args] : ["-I", "-S", "-B", "-c", isolatedScriptLauncher, trustedScriptDir, scriptPath, ...args];
   const res = spawnSync2(probe.executable, pyArgs, {
     cwd: workspaceRoot,
-    env: {
-      ...process.env,
+    env: isolatedPythonEnvironment({
       APEX_ROOT: workspaceRoot,
-      APEX_PLUGIN_ROOT: pluginRoot,
-      PYTHONDONTWRITEBYTECODE: "1",
-      PYTHONUTF8: "1"
-    },
+      APEX_PLUGIN_ROOT: pluginRoot
+    }),
     encoding: "utf8",
     shell: false,
     windowsHide: true,
@@ -38446,6 +38467,173 @@ var ACTION_TO_SUBCOMMAND = {
   decisions: "decisions",
   assessment: "assessment"
 };
+var PROJECT_IDENTIFIER_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9_.-]{0,98}[A-Za-z0-9_-])?$/;
+var PROJECT_IDENTIFIER_SCHEMA = external_exports.string().regex(
+  PROJECT_IDENTIFIER_PATTERN,
+  "Project must be 1-100 ASCII letters, digits, underscores, dots, or hyphens, start with a letter or digit, and not end in a dot"
+);
+var SESSION_PROJECT_POSITIONAL = /* @__PURE__ */ new Set([
+  "init",
+  "show",
+  "handoff",
+  "checkpoint",
+  "start_step",
+  "complete_step",
+  "transition",
+  "decide",
+  "finding",
+  "review_audit",
+  "policy_source",
+  "check_gate",
+  "recover_state",
+  "assessment"
+]);
+function assertSessionProjectArguments(action, args) {
+  if (SESSION_PROJECT_POSITIONAL.has(action)) {
+    const separator = args.indexOf("--");
+    if (separator >= 0 && separator + 1 < args.length) {
+      validateProjectIdentifier(args[separator + 1]);
+      return;
+    }
+    if (args.length > 0 && !args[0].startsWith("-")) validateProjectIdentifier(args[0]);
+    return;
+  }
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--project") {
+      validateProjectIdentifier(args[i + 1] ?? "");
+    }
+    if (args[i].startsWith("--project=")) {
+      validateProjectIdentifier(args[i].slice("--project=".length));
+    }
+  }
+}
+var GOVERNANCE_VALUE_OPTIONS = {
+  discover: /* @__PURE__ */ new Set(["--project", "--out", "--subscription", "--resource-group", "--arch"]),
+  validate_snapshot: /* @__PURE__ */ new Set(["--project", "--out", "--subscription", "--resource-group", "--arch"]),
+  render: /* @__PURE__ */ new Set(["--in", "--out", "--subscription", "--arch", "--project"])
+};
+var GOVERNANCE_FLAG_OPTIONS = {
+  discover: /* @__PURE__ */ new Set([
+    "--refresh",
+    "--include-defender-auto",
+    "--exclude-defender-auto",
+    "--verbose"
+  ]),
+  validate_snapshot: /* @__PURE__ */ new Set(["--validate-only", "--include-defender-auto", "--exclude-defender-auto", "--verbose"]),
+  render: /* @__PURE__ */ new Set()
+};
+function validateGovernanceArguments(action, args) {
+  const seen = /* @__PURE__ */ new Set();
+  const valueOptions = GOVERNANCE_VALUE_OPTIONS[action];
+  const flagOptions = GOVERNANCE_FLAG_OPTIONS[action];
+  for (let i = 0; i < args.length; i++) {
+    const token = args[i];
+    if (!token.startsWith("-")) {
+      throw new Error(`Unexpected positional governance argument: ${token}`);
+    }
+    const equals = token.indexOf("=");
+    const option = equals >= 0 ? token.slice(0, equals) : token;
+    if (!valueOptions.has(option) && !flagOptions.has(option)) {
+      throw new Error(`Unsupported governance option for action '${action}': ${token}`);
+    }
+    if (seen.has(option)) {
+      throw new Error(`Duplicate governance option is not permitted: ${option}`);
+    }
+    seen.add(option);
+    if (flagOptions.has(option)) {
+      if (equals >= 0) throw new Error(`Governance flag does not accept a value: ${option}`);
+      continue;
+    }
+    const inlineValue = equals >= 0 ? token.slice(equals + 1) : null;
+    if (inlineValue !== null) {
+      if (!inlineValue) throw new Error(`Governance option requires a value: ${option}`);
+    } else {
+      if (i + 1 >= args.length || !args[i + 1] || args[i + 1].startsWith("-")) {
+        throw new Error(`Governance option requires a value: ${option}`);
+      }
+      i++;
+    }
+  }
+  if (action === "validate_snapshot" && !seen.has("--validate-only")) {
+    throw new Error("action 'validate_snapshot' requires --validate-only for offline validation");
+  }
+}
+function containedGovernanceArgs(action, args, realRoot) {
+  validateGovernanceArguments(action, args);
+  const canonical = [...args];
+  let outputPath = null;
+  const derivedPaths = [];
+  let project = null;
+  for (let i = 0; i < canonical.length; i++) {
+    if (canonical[i] === "--project") {
+      project = canonical[i + 1] ?? "";
+      validateProjectIdentifier(project);
+      i++;
+    } else if (canonical[i].startsWith("--project=")) {
+      project = canonical[i].slice("--project=".length);
+      validateProjectIdentifier(project);
+    }
+  }
+  for (let i = 0; i < canonical.length; i++) {
+    const current = canonical[i];
+    if (current === "--project") {
+      project = canonical[i + 1] ?? "";
+      validateProjectIdentifier(project);
+      i++;
+      continue;
+    }
+    if (current.startsWith("--project=")) {
+      project = current.slice("--project=".length);
+      validateProjectIdentifier(project);
+      continue;
+    }
+    let option = null;
+    let value = null;
+    let inline = false;
+    for (const candidate of ["--in", "--out", "--arch"]) {
+      if (current === candidate) {
+        option = candidate;
+        value = canonical[i + 1] ?? null;
+        break;
+      }
+      if (current.startsWith(`${candidate}=`)) {
+        option = candidate;
+        value = current.slice(candidate.length + 1);
+        inline = true;
+        break;
+      }
+    }
+    if (!option || value === null || !value) {
+      continue;
+    }
+    const contained = assertWorkspacePath(realRoot, value, { allowMissing: option === "--out" });
+    if (inline) canonical[i] = `${option}=${contained.realPath}`;
+    else canonical[i + 1] = contained.realPath;
+    if (option === "--out") {
+      outputPath = contained.realPath;
+      if (project && (contained.relativePosix === `agent-output/${project}` || !contained.relativePosix.startsWith(`agent-output/${project}/`))) {
+        throw new Error(`Governance output must remain under agent-output/${project}`);
+      }
+    }
+  }
+  if (outputPath) {
+    const outputParent = path11.dirname(outputPath);
+    const projectDir = path11.basename(outputParent) === "contracts" ? path11.dirname(outputParent) : outputParent;
+    if (path11.basename(outputPath) === "04-governance-constraints.json") {
+      for (const candidate of [
+        path11.join(outputParent, "04-policy-feasibility.json"),
+        path11.join(projectDir, "contracts", "04-policy-feasibility.json"),
+        path11.join(projectDir, "04-policy-feasibility.json")
+      ]) {
+        derivedPaths.push(assertWorkspacePath(realRoot, candidate, { allowMissing: true }).realPath);
+      }
+    }
+    const previewName = `${path11.parse(outputPath).name}.preview.md`;
+    const previewParent = path11.basename(outputParent) === "contracts" || fs11.existsSync(path11.join(projectDir, "_meta")) ? path11.join(projectDir, "_meta", "previews") : outputParent;
+    derivedPaths.push(assertWorkspacePath(realRoot, path11.join(previewParent, previewName), { allowMissing: true }).realPath);
+  }
+  return { args: canonical, outputPath, derivedPaths };
+}
 var catalogCache = /* @__PURE__ */ new Map();
 function readCachedJson(filePath) {
   if (!catalogCache.has(filePath)) {
@@ -38514,6 +38702,18 @@ function createApexMcpServer() {
             args: external_exports.array(external_exports.string()).default([])
           })
         ).min(1).max(25).optional().describe("Ordered list of routine state-recording operations for action='batch' (stops on first failure; excludes complete_step and transition).")
+      }).superRefine((value, ctx) => {
+        try {
+          if (value.action === "batch") {
+            for (const operation of value.operations ?? []) {
+              assertSessionProjectArguments(operation.action, operation.args);
+            }
+          } else {
+            assertSessionProjectArguments(value.action, value.args ?? []);
+          }
+        } catch (err) {
+          ctx.addIssue({ code: "custom", message: err instanceof Error ? err.message : String(err) });
+        }
       })
     },
     async ({ workspace, action, args = [], operations }) => {
@@ -38538,6 +38738,7 @@ function createApexMcpServer() {
         let reindexRequired = false;
         for (let i = 0; i < operations.length; i++) {
           const op = operations[i];
+          assertSessionProjectArguments(op.action, op.args ?? []);
           const subcmd2 = ACTION_TO_SUBCOMMAND[op.action];
           const cliArgs2 = [subcmd2, ...op.args ?? []];
           if (!cliArgs2.includes("--json")) cliArgs2.push("--json");
@@ -38612,6 +38813,7 @@ function createApexMcpServer() {
         );
       }
       const subcmd = ACTION_TO_SUBCOMMAND[action];
+      assertSessionProjectArguments(action, args);
       const cliArgs = [subcmd, ...args];
       if (!cliArgs.includes("--json")) cliArgs.push("--json");
       const res = runApexRecall(cliArgs, realRoot);
@@ -38707,7 +38909,11 @@ function createApexMcpServer() {
           output: containedOut.relativePosix,
           root: realRoot
         });
-        return jsonResult({ ok: true, output: containedOut.relativePosix, review_execution: recorded.review_execution });
+        const finalOutput = assertWorkspacePath(realRoot, containedOut.realPath);
+        if (finalOutput.realPath !== containedOut.realPath) {
+          throw new Error(`Recorded review output changed while writing: ${containedOut.relativePosix}`);
+        }
+        return jsonResult({ ok: true, output: finalOutput.relativePosix, review_execution: recorded.review_execution });
       }
       if (action === "validate") {
         const doc = payload ?? (targetPath ? JSON.parse(fs11.readFileSync(assertWorkspacePath(realRoot, targetPath).realPath, "utf8")) : null);
@@ -38798,7 +39004,7 @@ function createApexMcpServer() {
           "validate_sku_manifest",
           "derive_sku_allowlist"
         ]),
-        project: external_exports.string().optional(),
+        project: PROJECT_IDENTIFIER_SCHEMA.optional(),
         targetPath: external_exports.string().optional(),
         requestPath: external_exports.string().optional(),
         queryPath: external_exports.string().optional(),
@@ -39160,7 +39366,7 @@ function createApexMcpServer() {
           "check_h2_order",
           "format_bicep"
         ]),
-        project: external_exports.string().optional(),
+        project: PROJECT_IDENTIFIER_SCHEMA.optional(),
         artifact: external_exports.string().optional(),
         targetPath: external_exports.string().optional(),
         patterns: external_exports.array(external_exports.string()).optional(),
@@ -39328,17 +39534,33 @@ function createApexMcpServer() {
   server.registerTool(
     "apex_governance",
     {
-      description: "Invoke bundled Python 3.15 governance discovery (discover.py for discover/validate_snapshot; render_cached_governance.py for render with --in/--out/--arch/--retain-rule-evidence).",
+      description: "Invoke bundled Python 3.15 governance discovery (discover.py for discover, offline validate_snapshot, or render_cached_governance.py for render).",
       inputSchema: external_exports.object({
         workspace: external_exports.string().describe("Absolute path to the target workspace."),
         action: external_exports.enum(["discover", "validate_snapshot", "render"]),
         args: external_exports.array(external_exports.string()).optional().describe("Arguments forwarded to discover.py (discover/validate_snapshot) or render_cached_governance.py (render).")
+      }).superRefine((value, ctx) => {
+        try {
+          validateGovernanceArguments(value.action, value.args ?? []);
+          const args = value.args ?? [];
+          for (let i = 0; i < args.length; i++) {
+            if (args[i] === "--project") validateProjectIdentifier(args[++i] ?? "");
+            else if (args[i].startsWith("--project=")) validateProjectIdentifier(args[i].slice("--project=".length));
+          }
+        } catch (err) {
+          ctx.addIssue({ code: "custom", message: err instanceof Error ? err.message : String(err) });
+        }
       })
     },
     async ({ workspace, action, args = [] }) => {
       const realRoot = assertWorkspaceRoot(workspace);
       const script = action === "render" ? "render_cached_governance.py" : "discover.py";
-      const res = runDiscoverPy(args, realRoot, { script });
+      const contained = containedGovernanceArgs(action, args, realRoot);
+      const res = runDiscoverPy(contained.args, realRoot, { script });
+      if (res.exitCode === 0 && contained.outputPath) assertWorkspacePath(realRoot, contained.outputPath);
+      for (const derivedPath of contained.derivedPaths) {
+        if (fs11.existsSync(derivedPath)) assertWorkspacePath(realRoot, derivedPath);
+      }
       const ok = res.exitCode === 0;
       return jsonResult(
         {

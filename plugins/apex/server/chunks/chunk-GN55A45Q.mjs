@@ -1,6 +1,9 @@
 import {
-  resolveContractPath
-} from "./chunk-N76BNZ3S.mjs";
+  atomicWriteContainedFile,
+  resolveContainedPath,
+  resolveContractPath,
+  resolveProjectDirectory
+} from "./chunk-5SCM6TDW.mjs";
 import {
   isDirectCliInvocation
 } from "./chunk-N2C5CAKV.mjs";
@@ -22,15 +25,21 @@ function parseArgs(argv) {
   return args;
 }
 function resolvePaths(args) {
-  const workspaceRoot = path.resolve(args.root || process.cwd());
-  if (args.in && args.out) return { inPath: path.resolve(workspaceRoot, args.in), outPath: path.resolve(workspaceRoot, args.out), workspaceRoot };
+  const workspaceRoot = resolveContainedPath(path.resolve(args.root || process.cwd()), ".", { allowRoot: true }).realRoot;
+  if (args.in && args.out) {
+    return {
+      inPath: resolveContainedPath(workspaceRoot, args.in).realPath,
+      outPath: resolveContainedPath(workspaceRoot, args.out, { allowMissing: true }).realPath,
+      workspaceRoot
+    };
+  }
   if (!args.project) {
     throw new Error("Usage: render-sku-manifest-md.mjs <project> [--root <dir>] | --in <json> --out <md>");
   }
-  const projDir = path.join(workspaceRoot, "agent-output", args.project);
+  const projDir = resolveProjectDirectory(workspaceRoot, args.project).realPath;
   return {
     inPath: resolveContractPath(projDir, "sku-manifest.json"),
-    outPath: path.join(projDir, "sku-manifest.md"),
+    outPath: resolveContainedPath(workspaceRoot, path.join(projDir, "sku-manifest.md"), { allowMissing: true }).realPath,
     workspaceRoot
   };
 }
@@ -428,9 +437,14 @@ function renderSkuManifestFile({ project = null, inPath: rawIn = null, outPath: 
       return { written: false, outPath, relativeOutPath: path.relative(workspaceRoot, outPath), revision: json.current_revision, rendered };
     }
   }
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, rendered, "utf-8");
-  return { written: true, outPath, relativeOutPath: path.relative(workspaceRoot, outPath), revision: json.current_revision, rendered };
+  const finalOutPath = atomicWriteContainedFile(workspaceRoot, outPath, rendered, { encoding: "utf-8" }).realPath;
+  return {
+    written: true,
+    outPath: finalOutPath,
+    relativeOutPath: path.relative(workspaceRoot, finalOutPath).split(path.sep).join("/"),
+    revision: json.current_revision,
+    rendered
+  };
 }
 function main(argv = process.argv.slice(2)) {
   try {
